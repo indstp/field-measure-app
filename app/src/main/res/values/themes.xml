@@ -1,0 +1,3 @@
+<resources>
+    <style name="Theme.FieldMate" parent="android:Theme.Material.Light.NoActionBar" />
+</resources>
