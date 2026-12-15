@@ -57,7 +57,7 @@ class GeoTest {
         assertEquals(1.0, Units.convertArea(1600.0, AreaUnit.RAI, 27000.0), 1e-9)
         assertEquals(1.0, Units.convertArea(10000.0, AreaUnit.HECTARE, 27000.0), 1e-9)
         assertEquals(20.0, Units.convertArea(AreaUnit.KANAL.sqM!!, AreaUnit.MARLA, 27000.0), 1e-6)
-        assertEquals(40.0, Units.convertArea(AreaUnit.GUNTHA.sqM!! * 40, AreaUnit.ACRE, 27000.0), 0.001 * 40)
+        assertEquals(1.0, Units.convertArea(AreaUnit.GUNTHA.sqM!! * 40, AreaUnit.ACRE, 27000.0), 1e-6)
         assertEquals(AreaUnit.HECTARE, Units.defaultAreaUnit("DE"))
         assertEquals(AreaUnit.ACRE, Units.defaultAreaUnit("in"))
     }
