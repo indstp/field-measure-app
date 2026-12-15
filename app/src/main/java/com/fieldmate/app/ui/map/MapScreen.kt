@@ -2,6 +2,9 @@
 
 package com.fieldmate.app.ui.map
 
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.aspectRatio
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
@@ -853,40 +856,41 @@ private fun LayerSheet(current: MapLayer, onPick: (MapLayer) -> Unit, onDismiss:
         Row(
             Modifier
                 .fillMaxWidth()
-                .padding(16.dp)
+                .padding(horizontal = 12.dp, vertical = 14.dp)
                 .navigationBarsPadding(),
-            horizontalArrangement = Arrangement.SpaceEvenly,
         ) {
-            MapLayer.entries.forEach { layer ->
-                val icon: ImageVector = when (layer) {
-                    MapLayer.SATELLITE -> Icons.Filled.Satellite
-                    MapLayer.HYBRID -> Icons.Filled.SatelliteAlt
-                    MapLayer.STREET -> Icons.Filled.Map
-                    MapLayer.TERRAIN -> Icons.Filled.Terrain
-                }
+            listOf(MapLayer.STREET, MapLayer.SATELLITE, MapLayer.TERRAIN, MapLayer.HYBRID).forEach { layer ->
                 val sel = layer == current
                 Column(
-                    Modifier
-                        .clickable { onPick(layer) }
-                        .padding(6.dp),
+                    Modifier.weight(1f).padding(horizontal = 5.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Box(
                         Modifier
-                            .size(64.dp)
-                            .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(12.dp))
+                            .fillMaxWidth()
+                            .aspectRatio(1f)
+                            .clip(RoundedCornerShape(14.dp))
                             .border(
-                                if (sel) 3.dp else 0.dp,
-                                if (sel) MaterialTheme.colorScheme.primary else Color.Transparent,
-                                RoundedCornerShape(12.dp),
+                                if (sel) 3.dp else 1.dp,
+                                if (sel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+                                RoundedCornerShape(14.dp),
                             ),
-                        contentAlignment = Alignment.Center,
-                    ) { Icon(icon, null, Modifier.size(32.dp)) }
+                    ) {
+                        LayerThumbnail(layer, Modifier.fillMaxSize())
+                        // Sits above the preview so a tap picks the layer instead of reaching the map.
+                        Box(Modifier.fillMaxSize().clickable { onPick(layer) })
+                        if (sel) Box(
+                            Modifier.align(Alignment.TopEnd).padding(5.dp).size(20.dp)
+                                .background(MaterialTheme.colorScheme.primary, androidx.compose.foundation.shape.CircleShape),
+                            contentAlignment = Alignment.Center,
+                        ) { Icon(Icons.Filled.Check, null, Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onPrimary) }
+                    }
                     Text(
                         layer.label,
                         style = MaterialTheme.typography.labelLarge,
+                        fontWeight = if (sel) FontWeight.Bold else FontWeight.Normal,
                         color = if (sel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.padding(top = 4.dp),
+                        modifier = Modifier.padding(top = 6.dp),
                     )
                 }
             }
