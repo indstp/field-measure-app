@@ -5,6 +5,7 @@ Versions follow MAJOR.MINOR.PATCH. Every release bumps `appVersionCode` and `app
 
 ## 0.5.0 — 2026-12-15
 ### Added
+- Search suggests places as you type: your own fields and placemarks first, then towns, villages and addresses near where the map is looking, then the rest of the world. Recent searches show when the box is empty. It all uses the phone's built-in search, so it costs nothing however many people use it.
 - The app opens on the Hybrid map (satellite with roads and place names) and flies to your location, shown with the blue dot.
 - 3D view: tilt and rotate the map with two fingers, or tap the 3D button. A compass appears when the map is turned; tap it to go back to north-up.
 - Search bar on the map: find a village, town or address, or type coordinates, and fly there with a pin.

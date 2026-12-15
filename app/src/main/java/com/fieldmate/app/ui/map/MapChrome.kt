@@ -23,7 +23,9 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.CropFree
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material.icons.filled.Navigation
@@ -51,6 +53,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
@@ -223,32 +226,100 @@ fun parseLatLng(text: String): LatLng? {
     return if (a in -90.0..90.0 && b in -180.0..180.0) LatLng(a, b) else null
 }
 
+/**
+ * Places for [query] from the phone's own geocoder (free, no API key, no per-search cost).
+ * When [near] is given, places within about 150 km of it are listed first.
+ */
 @Suppress("DEPRECATION")
-private suspend fun findPlaces(context: Context, query: String): List<PlaceResult> = withContext(Dispatchers.IO) {
+private suspend fun findPlaces(context: Context, query: String, near: LatLng? = null, max: Int = 8): List<PlaceResult> = withContext(Dispatchers.IO) {
     parseLatLng(query)?.let { return@withContext listOf(PlaceResult(CoordFormat.decimal(it), "Coordinates", it)) }
     if (!Geocoder.isPresent()) return@withContext emptyList()
-    val found = runCatching { Geocoder(context, Locale.getDefault()).getFromLocationName(query, 8) }.getOrNull().orEmpty()
-    found.map { a ->
+    val g = Geocoder(context, Locale.getDefault())
+    val local = near?.let { c ->
+        runCatching { g.getFromLocationName(query, max, c.lat - 1.4, c.lng - 1.4, c.lat + 1.4, c.lng + 1.4) }.getOrNull()
+    }.orEmpty()
+    val anywhere = runCatching { g.getFromLocationName(query, max) }.getOrNull().orEmpty()
+    (local + anywhere).map { a ->
         val line = (0..a.maxAddressLineIndex).joinToString(", ") { a.getAddressLine(it) }
         val title = a.featureName?.takeIf { it.isNotBlank() && it != a.subThoroughfare } ?: line.substringBefore(",")
-        PlaceResult(title, line, LatLng(a.latitude, a.longitude))
-    }
+        PlaceResult(title, line.removePrefix("$title, ").ifBlank { line }, LatLng(a.latitude, a.longitude))
+    }.distinctBy { String.format(Locale.US, "%.3f,%.3f", it.at.lat, it.at.lng) }.take(max)
 }
 
-/** Search for a town, village, address or typed coordinates, then fly there. */
+private fun recentPlaces(context: Context): List<PlaceResult> = runCatching {
+    val arr = org.json.JSONArray(context.getSharedPreferences("search", Context.MODE_PRIVATE).getString("recent", "[]"))
+    (0 until arr.length()).map { i ->
+        val o = arr.getJSONObject(i)
+        PlaceResult(o.getString("t"), o.getString("d"), LatLng(o.getDouble("lat"), o.getDouble("lng")))
+    }
+}.getOrDefault(emptyList())
+
+private fun rememberRecent(context: Context, r: PlaceResult) {
+    val list = (listOf(r) + recentPlaces(context).filter { it.title != r.title || it.detail != r.detail }).take(8)
+    val arr = org.json.JSONArray()
+    list.forEach { arr.put(org.json.JSONObject().put("t", it.title).put("d", it.detail).put("lat", it.at.lat).put("lng", it.at.lng)) }
+    context.getSharedPreferences("search", Context.MODE_PRIVATE).edit().putString("recent", arr.toString()).apply()
+}
+
+private enum class ItemKind { PLACE, RECENT, MINE }
+
+/** One line in the search list. */
+private data class SearchItem(val title: String, val detail: String, val at: LatLng, val kind: ItemKind = ItemKind.PLACE)
+
+/**
+ * Search for a town, village, address or typed coordinates, then fly there.
+ * Everything runs on the phone at no cost: suggestions appear while typing from your own saved
+ * fields and placemarks and from the phone's geocoder (places near the map view first), and recent
+ * searches show when the box is empty.
+ */
 @Composable
 fun PlaceSearchDialog(onDismiss: () -> Unit, onPick: (PlaceResult) -> Unit) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
+    val dao = remember { (context.applicationContext as com.fieldmate.app.FieldMateApp).database.dao() }
     var query by remember { mutableStateOf("") }
-    var results by remember { mutableStateOf<List<PlaceResult>?>(null) }
+    val recents = { recentPlaces(context).map { SearchItem(it.title, it.detail, it.at, ItemKind.RECENT) } }
+    var rows by remember { mutableStateOf(recents()) }
     var busy by remember { mutableStateOf(false) }
-    val search = {
-        if (query.isNotBlank()) {
-            busy = true
-            scope.launch { results = findPlaces(context, query.trim()); busy = false }
-        }
+    var searched by remember { mutableStateOf(false) }
+    val focus = remember { androidx.compose.ui.focus.FocusRequester() }
+    val near = LastCamera.center.takeIf { LastCamera.zoom >= 5f }?.let { LatLng(it.latitude, it.longitude) }
+
+    fun pick(item: SearchItem) {
+        val r = PlaceResult(item.title, item.detail, item.at)
+        if (item.kind != ItemKind.MINE && item.detail != "Coordinates") rememberRecent(context, r)
+        onPick(r)
     }
+
+    // Suggestions after a short pause in typing: your own fields first, then places.
+    androidx.compose.runtime.LaunchedEffect(query) {
+        val q = query.trim()
+        busy = false
+        if (q.isEmpty()) { rows = recents(); searched = false; busy = false; return@LaunchedEffect }
+        parseLatLng(q)?.let { rows = listOf(SearchItem(CoordFormat.decimal(it), "Coordinates", it)); searched = true; return@LaunchedEffect }
+        kotlinx.coroutines.delay(300)
+        val mine = withContext(Dispatchers.IO) {
+            val shapes = runCatching { dao.getAllShapes() }.getOrDefault(emptyList())
+            val fields = shapes.filter { it.name.contains(q, true) }.mapNotNull { s ->
+                val pts = s.latLngs
+                if (pts.isEmpty()) null
+                else SearchItem(s.name, "My field", LatLng(pts.sumOf { it.lat } / pts.size, pts.sumOf { it.lng } / pts.size), ItemKind.MINE)
+            }
+            val byId = shapes.associateBy { it.id }
+            val marks = runCatching { dao.getPlacemarks(shapes.map { it.id }) }.getOrDefault(emptyList())
+                .filter { it.name.contains(q, true) }
+                .map { SearchItem(it.name, "Placemark · " + (byId[it.shapeId]?.name ?: ""), LatLng(it.lat, it.lng), ItemKind.MINE) }
+            (fields + marks).take(5)
+        }
+        val recentHits = recents().filter { it.title.contains(q, true) || it.detail.contains(q, true) }.take(3)
+        rows = mine + recentHits
+        if (q.length < 3) { searched = true; return@LaunchedEffect }
+        busy = true
+        val places = findPlaces(context, q, near).map { SearchItem(it.title, it.detail, it.at) }
+        rows = (mine + recentHits + places).distinctBy { it.title + "|" + it.detail }
+        busy = false; searched = true
+    }
+    androidx.compose.runtime.LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Search") },
@@ -259,34 +330,41 @@ fun PlaceSearchDialog(onDismiss: () -> Unit, onPick: (PlaceResult) -> Unit) {
                     placeholder = { Text("Village, town, address or 28.61, 77.20") },
                     singleLine = true,
                     leadingIcon = { Icon(Icons.Filled.Search, null) },
+                    trailingIcon = {
+                        if (busy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+                        else if (query.isNotEmpty()) IconButton(onClick = { query = "" }) { Icon(Icons.Filled.Close, "Clear") }
+                    },
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                    keyboardActions = KeyboardActions(onSearch = { search() }),
-                    modifier = Modifier.fillMaxWidth(),
+                    keyboardActions = KeyboardActions(onSearch = { rows.firstOrNull()?.let { pick(it) } }),
+                    modifier = Modifier.fillMaxWidth().focusRequester(focus),
                 )
                 Spacer(Modifier.height(8.dp))
+                if (query.isBlank() && rows.isNotEmpty()) Text("Recent", style = MaterialTheme.typography.labelMedium)
                 when {
-                    busy -> Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator(Modifier.size(28.dp))
-                    }
-                    results?.isEmpty() == true -> Text(
+                    rows.isEmpty() && searched && !busy -> Text(
                         "Nothing found. Check the spelling or your internet connection.",
                         style = MaterialTheme.typography.bodySmall,
                     )
-                    results != null -> LazyColumn(Modifier.heightIn(max = 360.dp)) {
-                        items(results.orEmpty()) { r ->
+                    rows.isNotEmpty() -> LazyColumn(Modifier.heightIn(max = 360.dp)) {
+                        items(rows) { r ->
                             ListItem(
-                                leadingContent = { Icon(Icons.Filled.Place, null, tint = Color(0xFFE53935)) },
-                                headlineContent = { Text(r.title) },
-                                supportingContent = { Text(r.detail, maxLines = 2) },
-                                modifier = Modifier.clickable { onPick(r) },
+                                leadingContent = {
+                                    when (r.kind) {
+                                        ItemKind.RECENT -> Icon(Icons.Filled.History, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        ItemKind.MINE -> Icon(Icons.Filled.CropFree, null, tint = MaterialTheme.colorScheme.primary)
+                                        ItemKind.PLACE -> Icon(Icons.Filled.Place, null, tint = Color(0xFFE53935))
+                                    }
+                                },
+                                headlineContent = { Text(r.title, maxLines = 1) },
+                                supportingContent = { if (r.detail.isNotBlank()) Text(r.detail, maxLines = 2) },
+                                modifier = Modifier.clickable { pick(r) },
                             )
                         }
                     }
                 }
             }
         },
-        confirmButton = { TextButton(onClick = { search() }, enabled = query.isNotBlank() && !busy) { Text("Search") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Close") } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
     )
 }
 
