@@ -56,3 +56,19 @@ object Tags {
 
     fun join(tags: List<String>): String = tags.joinToString(", ")
 }
+
+/** A named, numbered point attached to a saved shape (for example a numbered corner). */
+@Entity(tableName = "placemarks", indices = [Index("shapeId")])
+data class PlacemarkEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val shapeId: Long,
+    val name: String,
+    val lat: Double,
+    val lng: Double,
+    val sortOrder: Int,
+    /** Index of the shape corner this placemark marks, or null for a free point. */
+    val cornerIndex: Int? = null,
+    val notes: String = "",
+)
+
+data class PlacemarkCount(val shapeId: Long, val count: Int)

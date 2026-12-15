@@ -30,10 +30,13 @@ interface FieldDao {
     @Query("DELETE FROM shapes WHERE folderId = :id")
     suspend fun deleteShapesInFolder(id: Long)
 
+    @Query("DELETE FROM placemarks WHERE shapeId IN (SELECT id FROM shapes WHERE folderId = :id)")
+    suspend fun deletePlacemarksInFolder(id: Long)
+
     /** Deletes a folder. Its files either move to "Unfiled" or are deleted too. */
     @Transaction
     suspend fun deleteFolder(id: Long, deleteContents: Boolean) {
-        if (deleteContents) deleteShapesInFolder(id) else unfileShapes(id)
+        if (deleteContents) { deletePlacemarksInFolder(id); deleteShapesInFolder(id) } else unfileShapes(id)
         deleteFolderRow(id)
     }
 
@@ -62,7 +65,36 @@ interface FieldDao {
     suspend fun updateShapes(shapes: List<ShapeEntity>)
 
     @Query("DELETE FROM shapes WHERE id IN (:ids)")
-    suspend fun deleteShapes(ids: List<Long>)
+    suspend fun deleteShapeRows(ids: List<Long>)
+
+    @Transaction
+    suspend fun deleteShapes(ids: List<Long>) {
+        deletePlacemarksForShapes(ids)
+        deleteShapeRows(ids)
+    }
+
+    // ---- Placemarks ----
+
+    @Query("SELECT shapeId, COUNT(*) AS count FROM placemarks GROUP BY shapeId")
+    fun observePlacemarkCounts(): Flow<List<PlacemarkCount>>
+
+    @Query("SELECT * FROM placemarks WHERE shapeId = :shapeId ORDER BY sortOrder, id")
+    fun observePlacemarks(shapeId: Long): Flow<List<PlacemarkEntity>>
+
+    @Query("SELECT * FROM placemarks WHERE shapeId IN (:shapeIds) ORDER BY shapeId, sortOrder, id")
+    suspend fun getPlacemarks(shapeIds: List<Long>): List<PlacemarkEntity>
+
+    @Insert
+    suspend fun insertPlacemarks(items: List<PlacemarkEntity>): List<Long>
+
+    @Update
+    suspend fun updatePlacemark(item: PlacemarkEntity)
+
+    @Query("DELETE FROM placemarks WHERE id = :id")
+    suspend fun deletePlacemark(id: Long)
+
+    @Query("DELETE FROM placemarks WHERE shapeId IN (:ids)")
+    suspend fun deletePlacemarksForShapes(ids: List<Long>)
 
     @Query("UPDATE shapes SET folderId = :folderId, updatedAt = :now WHERE id IN (:ids)")
     suspend fun moveShapes(ids: List<Long>, folderId: Long?, now: Long = System.currentTimeMillis())

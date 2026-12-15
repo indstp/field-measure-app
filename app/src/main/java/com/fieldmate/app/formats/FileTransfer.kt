@@ -52,11 +52,34 @@ class FileTransfer(private val context: Context, private val dao: FieldDao, priv
         return if (count == 1) "FieldMate $date" else "FieldMate $count shapes $date"
     }
 
-    private suspend fun load(ids: List<Long>): List<ExportShape> {
+    private suspend fun load(ids: List<Long>, withPlacemarks: Boolean = true): List<ExportShape> {
         val folders = dao.getFolders().associate { it.id to it.name }
+        val pms = if (withPlacemarks) dao.getPlacemarks(ids).groupBy { it.shapeId } else emptyMap()
         return dao.getShapes(ids).sortedBy { it.name.lowercase() }
-            .map { ExportShape(it, it.folderId?.let { id -> folders[id] }) }
+            .map { ExportShape(it, it.folderId?.let { id -> folders[id] }, pms[it.id].orEmpty()) }
             .filter { it.points.isNotEmpty() }
+    }
+
+    /** Fields plus their placemarks as marker shapes (PDF and images draw placemarks on the field instead). */
+    private fun expand(shapes: List<ExportShape>, format: ExportFormat): List<ExportShape> =
+        if (format == ExportFormat.PDF || format == ExportFormat.IMAGE) shapes
+        else shapes.flatMap { listOf(it) + placemarkShapes(it) }
+
+    suspend fun placemarkCount(ids: List<Long>): Int = withContext(Dispatchers.IO) { dao.getPlacemarks(ids).size }
+
+    /** Shares only the placemarks of one field. */
+    suspend fun exportPlacemarks(shapeId: Long, format: ExportFormat): ExportResult = withContext(Dispatchers.IO) {
+        val field = load(listOf(shapeId)).firstOrNull() ?: return@withContext ExportResult.Files(emptyList(), format.mime)
+        val points = placemarkShapes(field)
+        if (points.isEmpty()) return@withContext ExportResult.Files(emptyList(), format.mime)
+        if (format == ExportFormat.LINK) return@withContext ExportResult.Text(TextWriters.links(points, settings.settings.value))
+        val dir = exportDir()
+        dir.listFiles()?.forEach { it.deleteRecursively() }
+        val name = "${field.name} placemarks"
+        val content = if (format == ExportFormat.PDF || format == ExportFormat.IMAGE) listOf(field) else points
+        val file = File(dir, safeFileName(name) + "." + format.extension)
+        file.writeBytes(bytesFor(format, content, name))
+        ExportResult.Files(listOf(file), format.mime)
     }
 
     /** Builds the bytes of one export file for the given shapes. */
@@ -93,10 +116,10 @@ class FileTransfer(private val context: Context, private val dao: FieldDao, priv
      * Exports shapes. With [separate], formats that allow it produce one file per shape.
      * Images are always one picture per shape.
      */
-    suspend fun export(ids: List<Long>, format: ExportFormat, separate: Boolean): ExportResult = withContext(Dispatchers.IO) {
-        val shapes = load(ids)
+    suspend fun export(ids: List<Long>, format: ExportFormat, separate: Boolean, includePlacemarks: Boolean = true): ExportResult = withContext(Dispatchers.IO) {
+        val shapes = load(ids, includePlacemarks)
         if (shapes.isEmpty()) return@withContext ExportResult.Files(emptyList(), format.mime)
-        if (format == ExportFormat.LINK) return@withContext ExportResult.Text(TextWriters.links(shapes, settings.settings.value))
+        if (format == ExportFormat.LINK) return@withContext ExportResult.Text(TextWriters.links(expand(shapes, format), settings.settings.value))
 
         val dir = exportDir()
         dir.listFiles()?.forEach { it.deleteRecursively() }
@@ -110,10 +133,10 @@ class FileTransfer(private val context: Context, private val dao: FieldDao, priv
         val suffix = if (format == ExportFormat.SHAPEFILE) " shapefile" else if (format == ExportFormat.CORNERS_CSV) " corners" else ""
         val perShape = format == ExportFormat.IMAGE || (separate && format.canSplit && shapes.size > 1)
         val files = if (perShape) {
-            shapes.map { s -> file(s.name + suffix, format.extension).apply { writeBytes(bytesFor(format, listOf(s), s.name)) } }
+            shapes.map { s -> file(s.name + suffix, format.extension).apply { writeBytes(bytesFor(format, expand(listOf(s), format), s.name)) } }
         } else {
             val name = if (shapes.size == 1) shapes[0].name else defaultDocumentName(shapes.size)
-            listOf(file(name + suffix, format.extension).apply { writeBytes(bytesFor(format, shapes, name)) })
+            listOf(file(name + suffix, format.extension).apply { writeBytes(bytesFor(format, expand(shapes, format), name)) })
         }
         ExportResult.Files(files, format.mime)
     }
@@ -129,7 +152,7 @@ class FileTransfer(private val context: Context, private val dao: FieldDao, priv
         val name = if (shapes.size == 1) shapes[0].name else defaultDocumentName(shapes.size)
         val bytes = if (format == ExportFormat.IMAGE && shapes.size > 1) {
             zipOf(*shapes.map { safeFileName(it.name) + ".png" to ReportDrawing.png(it, settings.settings.value) }.toTypedArray())
-        } else bytesFor(format, shapes, name)
+        } else bytesFor(format, expand(shapes, format), name)
         context.contentResolver.openOutputStream(uri, "wt")?.use { it.write(bytes) } ?: error("Could not open the file for writing")
     }
 

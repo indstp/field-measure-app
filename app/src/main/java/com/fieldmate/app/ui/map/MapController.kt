@@ -82,11 +82,21 @@ data class SavedRender(
     val unitsKey: Any? = null,
 )
 
+/** Extra things drawn on the map: inspected spot, split line and placemarks. */
+data class OverlayRender(
+    val inspect: LatLng? = null,
+    val splitLine: List<LatLng> = emptyList(),
+    val placemarks: List<com.fieldmate.app.data.PlacemarkEntity> = emptyList(),
+    val placemarkColor: Int = 0xFF1A73E8.toInt(),
+)
+
 interface EditListener {
     fun onSelect(index: Int)
     fun onDragStart()
     fun onDrag(index: Int, p: LatLng)
     fun onInsert(index: Int, p: LatLng)
+    fun onMoveStart()
+    fun onMoveBy(dLat: Double, dLng: Double)
 }
 
 /** Owns the Google map view, draws fields and handles corner editing. */
@@ -110,7 +120,12 @@ class MapController(private val context: Context) {
     private var whenReady = mutableListOf<(GoogleMap) -> Unit>()
 
     var onTap: (LatLng, Long?) -> Unit = { _, _ -> }
+    var onLongPress: (LatLng) -> Unit = {}
+    var onPlacemarkTap: (Long) -> Unit = {}
+    var onPlacemarkMoved: (Long, LatLng) -> Unit = { _, _ -> }
     var editListener: EditListener? = null
+    /** When true, dragging anywhere moves the whole shape being edited. */
+    var moveMode: Boolean = false
 
     private var edit = EditRender()
     private var saved = SavedRender()
@@ -127,11 +142,26 @@ class MapController(private val context: Context) {
             m.moveCamera(CameraUpdateFactory.newLatLngZoom(LastCamera.center, LastCamera.zoom))
             m.setOnMapClickListener { p -> onTap(p.f(), hitSaved(p)) }
             m.setOnMarkerClickListener { mk ->
-                val id = mk.tag as? Long
-                onTap(mk.position.f(), id ?: hitSaved(mk.position))
+                val tag = mk.tag
+                if (tag is String && tag.startsWith("pm:")) {
+                    tag.removePrefix("pm:").toLongOrNull()?.let(onPlacemarkTap)
+                } else {
+                    val id = tag as? Long
+                    onTap(mk.position.f(), id ?: hitSaved(mk.position))
+                }
                 true
             }
+            m.setOnMapLongClickListener { p -> onLongPress(p.f()) }
+            m.setOnMarkerDragListener(object : GoogleMap.OnMarkerDragListener {
+                override fun onMarkerDragStart(mk: Marker) {}
+                override fun onMarkerDrag(mk: Marker) {}
+                override fun onMarkerDragEnd(mk: Marker) {
+                    val tag = mk.tag as? String ?: return
+                    tag.removePrefix("pm:").toLongOrNull()?.let { onPlacemarkMoved(it, mk.position.f()) }
+                }
+            })
             m.setOnCameraIdleListener { drawSaved(); drawEdit() }
+            drawOverlays()
             if (locationEnabled) enableLocation()
             whenReady.forEach { it(m) }
             whenReady.clear()
@@ -447,6 +477,72 @@ class MapController(private val context: Context) {
         } else { handleMarker?.remove(); handleMarker = null }
     }
 
+    // ---- Inspect pin, split line and placemarks ----
+    private var overlays = OverlayRender()
+    private var inspectMarker: Marker? = null
+    private var splitPolyline: Polyline? = null
+    private val splitMarkers = mutableListOf<Marker>()
+    private val placemarkMarkers = HashMap<Long, Pair<Marker, String>>()
+
+    fun renderOverlays(r: OverlayRender) {
+        if (r == overlays && map != null) return
+        overlays = r
+        drawOverlays()
+    }
+
+    private fun drawOverlays() {
+        val m = map ?: return
+        val r = overlays
+        // Inspected spot.
+        if (r.inspect != null) {
+            val mk = inspectMarker ?: m.addMarker(
+                MarkerOptions().position(r.inspect.g()).icon(icons.inspectPin()).anchor(0.5f, 1f).zIndex(40f)
+            )?.also { it.tag = "inspect"; inspectMarker = it }
+            mk?.position = r.inspect.g()
+        } else { inspectMarker?.remove(); inspectMarker = null }
+
+        // Split line.
+        val g = r.splitLine.map { it.g() }
+        if (g.size >= 2) {
+            val line = splitPolyline ?: m.addPolyline(
+                PolylineOptions().addAll(g).color(0xFFD32F2F.toInt()).width(dp(3f)).zIndex(30f)
+                    .pattern(listOf(com.google.android.gms.maps.model.Dash(dp(12f)), com.google.android.gms.maps.model.Gap(dp(8f))))
+            ).also { splitPolyline = it }
+            line.points = g
+        } else { splitPolyline?.remove(); splitPolyline = null }
+        while (splitMarkers.size > g.size) splitMarkers.removeAt(splitMarkers.size - 1).remove()
+        g.forEachIndexed { i, p ->
+            if (i >= splitMarkers.size) {
+                m.addMarker(MarkerOptions().position(p).icon(icons.vertex(0xFFD32F2F.toInt(), false)).anchor(0.5f, 0.5f).zIndex(31f))
+                    ?.also { it.tag = "split"; splitMarkers.add(it) }
+            } else splitMarkers[i].position = p
+        }
+
+        // Placemarks.
+        val ids = r.placemarks.map { it.id }.toSet()
+        placemarkMarkers.keys.filter { it !in ids }.forEach { placemarkMarkers.remove(it)?.first?.remove() }
+        for (pm in r.placemarks) {
+            val pos = GLatLng(pm.lat, pm.lng)
+            val existing = placemarkMarkers[pm.id]
+            if (existing == null) {
+                val mk = m.addMarker(
+                    MarkerOptions().position(pos).icon(icons.placemark(pm.name, r.placemarkColor))
+                        .anchor(icons.placemarkAnchorX, 1f).zIndex(35f).draggable(true)
+                ) ?: continue
+                mk.tag = "pm:${pm.id}"
+                placemarkMarkers[pm.id] = mk to pm.name
+            } else {
+                val (mk, name) = existing
+                if (mk.position != pos) mk.position = pos
+                if (name != pm.name) {
+                    mk.setIcon(icons.placemark(pm.name, r.placemarkColor))
+                    mk.setAnchor(icons.placemarkAnchorX, 1f)
+                    placemarkMarkers[pm.id] = mk to pm.name
+                }
+            }
+        }
+    }
+
     // ---- Touch handling for dragging ----
     private sealed interface Hit {
         data object Handle : Hit
@@ -485,7 +581,18 @@ class MapController(private val context: Context) {
         return null
     }
 
+    private var moving = false
+    private var moveStart: GLatLng? = null
+
     private fun onTouchDown(e: MotionEvent): Boolean {
+        if (moveMode && edit.active && edit.points.isNotEmpty()) {
+            val m = map ?: return false
+            moveStart = m.projection.fromScreenLocation(Point(e.x.toInt(), e.y.toInt()))
+            moving = true
+            dragStarted = false
+            downX = e.x; downY = e.y
+            return true
+        }
         val hit = hitTest(e.x, e.y) ?: return false
         downX = e.x; downY = e.y
         dragStarted = false
@@ -502,6 +609,23 @@ class MapController(private val context: Context) {
 
     private fun onTouchDrag(e: MotionEvent) {
         val m = map ?: return
+        if (moving) {
+            when (e.actionMasked) {
+                MotionEvent.ACTION_MOVE -> {
+                    if (e.pointerCount > 1) return
+                    if (!dragStarted) {
+                        if (abs(e.x - downX) < dp(6f) && abs(e.y - downY) < dp(6f)) return
+                        dragStarted = true
+                        editListener?.onMoveStart()
+                    }
+                    val start = moveStart ?: return
+                    val now = m.projection.fromScreenLocation(Point(e.x.toInt(), e.y.toInt()))
+                    editListener?.onMoveBy(now.latitude - start.latitude, now.longitude - start.longitude)
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> { moving = false; moveStart = null }
+            }
+            return
+        }
         when (e.actionMasked) {
             MotionEvent.ACTION_MOVE -> {
                 if (dragIndex < 0 || e.pointerCount > 1) return

@@ -134,4 +134,55 @@ class MapIcons(private val density: Float) {
         if (subtitle.isNotEmpty()) outlined(small, subtitle, dp(29f))
         bmp
     }
+
+    /** Red pin for a spot whose coordinates are shown. */
+    fun inspectPin(): BitmapDescriptor = cached("inspect") {
+        val w = dp(28f).toInt(); val h = dp(38f).toInt()
+        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val c = Canvas(bmp)
+        val r = w / 2f - dp(2f)
+        val path = android.graphics.Path().apply {
+            moveTo(w / 2f, h.toFloat())
+            lineTo(w / 2f - r * 0.75f, r * 1.6f)
+            lineTo(w / 2f + r * 0.75f, r * 1.6f)
+            close()
+        }
+        val red = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFD32F2F.toInt() }
+        c.drawPath(path, red)
+        c.drawCircle(w / 2f, r + dp(2f), r, red)
+        c.drawCircle(w / 2f, r + dp(2f), r * 0.4f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE })
+        bmp
+    }
+
+    /** Where the pin tip sits horizontally inside a placemark bitmap. */
+    val placemarkAnchorX: Float get() = 0f + dp(13f) / placemarkWidthHint
+    private var placemarkWidthHint = 1f
+
+    /** Blue map pin with its name beside it, like Google Earth placemarks. */
+    fun placemark(name: String, color: Int): BitmapDescriptor {
+        val text = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = dp(13f); isFakeBoldText = true }
+        val pinW = dp(26f); val pinH = dp(36f)
+        val tw = text.measureText(name)
+        val w = (pinW + dp(4f) + tw + dp(6f)).toInt().coerceAtLeast(pinW.toInt())
+        placemarkWidthHint = w.toFloat()
+        return cached("pm$name$color") {
+            val bmp = Bitmap.createBitmap(w, pinH.toInt(), Bitmap.Config.ARGB_8888)
+            val c = Canvas(bmp)
+            val cx = pinW / 2f
+            val r = pinW / 2f - dp(2f)
+            val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color }
+            val path = android.graphics.Path().apply {
+                moveTo(cx, pinH); lineTo(cx - r * 0.75f, r * 1.6f); lineTo(cx + r * 0.75f, r * 1.6f); close()
+            }
+            c.drawPath(path, fill)
+            c.drawCircle(cx, r + dp(2f), r, fill)
+            c.drawCircle(cx, r + dp(2f), r * 0.42f, Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = Color.WHITE })
+            val x = pinW + dp(4f); val y = dp(16f)
+            text.style = Paint.Style.STROKE; text.strokeWidth = dp(3f); text.color = 0xDD000000.toInt()
+            c.drawText(name, x, y, text)
+            text.style = Paint.Style.FILL; text.color = Color.WHITE
+            c.drawText(name, x, y, text)
+            bmp
+        }
+    }
 }

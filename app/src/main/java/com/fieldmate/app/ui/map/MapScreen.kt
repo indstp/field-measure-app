@@ -41,6 +41,10 @@ import androidx.compose.material.icons.automirrored.filled.Redo
 import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material.icons.filled.CropFree
 import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.Edit
@@ -144,6 +148,13 @@ fun MapScreen(shapeId: Long?) {
     var showCoords by remember { mutableStateOf(false) }
     var confirmDiscard by remember { mutableStateOf(false) }
     var shareId by remember { mutableStateOf<Long?>(null) }
+    var showCoordsList by remember { mutableStateOf(false) }
+    var cornersOf by remember { mutableStateOf<com.fieldmate.app.data.ShapeEntity?>(null) }
+    var showMerge by remember { mutableStateOf(false) }
+    var editingPm by remember { mutableStateOf<com.fieldmate.app.data.PlacemarkEntity?>(null) }
+    var sharePlacemarks by remember { mutableStateOf(false) }
+    var confirmDelete by remember { mutableStateOf<com.fieldmate.app.data.ShapeEntity?>(null) }
+    val placemarks by vm.placemarks.collectAsStateWithLifecycle()
 
     // Location permission handling.
     var hasLocation by remember { mutableStateOf(hasLocationPermission(context)) }
@@ -171,6 +182,8 @@ fun MapScreen(shapeId: Long?) {
             override fun onDragStart() = vm.beginDrag()
             override fun onDrag(index: Int, p: LatLng) = vm.dragVertex(index, p)
             override fun onInsert(index: Int, p: LatLng) = vm.insertVertex(index, p)
+            override fun onMoveStart() = vm.beginMove()
+            override fun onMoveBy(dLat: Double, dLng: Double) = vm.moveBy(dLat, dLng)
         }
     }
 
@@ -225,7 +238,26 @@ fun MapScreen(shapeId: Long?) {
             factory = { holder.view },
             modifier = Modifier.fillMaxSize(),
             update = {
-                holder.onTap = { p, id -> if (state.editing) vm.addPoint(p) else vm.selectShape(id) }
+                holder.onTap = { p, id ->
+                    when {
+                        state.tool == MapTool.SPLIT -> vm.addSplitPoint(p)
+                        state.tool == MapTool.PLACEMARKS -> if (state.placemarkAddByTap) vm.addPlacemark(p)
+                        state.tool == MapTool.MOVE -> Unit
+                        state.editing -> vm.addPoint(p)
+                        else -> { vm.inspect(null); vm.selectShape(id) }
+                    }
+                }
+                holder.onLongPress = { p -> vm.inspect(p) }
+                holder.onPlacemarkTap = { id -> editingPm = placemarks.firstOrNull { it.id == id } }
+                holder.onPlacemarkMoved = { id, p -> vm.movePlacemark(id, p) }
+                holder.moveMode = state.tool == MapTool.MOVE
+                holder.renderOverlays(
+                    OverlayRender(
+                        inspect = state.inspect,
+                        splitLine = state.splitLine,
+                        placemarks = if (state.tool == MapTool.PLACEMARKS) placemarks else emptyList(),
+                    )
+                )
                 holder.editListener = editListener
                 holder.renderSaved(
                     SavedRender(
@@ -268,13 +300,36 @@ fun MapScreen(shapeId: Long?) {
                     ShapeType.POINT -> state.points.firstOrNull()?.let { String.format(Locale.US, "%.6f, %.6f", it.lat, it.lng) } ?: ""
                 },
                 hint = when {
+                    state.tool == MapTool.MOVE -> "Move mode: drag anywhere to move the whole shape. Choose Stop moving in the menu when done."
                     state.recording -> "Recording GPS… walk along the boundary, then press stop."
                     state.points.isEmpty() && state.mode == ShapeType.POINT -> "Tap the map to place the marker."
                     state.points.isEmpty() -> "Tap the map to add corners."
                     state.selectedVertex >= 0 -> "Drag a corner, or the red handle for precise placing. Drag a small dot to add a corner."
                     else -> null
                 },
-                hintIsAlert = state.recording,
+                hintIsAlert = state.recording || state.tool == MapTool.MOVE,
+                cornerInfo = state.points.getOrNull(state.selectedVertex)?.let {
+                    "Corner ${state.selectedVertex + 1}: " + com.fieldmate.app.geo.CoordFormat.decimal(it)
+                },
+                menu = {
+                    var open by remember { mutableStateOf(false) }
+                    Box {
+                        IconButton(onClick = { open = true }) { Icon(Icons.Filled.MoreVert, "Tools") }
+                        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+                            DropdownMenuItem(text = { Text("Coordinates list") }, onClick = { open = false; showCoordsList = true })
+                            if (state.mode != ShapeType.POINT) {
+                                DropdownMenuItem(
+                                    text = { Text(if (state.tool == MapTool.MOVE) "Stop moving" else "Move whole shape") },
+                                    onClick = { open = false; vm.toggleMove() },
+                                )
+                            }
+                            if (state.mode == ShapeType.AREA && state.points.size >= 3) {
+                                DropdownMenuItem(text = { Text("Merge with a field…") }, onClick = { open = false; showMerge = true })
+                                DropdownMenuItem(text = { Text("Trim overlaps with other fields") }, onClick = { open = false; vm.trimOverlaps() })
+                            }
+                        }
+                    }
+                },
                 canSave = state.canSave,
                 onClose = { if (state.points.isEmpty()) vm.cancelEdit() else confirmDiscard = true },
                 onSave = { vm.setRecording(false); showSave = true },
@@ -308,6 +363,40 @@ fun MapScreen(shapeId: Long?) {
                     else withLocation { holder.enableLocation(); holder.goToMyLocation(); vm.setRecording(true) }
                 },
                 onCoordinates = { showCoords = true },
+                modifier = Modifier.align(Alignment.BottomCenter),
+            )
+        } else if (state.tool == MapTool.SPLIT) {
+            SplitPanel(
+                fieldName = shapes.firstOrNull { it.id == state.selectedShapeId }?.name ?: "",
+                points = state.splitLine.size,
+                onUndo = vm::undoSplitPoint,
+                onCancel = vm::cancelTool,
+                onSplit = vm::applySplit,
+                modifier = Modifier.align(Alignment.TopCenter),
+            )
+        } else if (state.tool == MapTool.PLACEMARKS && state.placemarkShape != null) {
+            PlacemarkPanel(
+                field = state.placemarkShape!!,
+                placemarks = placemarks,
+                addByTap = state.placemarkAddByTap,
+                onAddByTap = vm::setPlacemarkAddByTap,
+                onNumberCorners = vm::numberCorners,
+                onRenumber = { vm.renumberPlacemarks() },
+                onClear = vm::clearPlacemarks,
+                onEdit = { editingPm = it },
+                onDelete = { vm.deletePlacemark(it) },
+                onShare = { sharePlacemarks = true },
+                onDone = vm::cancelTool,
+                modifier = Modifier.align(Alignment.BottomCenter),
+            )
+        } else if (state.inspect != null) {
+            val p = state.inspect!!
+            PointInfoCard(
+                title = "Point",
+                point = p,
+                insideField = null,
+                onAddMarker = { vm.inspect(null); vm.startNew(ShapeType.POINT); vm.addPoint(p) },
+                onClose = { vm.inspect(null) },
                 modifier = Modifier.align(Alignment.BottomCenter),
             )
         } else {
@@ -352,6 +441,23 @@ fun MapScreen(shapeId: Long?) {
                             }
                             OutlinedButton(onClick = { holder.fitTo(selected.latLngs) }) {
                                 Icon(Icons.Filled.CropFree, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Zoom")
+                            }
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
+                            OutlinedButton(onClick = { vm.startPlacemarks(selected.id) }) {
+                                Icon(Icons.Filled.Place, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Placemarks")
+                            }
+                            OutlinedButton(onClick = { cornersOf = selected }) { Text("Coordinates") }
+                            var more by remember { mutableStateOf(false) }
+                            Box {
+                                IconButton(onClick = { more = true }) { Icon(Icons.Filled.MoreVert, "More") }
+                                DropdownMenu(expanded = more, onDismissRequest = { more = false }) {
+                                    if (selected.shapeType == ShapeType.AREA) {
+                                        DropdownMenuItem(text = { Text("Split with a line") }, onClick = { more = false; vm.startSplit(selected.id) })
+                                    }
+                                    DropdownMenuItem(text = { Text("Duplicate") }, onClick = { more = false; vm.duplicate(selected.id) })
+                                    DropdownMenuItem(text = { Text("Delete") }, onClick = { more = false; confirmDelete = selected })
+                                }
                             }
                         }
                     }
@@ -436,8 +542,9 @@ fun MapScreen(shapeId: Long?) {
     shareId?.let { id ->
         com.fieldmate.app.ui.share.ShareFormatDialog(
             count = 1,
+            placemarkCount = shapes.firstOrNull { it.id == id }?.let { -1 } ?: 0,
             onDismiss = { shareId = null },
-            onPick = { format, _ -> vm.share(id, format); shareId = null },
+            onPick = { format, _, withPm -> vm.share(id, format, withPm); shareId = null },
         )
     }
 
@@ -448,6 +555,54 @@ fun MapScreen(shapeId: Long?) {
             text = { Text("The points you placed will be lost.") },
             confirmButton = { TextButton(onClick = { confirmDiscard = false; vm.cancelEdit() }) { Text("Discard") } },
             dismissButton = { TextButton(onClick = { confirmDiscard = false }) { Text("Keep editing") } },
+        )
+    }
+
+    if (showCoordsList) {
+        CoordinatesListDialog(
+            points = state.points, editable = true,
+            onDismiss = { showCoordsList = false },
+            onApply = { vm.setPoints(it); showCoordsList = false },
+        )
+    }
+    cornersOf?.let { shape ->
+        CoordinatesListDialog(points = shape.latLngs, editable = false, onDismiss = { cornersOf = null }, onApply = {})
+    }
+    if (showMerge) {
+        val candidates = remember(shapes, state.editingShape?.id) {
+            shapes.filter { it.shapeType == ShapeType.AREA && it.id != state.editingShape?.id }
+                .map { it to com.fieldmate.app.geo.GeometryOps.overlaps(state.points, it.latLngs) }
+                .sortedWith(compareByDescending<Pair<com.fieldmate.app.data.ShapeEntity, Boolean>> { it.second }.thenBy { it.first.name.lowercase() })
+        }
+        MergePickDialog(
+            candidates = candidates, areaText = areaText,
+            onDismiss = { showMerge = false },
+            onPick = { id -> showMerge = false; vm.mergeWith(id) },
+        )
+    }
+    editingPm?.let { pm ->
+        PlacemarkEditDialog(
+            pm = pm,
+            onDismiss = { editingPm = null },
+            onSave = { name, notes -> vm.renamePlacemark(pm, name, notes); editingPm = null },
+            onDelete = { vm.deletePlacemark(pm.id); editingPm = null },
+        )
+    }
+    if (sharePlacemarks) {
+        com.fieldmate.app.ui.share.ShareFormatDialog(
+            count = placemarks.size,
+            title = "Share ${placemarks.size} placemark(s) as",
+            onDismiss = { sharePlacemarks = false },
+            onPick = { format, _, _ -> vm.sharePlacemarks(format); sharePlacemarks = false },
+        )
+    }
+    confirmDelete?.let { shape ->
+        AlertDialog(
+            onDismissRequest = { confirmDelete = null },
+            title = { Text("Delete \"${shape.name}\"?") },
+            text = { Text("This cannot be undone.") },
+            confirmButton = { TextButton(onClick = { vm.delete(shape.id); confirmDelete = null }) { Text("Delete") } },
+            dismissButton = { TextButton(onClick = { confirmDelete = null }) { Text("Cancel") } },
         )
     }
 
@@ -476,6 +631,8 @@ private fun EditTopBar(
     readout: String,
     hint: String?,
     hintIsAlert: Boolean,
+    cornerInfo: String?,
+    menu: @Composable () -> Unit,
     canSave: Boolean,
     onClose: () -> Unit,
     onSave: () -> Unit,
@@ -489,10 +646,20 @@ private fun EditTopBar(
                     title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
                     maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
                 )
+                menu()
                 Button(onClick = onSave, enabled = canSave, modifier = Modifier.padding(end = 8.dp)) { Text("Save") }
             }
             if (readout.isNotEmpty()) {
                 Text(readout, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(start = 16.dp, bottom = 2.dp))
+            }
+            if (cornerInfo != null) {
+                val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 16.dp)) {
+                    Text(cornerInfo, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f, fill = false))
+                    IconButton(onClick = { clipboard.setText(androidx.compose.ui.text.AnnotatedString(cornerInfo.substringAfter(": "))) }) {
+                        Icon(Icons.Filled.ContentCopy, "Copy coordinates", Modifier.size(16.dp))
+                    }
+                }
             }
             if (hint != null) {
                 Text(

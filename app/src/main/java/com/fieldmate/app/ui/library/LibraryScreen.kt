@@ -30,6 +30,9 @@ import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.CreateNewFolder
 import androidx.compose.material.icons.filled.FileOpen
+import androidx.compose.material.icons.filled.FilterList
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
@@ -105,6 +108,7 @@ fun LibraryScreen(onOpenShape: (Long) -> Unit) {
     val settings by app.settings.settings.collectAsStateWithLifecycle()
 
     var dialog by remember { mutableStateOf<LibDialog?>(null) }
+    var showFilter by remember { mutableStateOf(false) }
     var pendingSaveIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
     var pendingSaveFormat by remember { mutableStateOf(ExportFormat.KML) }
 
@@ -143,6 +147,11 @@ fun LibraryScreen(onOpenShape: (Long) -> Unit) {
                     actions = {
                         IconButton(onClick = { importLauncher.launch(arrayOf("*/*")) }) {
                             Icon(Icons.Filled.FileOpen, contentDescription = "Import KML or KMZ")
+                        }
+                        IconButton(onClick = { showFilter = true }) {
+                            BadgedBox(badge = {
+                                if (state.advanced.activeCount > 0) Badge { Text("${state.advanced.activeCount}") }
+                            }) { Icon(Icons.Filled.FilterList, contentDescription = "Filter") }
                         }
                         IconButton(onClick = { dialog = LibDialog.ManageFolders }) {
                             Icon(Icons.Filled.Folder, contentDescription = "Manage folders")
@@ -229,6 +238,20 @@ fun LibraryScreen(onOpenShape: (Long) -> Unit) {
                 }
             }
 
+            if (state.advanced.activeCount > 0) {
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        "${state.advanced.activeCount} filter(s) on · ${state.shapes.size} shown",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.weight(1f),
+                    )
+                    TextButton(onClick = { vm.setAdvanced(AdvancedFilter()) }) { Text("Clear filters") }
+                }
+            }
             if (state.shapes.isEmpty()) {
                 Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
                     Text(
@@ -271,18 +294,33 @@ fun LibraryScreen(onOpenShape: (Long) -> Unit) {
         }
     }
 
+    if (showFilter) {
+        FilterSheet(
+            initial = state.advanced,
+            folders = state.folders,
+            tags = state.allTags,
+            maxArea = state.maxArea,
+            maxLength = state.maxLength,
+            settings = settings,
+            matching = { a -> vm.countMatching(a) },
+            onApply = { vm.setAdvanced(it); showFilter = false },
+            onDismiss = { showFilter = false },
+        )
+    }
+
     when (val d = dialog) {
         null -> Unit
         is LibDialog.Share -> ShareFormatDialog(
             count = d.ids.size,
+            placemarkCount = d.ids.sumOf { state.placemarkCounts[it] ?: 0 },
             onDismiss = { dialog = null },
-            onPick = { format, separate -> vm.share(d.ids, format, separate); dialog = null; vm.clearSelection() },
+            onPick = { format, separate, withPm -> vm.share(d.ids, format, separate, withPm); dialog = null; vm.clearSelection() },
         )
         is LibDialog.SaveToDevice -> ShareFormatDialog(
             count = d.ids.size,
             saving = true,
             onDismiss = { dialog = null },
-            onPick = { format, _ ->
+            onPick = { format, _, _ ->
                 pendingSaveIds = d.ids
                 pendingSaveFormat = format
                 dialog = null

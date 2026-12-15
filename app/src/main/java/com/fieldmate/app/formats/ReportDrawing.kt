@@ -46,9 +46,11 @@ object ReportDrawing {
         if (pts.isEmpty()) return
         val frame = paint(0xFFDDDDDD.toInt(), style = Paint.Style.STROKE).apply { strokeWidth = 1f * scale }
         c.drawRect(box, frame)
-        val m = project(pts)
-        val minX = m.minOf { it.first }; val maxX = m.maxOf { it.first }
-        val minY = m.minOf { it.second }; val maxY = m.maxOf { it.second }
+        val pmPts = s.placemarks.map { LatLng(it.lat, it.lng) }
+        val all = project(pts + pmPts)
+        val m = all.take(pts.size)
+        val minX = all.minOf { it.first }; val maxX = all.maxOf { it.first }
+        val minY = all.minOf { it.second }; val maxY = all.maxOf { it.second }
         val w = (maxX - minX).coerceAtLeast(1.0); val h = (maxY - minY).coerceAtLeast(1.0)
         val pad = 40f * scale
         val k = minOf((box.width() - 2 * pad) / w, (box.height() - 2 * pad) / h).toFloat()
@@ -88,6 +90,20 @@ object ReportDrawing {
             // Corner numbers.
             val num = paint(0xFF555555.toInt(), 9f * scale)
             xy.forEachIndexed { i, (x, y) -> c.drawText("${i + 1}", x + 6f * scale, y - 6f * scale, num) }
+        }
+
+        // Placemarks: blue pins with their names.
+        if (s.placemarks.isNotEmpty()) {
+            val pin = paint(0xFF1A73E8.toInt())
+            val ring = paint(Color.WHITE, style = Paint.Style.STROKE).apply { strokeWidth = 1.5f * scale }
+            val label = paint(0xFF0B3D91.toInt(), 10f * scale, bold = true)
+            all.drop(pts.size).forEachIndexed { i, (x0, y0) ->
+                val x = (ox + x0 * k).toFloat(); val y = (oy - y0 * k).toFloat()
+                c.drawCircle(x, y - 9f * scale, 6f * scale, pin)
+                c.drawCircle(x, y - 9f * scale, 6f * scale, ring)
+                c.drawLine(x, y - 3f * scale, x, y, pin.apply { strokeWidth = 2f * scale })
+                c.drawText(s.placemarks[i].name.take(20), x + 8f * scale, y - 12f * scale, label)
+            }
         }
 
         // North arrow.
@@ -194,6 +210,25 @@ object ReportDrawing {
                 c.drawText(String.format(Locale.US, "%d. %.7f, %.7f", i + 1, p.lat, p.lng), colX, rowY, small)
             }
             if (s.points.size > perCol * 3) c.drawText("… ${s.points.size - perCol * 3} more points", 40f, pageH - 40f, small)
+            if (s.placemarks.isNotEmpty()) {
+                footer(c)
+                doc.finishPage(page)
+                pageNo++
+                val pmPage = doc.startPage(PdfDocument.PageInfo.Builder(pageW, pageH, pageNo).create())
+                val pc = pmPage.canvas
+                pc.drawText("${s.name.take(50)} – placemarks", 40f, 60f, title)
+                var py = 90f
+                s.placemarks.forEach { pm ->
+                    if (py < pageH - 50) {
+                        pc.drawText(String.format(Locale.US, "%s   %.7f, %.7f", pm.name.take(40), pm.lat, pm.lng), 40f, py, body)
+                        py += 15f
+                    }
+                }
+                footer(pc)
+                doc.finishPage(pmPage)
+                pageNo++
+                continue
+            }
             footer(c)
             doc.finishPage(page)
             pageNo++
