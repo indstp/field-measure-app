@@ -74,9 +74,8 @@ import com.fieldmate.app.data.ShapeEntity
 import com.fieldmate.app.data.ShapeType
 import com.fieldmate.app.data.UserSettings
 import com.fieldmate.app.geo.Units
-import com.fieldmate.app.kml.ExportFormat
-import com.fieldmate.app.kml.KML_MIME
-import com.fieldmate.app.kml.KMZ_MIME
+import com.fieldmate.app.formats.ExportFormat
+import com.fieldmate.app.ui.share.ShareFormatDialog
 import java.text.DateFormat
 import java.util.Date
 
@@ -107,19 +106,17 @@ fun LibraryScreen(onOpenShape: (Long) -> Unit) {
 
     var dialog by remember { mutableStateOf<LibDialog?>(null) }
     var pendingSaveIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
+    var pendingSaveFormat by remember { mutableStateOf(ExportFormat.KML) }
 
     LaunchedEffect(message) {
         message?.let { Toast.makeText(context, it, Toast.LENGTH_SHORT).show(); vm.consumeMessage() }
     }
 
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
-        if (uris.isNotEmpty()) vm.import(uris)
+        if (uris.isNotEmpty()) app.requestImport(uris)
     }
-    val saveKml = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(KML_MIME)) { uri ->
-        if (uri != null) vm.saveToDevice(uri, pendingSaveIds, kmz = false)
-    }
-    val saveKmz = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(KMZ_MIME)) { uri ->
-        if (uri != null) vm.saveToDevice(uri, pendingSaveIds, kmz = true)
+    val saveLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("*/*")) { uri ->
+        if (uri != null) vm.saveToDevice(uri, pendingSaveIds, pendingSaveFormat)
     }
 
     val selecting = state.selected.isNotEmpty()
@@ -276,20 +273,20 @@ fun LibraryScreen(onOpenShape: (Long) -> Unit) {
 
     when (val d = dialog) {
         null -> Unit
-        is LibDialog.Share -> ShareDialog(
+        is LibDialog.Share -> ShareFormatDialog(
             count = d.ids.size,
             onDismiss = { dialog = null },
-            onShare = { format -> vm.share(d.ids, format); dialog = null; vm.clearSelection() },
+            onPick = { format, separate -> vm.share(d.ids, format, separate); dialog = null; vm.clearSelection() },
         )
-        is LibDialog.SaveToDevice -> ChoiceDialog(
-            title = "Save ${d.ids.size} item(s) to a file",
-            options = listOf("KML file", "KMZ file (smaller)"),
+        is LibDialog.SaveToDevice -> ShareFormatDialog(
+            count = d.ids.size,
+            saving = true,
             onDismiss = { dialog = null },
-            onPick = { i ->
+            onPick = { format, _ ->
                 pendingSaveIds = d.ids
+                pendingSaveFormat = format
                 dialog = null
-                if (i == 0) saveKml.launch(vm.suggestedFileName(d.ids, false))
-                else saveKmz.launch(vm.suggestedFileName(d.ids, true))
+                saveLauncher.launch(vm.suggestedFileName(d.ids, format))
             },
         )
         is LibDialog.Move -> MoveDialog(
@@ -444,30 +441,6 @@ private fun ShapeRow(
                 }
             }
         },
-    )
-}
-
-@Composable
-private fun ShareDialog(count: Int, onDismiss: () -> Unit, onShare: (ExportFormat) -> Unit) {
-    var format by remember { mutableStateOf(ExportFormat.ONE_KML) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("Share $count item(s)") },
-        text = {
-            Column {
-                ExportFormat.entries.forEach { f ->
-                    Row(
-                        Modifier.fillMaxWidth().selectable(selected = format == f, onClick = { format = f }),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        RadioButton(selected = format == f, onClick = { format = f })
-                        Text(f.label)
-                    }
-                }
-            }
-        },
-        confirmButton = { TextButton(onClick = { onShare(format) }) { Text("Share") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
     )
 }
 

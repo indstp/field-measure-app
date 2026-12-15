@@ -4,7 +4,6 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -22,7 +21,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -30,11 +28,13 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.fieldmate.app.ui.importer.ImportScreen
 import com.fieldmate.app.ui.library.LibraryScreen
+import androidx.compose.runtime.LaunchedEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fieldmate.app.ui.map.MapScreen
 import com.fieldmate.app.ui.settings.SettingsScreen
 import com.fieldmate.app.ui.theme.FieldMateTheme
-import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -59,15 +59,7 @@ class MainActivity : ComponentActivity() {
             else -> emptyList()
         }
         if (uris.isEmpty()) return
-        val app = application as FieldMateApp
-        lifecycleScope.launch {
-            val r = app.transfer.import(uris)
-            Toast.makeText(
-                this@MainActivity,
-                "Imported ${r.shapes} shape(s)" + if (r.failed > 0) ", ${r.failed} file(s) failed" else "",
-                Toast.LENGTH_LONG,
-            ).show()
-        }
+        (application as FieldMateApp).requestImport(uris)
     }
 
     @Suppress("DEPRECATION")
@@ -85,6 +77,7 @@ private object Routes {
     const val MEASURE = "measure"
     const val FILES = "files"
     const val SETTINGS = "settings"
+    const val IMPORT = "import"
 }
 
 @androidx.compose.runtime.Composable
@@ -92,6 +85,11 @@ private fun AppRoot() {
     val nav = rememberNavController()
     val backStack by nav.currentBackStackEntryAsState()
     val route = backStack?.destination?.route ?: ""
+    val app = androidx.compose.ui.platform.LocalContext.current.applicationContext as FieldMateApp
+    val pending by app.pendingImport.collectAsStateWithLifecycle()
+    LaunchedEffect(pending) {
+        if (pending.isNotEmpty() && nav.currentDestination?.route != Routes.IMPORT) nav.navigate(Routes.IMPORT)
+    }
 
     fun goTab(target: String) {
         nav.navigate(target) {
@@ -103,7 +101,7 @@ private fun AppRoot() {
 
     Scaffold(
         bottomBar = {
-            NavigationBar {
+            if (route != Routes.IMPORT) NavigationBar {
                 NavigationBarItem(
                     selected = route.startsWith(Routes.MEASURE),
                     onClick = { goTab(Routes.MEASURE) },
@@ -142,6 +140,15 @@ private fun AppRoot() {
                 LibraryScreen(onOpenShape = { id -> nav.navigate("${Routes.MEASURE}/$id") })
             }
             composable(Routes.SETTINGS) { SettingsScreen() }
+            composable(Routes.IMPORT) {
+                ImportScreen(
+                    onClose = { nav.popBackStack() },
+                    onDone = {
+                        nav.popBackStack()
+                        goTab(Routes.FILES)
+                    },
+                )
+            }
         }
     }
 }

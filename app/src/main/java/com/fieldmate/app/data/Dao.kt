@@ -40,6 +40,9 @@ interface FieldDao {
     @Query("SELECT * FROM shapes ORDER BY updatedAt DESC")
     fun observeShapes(): Flow<List<ShapeEntity>>
 
+    @Query("SELECT * FROM shapes")
+    suspend fun getAllShapes(): List<ShapeEntity>
+
     @Query("SELECT * FROM shapes WHERE id = :id")
     suspend fun getShape(id: Long): ShapeEntity?
 

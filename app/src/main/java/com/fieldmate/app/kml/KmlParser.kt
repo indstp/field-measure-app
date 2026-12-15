@@ -2,20 +2,12 @@ package com.fieldmate.app.kml
 
 import com.fieldmate.app.data.PointCodec
 import com.fieldmate.app.data.ShapeType
+import com.fieldmate.app.formats.ParsedShape
 import com.fieldmate.app.geo.LatLng
 import org.xmlpull.v1.XmlPullParser
 import org.xmlpull.v1.XmlPullParserFactory
 import java.io.InputStream
 
-data class ParsedShape(
-    val name: String,
-    val description: String,
-    val type: ShapeType,
-    val points: List<LatLng>,
-    val folderName: String?,
-    val color: Int?,
-    val tags: String,
-)
 
 /** Reads Placemarks (Polygon, LineString, Point, including inside MultiGeometry) from KML. */
 object KmlParser {

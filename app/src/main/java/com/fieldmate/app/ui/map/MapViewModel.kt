@@ -9,8 +9,8 @@ import com.fieldmate.app.data.ShapeEntity
 import com.fieldmate.app.data.ShapeType
 import com.fieldmate.app.geo.Geo
 import com.fieldmate.app.geo.LatLng
-import com.fieldmate.app.kml.ExportFormat
-import com.fieldmate.app.kml.FileTransfer
+import com.fieldmate.app.formats.ExportFormat
+import com.fieldmate.app.formats.FileTransfer
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -175,21 +175,12 @@ class MapViewModel(private val dao: FieldDao, private val transfer: FileTransfer
 
     fun consumeMessage() = _state.update { it.copy(message = null) }
 
-    fun share(shapeId: Long) = viewModelScope.launch {
+    fun share(shapeId: Long, format: ExportFormat) = viewModelScope.launch {
         try {
-            transfer.share(transfer.buildFiles(listOf(shapeId), ExportFormat.ONE_KML))
+            transfer.share(transfer.export(listOf(shapeId), format, false))
         } catch (e: Exception) {
             _state.update { it.copy(message = "Could not share: ${e.message}") }
         }
-    }
-
-    fun importFiles(uris: List<android.net.Uri>) = viewModelScope.launch {
-        val r = transfer.import(uris)
-        _state.update {
-            it.copy(message = "Imported ${r.shapes} shape(s)" + if (r.failed > 0) ", ${r.failed} file(s) failed" else "")
-        }
-        kotlinx.coroutines.delay(300)
-        fitAll()
     }
 
     fun delete(shapeId: Long) = viewModelScope.launch {

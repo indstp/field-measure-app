@@ -7,8 +7,8 @@ import com.fieldmate.app.data.FieldDao
 import com.fieldmate.app.data.FolderEntity
 import com.fieldmate.app.data.ShapeEntity
 import com.fieldmate.app.data.Tags
-import com.fieldmate.app.kml.ExportFormat
-import com.fieldmate.app.kml.FileTransfer
+import com.fieldmate.app.formats.ExportFormat
+import com.fieldmate.app.formats.FileTransfer
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -164,35 +164,26 @@ class LibraryViewModel(private val dao: FieldDao, private val transfer: FileTran
         if (filters.value.filter == FolderFilter.In(id)) setFilter(FolderFilter.All)
     }
 
-    fun share(ids: Collection<Long>, format: ExportFormat) = viewModelScope.launch {
+    fun share(ids: Collection<Long>, format: ExportFormat, separate: Boolean) = viewModelScope.launch {
         try {
-            val files = transfer.buildFiles(ids.toList(), format)
-            transfer.share(files)
+            transfer.share(transfer.export(ids.toList(), format, separate))
         } catch (e: Exception) {
             _message.value = "Could not share: ${e.message}"
         }
     }
 
-    fun saveToDevice(uri: Uri, ids: Collection<Long>, kmz: Boolean) = viewModelScope.launch {
+    fun saveToDevice(uri: Uri, ids: Collection<Long>, format: ExportFormat) = viewModelScope.launch {
         try {
-            transfer.saveTo(uri, ids.toList(), kmz)
+            transfer.saveTo(uri, ids.toList(), format)
             _message.value = "Saved ${ids.size} item(s) to file"
         } catch (e: Exception) {
             _message.value = "Could not save: ${e.message}"
         }
     }
 
-    fun import(uris: List<Uri>) = viewModelScope.launch {
-        val r = transfer.import(uris)
-        _message.value = buildString {
-            append("Imported ${r.shapes} shape(s) from ${r.files - r.failed} file(s)")
-            if (r.failed > 0) append(". ${r.failed} file(s) could not be read")
-        }
-    }
-
-    fun suggestedFileName(ids: Collection<Long>, kmz: Boolean): String {
-        val one = state.value.shapes.firstOrNull { it.id == ids.singleOrNull() }
-        val base = one?.name ?: transfer.defaultDocumentName(ids.size)
-        return FileTransfer.safeFileName(base) + if (kmz) ".kmz" else ".kml"
+    fun suggestedFileName(ids: Collection<Long>, format: ExportFormat): String {
+        val names = state.value.shapes.filter { it.id in ids }.map { it.name }
+        val f = if (format == ExportFormat.IMAGE && ids.size > 1) "zip" else format.extension
+        return transfer.suggestedFileName(ids.toList(), names, format).substringBeforeLast('.') + "." + f
     }
 }

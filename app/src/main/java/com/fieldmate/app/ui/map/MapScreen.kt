@@ -143,6 +143,7 @@ fun MapScreen(shapeId: Long?) {
     var methodFor by remember { mutableStateOf<ShapeType?>(null) }
     var showCoords by remember { mutableStateOf(false) }
     var confirmDiscard by remember { mutableStateOf(false) }
+    var shareId by remember { mutableStateOf<Long?>(null) }
 
     // Location permission handling.
     var hasLocation by remember { mutableStateOf(hasLocationPermission(context)) }
@@ -160,7 +161,7 @@ fun MapScreen(shapeId: Long?) {
         }
     }
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
-        if (uris.isNotEmpty()) vm.importFiles(uris)
+        app.requestImport(uris)
     }
 
     val holder = remember { MapController(context) }
@@ -346,7 +347,7 @@ fun MapScreen(shapeId: Long?) {
                             Button(onClick = { vm.startEdit(selected.id) }) {
                                 Icon(Icons.Filled.Edit, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Edit")
                             }
-                            OutlinedButton(onClick = { vm.share(selected.id) }) {
+                            OutlinedButton(onClick = { shareId = selected.id }) {
                                 Icon(Icons.Filled.Share, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Share")
                             }
                             OutlinedButton(onClick = { holder.fitTo(selected.latLngs) }) {
@@ -429,6 +430,14 @@ fun MapScreen(shapeId: Long?) {
             single = state.mode == ShapeType.POINT,
             onDismiss = { showCoords = false },
             onAdd = { pts -> vm.addPoints(pts); showCoords = false },
+        )
+    }
+
+    shareId?.let { id ->
+        com.fieldmate.app.ui.share.ShareFormatDialog(
+            count = 1,
+            onDismiss = { shareId = null },
+            onPick = { format, _ -> vm.share(id, format); shareId = null },
         )
     }
 
