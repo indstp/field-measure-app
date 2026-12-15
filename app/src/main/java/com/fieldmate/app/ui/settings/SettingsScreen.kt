@@ -16,6 +16,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
@@ -121,11 +122,14 @@ fun SettingsScreen() {
             var rateText by remember { mutableStateOf(if (settings.rate > 0) settings.rate.toBigDecimal().stripTrailingZeros().toPlainString() else "") }
             var pickRateUnit by remember { mutableStateOf(false) }
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 6.dp)) {
-                OutlinedTextField(
-                    value = settings.currency,
-                    onValueChange = { v -> app.settings.update { it.copy(currency = v.take(4)) } },
-                    label = { Text("Currency") }, singleLine = true,
-                    modifier = Modifier.width(96.dp),
+                var pickCurrency by remember { mutableStateOf(false) }
+                OutlinedButton(onClick = { pickCurrency = true }, modifier = Modifier.width(110.dp)) {
+                    Text(settings.currency, maxLines = 1)
+                    Icon(Icons.Filled.ArrowDropDown, contentDescription = "Change currency")
+                }
+                if (pickCurrency) CurrencyPicker(
+                    onDismiss = { pickCurrency = false },
+                    onPick = { sym -> app.settings.update { it.copy(currency = sym) }; pickCurrency = false },
                 )
                 androidx.compose.foundation.layout.Spacer(Modifier.width(8.dp))
                 OutlinedTextField(
@@ -275,6 +279,56 @@ fun AreaUnitPicker(current: AreaUnit, onDismiss: () -> Unit, onPick: (AreaUnit) 
                         items(units, key = { it.name }) { u -> Choice(u.label, u == current) { onPick(u) } }
                     }
                     if (groups.isEmpty()) item { Text("No unit matches \"$query\".") }
+                }
+            }
+        },
+        confirmButton = {},
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Close") } },
+    )
+}
+
+/** Every world currency, searchable by name, code or country; your own region's comes first. */
+@Composable
+fun CurrencyPicker(onDismiss: () -> Unit, onPick: (String) -> Unit) {
+    var query by remember { mutableStateOf("") }
+    val locale = java.util.Locale.getDefault()
+    val all = remember {
+        val home = runCatching { java.util.Currency.getInstance(locale) }.getOrNull()
+        val list = java.util.Currency.getAvailableCurrencies()
+            .sortedBy { it.getDisplayName(locale) }
+        (listOfNotNull(home) + list.filter { it != home })
+    }
+    fun symbolOf(c: java.util.Currency): String {
+        val sym = c.getSymbol(locale)
+        // Where the phone has no symbol for it, use a well-known one or the code itself.
+        return when {
+            sym != c.currencyCode -> sym
+            c.currencyCode == "INR" -> "₹"; c.currencyCode == "NPR" -> "रु"; c.currencyCode == "EUR" -> "€"
+            c.currencyCode == "GBP" -> "£"; c.currencyCode == "JPY" -> "¥"; c.currencyCode == "USD" -> "$"
+            else -> c.currencyCode + " "
+        }
+    }
+    val shown = all.filter {
+        query.isBlank() || it.getDisplayName(locale).contains(query, true) || it.currencyCode.contains(query, true)
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Currency") },
+        text = {
+            Column {
+                OutlinedTextField(
+                    value = query, onValueChange = { query = it }, singleLine = true,
+                    placeholder = { Text("Search, e.g. dollar, EUR, naira") }, modifier = Modifier.fillMaxWidth(),
+                )
+                LazyColumn(Modifier.heightIn(max = 420.dp).padding(top = 8.dp)) {
+                    items(shown, key = { it.currencyCode }) { c ->
+                        ListItem(
+                            headlineContent = { Text(c.getDisplayName(locale)) },
+                            supportingContent = { Text(c.currencyCode) },
+                            trailingContent = { Text(symbolOf(c).trim()) },
+                            modifier = Modifier.clickable { onPick(symbolOf(c)) },
+                        )
+                    }
                 }
             }
         },

@@ -6,8 +6,12 @@ import java.util.Locale
 
 /** Land value estimates: area × price per unit, shown in the user's currency. */
 object Money {
-    fun defaultSymbol(locale: Locale = Locale.getDefault()): String =
-        runCatching { Currency.getInstance(locale).getSymbol(locale) }.getOrNull()?.takeIf { it.isNotBlank() } ?: "₹"
+    /** The currency of the phone's region (₹ in India, $ in the US, € in Germany…). */
+    fun defaultSymbol(locale: Locale = Locale.getDefault()): String {
+        val c = runCatching { Currency.getInstance(locale) }.getOrNull() ?: return "$"
+        val sym = c.getSymbol(locale)
+        return if (sym.isNotBlank() && sym != c.currencyCode) sym else c.currencyCode + " "
+    }
 
     /** Value of [areaSqM] at [rate] per [rateUnit]. */
     fun value(areaSqM: Double, rate: Double, rateUnit: AreaUnit, bighaSqFt: Double): Double =
@@ -15,7 +19,8 @@ object Money {
 
     /** Groups digits the Indian way (12,34,567) for ₹ and the international way otherwise. */
     fun format(amount: Double, symbol: String): String {
-        val locale = if (symbol == "₹" || symbol == "Rs" || symbol == "रु") Locale("en", "IN") else Locale.US
+        // Indian grouping (12,34,567) for South Asian rupees, the phone's own grouping otherwise.
+        val locale = if (symbol == "₹" || symbol == "Rs" || symbol == "रु") Locale("en", "IN") else Locale.getDefault()
         val nf = NumberFormat.getNumberInstance(locale).apply { maximumFractionDigits = if (amount < 100) 2 else 0 }
         return symbol + nf.format(amount)
     }

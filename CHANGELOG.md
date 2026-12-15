@@ -16,6 +16,7 @@ Versions follow MAJOR.MINOR.PATCH. Every release bumps `appVersionCode` and `app
 - Land value history: record what you paid, market prices, government (circle) rates, offers or a sale for each field, by date, as a price per unit or a total. The Value screen shows the current value, the change and the growth per year, with a line chart over time and a bar chart of each change.
 - My land value (chart button in My files): total value of all your fields, how it changed over time, and each field's share.
 - The field card shows when the field was created and the nearest town. Exports (KML/KMZ) now carry created and updated dates, and backups include value history.
+- Land value: the currency starts as your phone's region's currency, and you can pick any world currency from a searchable list. Numbers are grouped the local way.
 - Land value: set a price per unit (any of the 48 units, any currency) to see an estimated value on each field and in PDF reports.
 - Area converter: convert any amount between all 48 units, from Settings or a field's menu. The field card also shows the area in other common units.
 - Back up everything (fields, folders, placemarks, photos) to one file and restore it on any phone.
