@@ -12,7 +12,7 @@ enum class UnitRegion(val label: String) {
     AMERICAS("Americas"),
 }
 
-private const val SQ_FT = 0.09290304
+private const val ONE_SQ_FT_IN_M2 = 0.09290304
 
 /**
  * Area units. [sqM] is the size of one unit in square metres; null means the size comes from
@@ -20,7 +20,7 @@ private const val SQ_FT = 0.09290304
  */
 enum class AreaUnit(val label: String, val short: String, val sqM: Double?, val region: UnitRegion) {
     SQ_M("Square metres", "m²", 1.0, UnitRegion.COMMON),
-    SQ_FT("Square feet", "sq ft", SQ_FT, UnitRegion.COMMON),
+    SQ_FT("Square feet", "sq ft", ONE_SQ_FT_IN_M2, UnitRegion.COMMON),
     SQ_YD("Square yards (gaj)", "sq yd", 0.83612736, UnitRegion.COMMON),
     ARE("Ares", "a", 100.0, UnitRegion.COMMON),
     ACRE("Acres", "ac", 4046.8564224, UnitRegion.COMMON),
@@ -29,16 +29,16 @@ enum class AreaUnit(val label: String, val short: String, val sqM: Double?, val 
     SQ_MI("Square miles", "sq mi", 2_589_988.110336, UnitRegion.COMMON),
 
     BIGHA("Bigha (size set below)", "bigha", null, UnitRegion.SOUTH_ASIA),
-    BISWA_UP("Biswa (1/20 of a 27,000 sq ft bigha)", "biswa", 1350 * SQ_FT, UnitRegion.SOUTH_ASIA),
-    KATHA_BIHAR("Katha – Bihar / Jharkhand (1,361.25 sq ft)", "katha", 1361.25 * SQ_FT, UnitRegion.SOUTH_ASIA),
-    KATHA_BENGAL("Katha – West Bengal / Bangladesh (720 sq ft)", "katha", 720 * SQ_FT, UnitRegion.SOUTH_ASIA),
-    DHUR_BIHAR("Dhur – Bihar (68.06 sq ft)", "dhur", 68.0625 * SQ_FT, UnitRegion.SOUTH_ASIA),
-    GUNTHA("Guntha (1,089 sq ft)", "guntha", 1089 * SQ_FT, UnitRegion.SOUTH_ASIA),
-    CENT("Cent / decimal (435.6 sq ft)", "cent", 435.6 * SQ_FT, UnitRegion.SOUTH_ASIA),
-    GROUND("Ground – Tamil Nadu (2,400 sq ft)", "ground", 2400 * SQ_FT, UnitRegion.SOUTH_ASIA),
-    ANKANAM("Ankanam – Andhra / Telangana (72 sq ft)", "ankanam", 72 * SQ_FT, UnitRegion.SOUTH_ASIA),
-    KANAL("Kanal – Punjab / Pakistan (5,445 sq ft)", "kanal", 5445 * SQ_FT, UnitRegion.SOUTH_ASIA),
-    MARLA("Marla – Punjab / Pakistan (272.25 sq ft)", "marla", 272.25 * SQ_FT, UnitRegion.SOUTH_ASIA),
+    BISWA_UP("Biswa (1/20 of a 27,000 sq ft bigha)", "biswa", 1350 * ONE_SQ_FT_IN_M2, UnitRegion.SOUTH_ASIA),
+    KATHA_BIHAR("Katha – Bihar / Jharkhand (1,361.25 sq ft)", "katha", 1361.25 * ONE_SQ_FT_IN_M2, UnitRegion.SOUTH_ASIA),
+    KATHA_BENGAL("Katha – West Bengal / Bangladesh (720 sq ft)", "katha", 720 * ONE_SQ_FT_IN_M2, UnitRegion.SOUTH_ASIA),
+    DHUR_BIHAR("Dhur – Bihar (68.06 sq ft)", "dhur", 68.0625 * ONE_SQ_FT_IN_M2, UnitRegion.SOUTH_ASIA),
+    GUNTHA("Guntha (1,089 sq ft)", "guntha", 1089 * ONE_SQ_FT_IN_M2, UnitRegion.SOUTH_ASIA),
+    CENT("Cent / decimal (435.6 sq ft)", "cent", 435.6 * ONE_SQ_FT_IN_M2, UnitRegion.SOUTH_ASIA),
+    GROUND("Ground – Tamil Nadu (2,400 sq ft)", "ground", 2400 * ONE_SQ_FT_IN_M2, UnitRegion.SOUTH_ASIA),
+    ANKANAM("Ankanam – Andhra / Telangana (72 sq ft)", "ankanam", 72 * ONE_SQ_FT_IN_M2, UnitRegion.SOUTH_ASIA),
+    KANAL("Kanal – Punjab / Pakistan (5,445 sq ft)", "kanal", 5445 * ONE_SQ_FT_IN_M2, UnitRegion.SOUTH_ASIA),
+    MARLA("Marla – Punjab / Pakistan (272.25 sq ft)", "marla", 272.25 * ONE_SQ_FT_IN_M2, UnitRegion.SOUTH_ASIA),
     MURABBA("Murabba / killa square (25 acres)", "murabba", 25 * 4046.8564224, UnitRegion.SOUTH_ASIA),
     ROPANI("Ropani – Nepal hills (5,476 sq ft)", "ropani", 508.737, UnitRegion.SOUTH_ASIA),
     AANA("Aana – Nepal hills (342.25 sq ft)", "aana", 31.796, UnitRegion.SOUTH_ASIA),
