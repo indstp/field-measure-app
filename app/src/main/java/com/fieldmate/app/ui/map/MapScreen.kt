@@ -177,6 +177,9 @@ fun MapScreen(shapeId: Long?) {
     }
 
     val holder = remember { MapController(context) }
+    val camera = remember { mutableStateOf(CameraInfo()) }
+    remember(holder) { holder.onCamera = { camera.value = it }; true }
+    var showSearch by remember { mutableStateOf(false) }
     val editListener = remember(vm) {
         object : EditListener {
             override fun onSelect(index: Int) = vm.selectVertex(index)
@@ -213,6 +216,13 @@ fun MapScreen(shapeId: Long?) {
     }
 
     LaunchedEffect(hasLocation) { if (hasLocation) holder.enableLocation() }
+    // When the app opens, fly to where the user is (once per app start).
+    LaunchedEffect(Unit) {
+        if (!LastCamera.located && shapeId == null) {
+            LastCamera.located = true
+            withLocation { holder.enableLocation(); holder.goToMyLocation() }
+        }
+    }
     LaunchedEffect(settings.mapLayer) { holder.setLayer(settings.mapLayer) }
     LaunchedEffect(state.fitRequest) { if (state.fitRequest > 0) holder.fitTo(state.fitPoints) }
     LaunchedEffect(state.message) {
@@ -338,8 +348,21 @@ fun MapScreen(shapeId: Long?) {
             )
         }
 
-        MapSideButtons(
+        if (!state.editing && state.tool == MapTool.NONE) {
+            Column(
+                Modifier.align(Alignment.TopStart).fillMaxWidth().statusBarsPadding()
+                    .padding(start = 12.dp, end = 12.dp, top = 8.dp),
+            ) {
+                SearchPill(onClick = { showSearch = true }, modifier = Modifier.fillMaxWidth())
+                ScaleBar(camera, settings.distanceUnit, Modifier.padding(start = 6.dp, top = 10.dp))
+            }
+        }
+
+        MapControls(
+            camera = camera,
             onLayers = { showLayers = true },
+            on3D = { holder.toggle3D() },
+            onNorth = { holder.resetNorth() },
             onMyLocation = { withLocation { holder.enableLocation(); holder.goToMyLocation() } },
             onFitAll = if (state.editing) null else ({ vm.fitAll() }),
             onZoomIn = { holder.zoomIn() },
@@ -477,6 +500,13 @@ fun MapScreen(shapeId: Long?) {
                 )
             }
         }
+    }
+
+    if (showSearch) {
+        PlaceSearchDialog(
+            onDismiss = { showSearch = false },
+            onPick = { r -> showSearch = false; holder.goTo(r.at, 17f); vm.inspect(r.at) },
+        )
     }
 
     if (showLayers) {
@@ -681,26 +711,6 @@ private fun EditTopBar(
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun MapSideButtons(
-    onLayers: () -> Unit,
-    onMyLocation: () -> Unit,
-    onFitAll: (() -> Unit)?,
-    onZoomIn: () -> Unit,
-    onZoomOut: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Column(modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        SmallFloatingActionButton(onClick = onLayers) { Icon(Icons.Filled.Layers, contentDescription = "Map layers") }
-        SmallFloatingActionButton(onClick = onMyLocation) { Icon(Icons.Filled.MyLocation, contentDescription = "My location") }
-        if (onFitAll != null) {
-            SmallFloatingActionButton(onClick = onFitAll) { Icon(Icons.Filled.CropFree, contentDescription = "Show all my fields") }
-        }
-        SmallFloatingActionButton(onClick = onZoomIn) { Icon(Icons.Filled.Add, contentDescription = "Zoom in") }
-        SmallFloatingActionButton(onClick = onZoomOut) { Icon(Icons.Filled.Remove, contentDescription = "Zoom out") }
     }
 }
 

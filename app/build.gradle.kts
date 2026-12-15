@@ -19,8 +19,8 @@ fun secret(name: String): String? = localProps.getProperty(name) ?: System.geten
 val releaseKeystore: String? = secret("RELEASE_KEYSTORE_FILE")
 
 // App version: bump these for every release and add an entry to CHANGELOG.md.
-val appVersionCode = 4
-val appVersionName = "0.4.0"
+val appVersionCode = 5
+val appVersionName = "0.5.0"
 
 android {
     namespace = "com.fieldmate.app"

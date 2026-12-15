@@ -5,6 +5,7 @@ Current version: see `appVersionName` in `app/build.gradle.kts` and [CHANGELOG.m
 
 ## Features
 
+- **Beautiful map**: opens on Google Hybrid at your location, 3D tilt and rotate, compass, scale bar, and search for places or coordinates.
 - **Measure** area, perimeter and distance by tapping corners, walking the boundary with GPS, or typing coordinates. Drop single markers too.
 - **Edit** with instant corner dragging, midpoint dots to add corners, side lengths, a coordinates list, move, duplicate, merge, split and trim tools.
 - **Coordinates** of any corner or any spot on the map, in decimal, degrees-minutes-seconds and UTM.

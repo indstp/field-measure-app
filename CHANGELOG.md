@@ -3,6 +3,14 @@
 All notable changes to FieldMate are listed here. Newest first.
 Versions follow MAJOR.MINOR.PATCH. Every release bumps `appVersionCode` and `appVersionName` in `app/build.gradle.kts`.
 
+## 0.5.0 — 2026-12-15
+### Added
+- The app opens on the Hybrid map (satellite with roads and place names) and flies to your location, shown with the blue dot.
+- 3D view: tilt and rotate the map with two fingers, or tap the 3D button. A compass appears when the map is turned; tap it to go back to north-up.
+- Search bar on the map: find a village, town or address, or type coordinates, and fly there with a pin.
+- Scale bar that follows the zoom (metric or imperial to match your distance unit).
+- New floating map controls grouped in white rounded panels, and 3D buildings where Google has them.
+
 ## 0.4.0 — 2026-12-15
 ### Added
 - 48 area units from around the world (South Asia, East & Southeast Asia, Middle East & Africa, Europe, Americas) with a searchable picker, plus yards, chains and nautical miles for distance. New installs start in acres or hectares depending on the phone's country.

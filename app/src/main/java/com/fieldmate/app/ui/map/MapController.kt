@@ -18,6 +18,7 @@ import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.GoogleMapOptions
 import com.google.android.gms.maps.MapView
+import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLngBounds
 import com.google.android.gms.maps.model.Marker
 import com.google.android.gms.maps.model.MarkerOptions
@@ -37,7 +38,14 @@ private fun GLatLng.f() = LatLng(latitude, longitude)
 object LastCamera {
     var center: GLatLng = GLatLng(22.5, 79.0)
     var zoom: Float = 4.5f
+    var tilt: Float = 0f
+    var bearing: Float = 0f
+    /** True once the map has jumped to the user's location after the app started. */
+    var located = false
 }
+
+/** Where the camera is, for the scale bar and compass. */
+data class CameraInfo(val lat: Double = 0.0, val zoom: Float = 4.5f, val tilt: Float = 0f, val bearing: Float = 0f)
 
 /**
  * A FrameLayout around the Google map that can take over a touch gesture before the map sees it.
@@ -109,10 +117,10 @@ class MapController(private val context: Context) {
         context,
         GoogleMapOptions()
             .mapToolbarEnabled(false)
-            .compassEnabled(true)
-            .rotateGesturesEnabled(false)
-            .tiltGesturesEnabled(false)
-            .mapType(GoogleMap.MAP_TYPE_SATELLITE),
+            .compassEnabled(false)
+            .rotateGesturesEnabled(true)
+            .tiltGesturesEnabled(true)
+            .mapType(GoogleMap.MAP_TYPE_HYBRID),
     )
     val view = TouchFrame(context).apply { addView(mapView) }
 
@@ -122,6 +130,7 @@ class MapController(private val context: Context) {
     var onTap: (LatLng, Long?) -> Unit = { _, _ -> }
     var onLongPress: (LatLng) -> Unit = {}
     var onPlacemarkTap: (Long) -> Unit = {}
+    var onCamera: (CameraInfo) -> Unit = {}
     var onPlacemarkMoved: (Long, LatLng) -> Unit = { _, _ -> }
     var editListener: EditListener? = null
     /** When true, dragging anywhere moves the whole shape being edited. */
@@ -129,7 +138,7 @@ class MapController(private val context: Context) {
 
     private var edit = EditRender()
     private var saved = SavedRender()
-    private var layer: MapLayer = MapLayer.SATELLITE
+    private var layer: MapLayer = MapLayer.HYBRID
     private var locationEnabled = false
 
     init {
@@ -138,8 +147,16 @@ class MapController(private val context: Context) {
             m.uiSettings.isZoomControlsEnabled = false
             m.uiSettings.isMyLocationButtonEnabled = false
             m.uiSettings.isMapToolbarEnabled = false
+            m.uiSettings.isCompassEnabled = false
+            m.isBuildingsEnabled = true
             m.mapType = layer.googleType
-            m.moveCamera(CameraUpdateFactory.newLatLngZoom(LastCamera.center, LastCamera.zoom))
+            m.moveCamera(
+                CameraUpdateFactory.newCameraPosition(
+                    CameraPosition(LastCamera.center, LastCamera.zoom, LastCamera.tilt, LastCamera.bearing)
+                )
+            )
+            reportCamera(m)
+            m.setOnCameraMoveListener { reportCamera(m) }
             m.setOnMapClickListener { p -> onTap(p.f(), hitSaved(p)) }
             m.setOnMarkerClickListener { mk ->
                 val tag = mk.tag
@@ -160,7 +177,7 @@ class MapController(private val context: Context) {
                     tag.removePrefix("pm:").toLongOrNull()?.let { onPlacemarkMoved(it, mk.position.f()) }
                 }
             })
-            m.setOnCameraIdleListener { drawSaved(); drawEdit() }
+            m.setOnCameraIdleListener { reportCamera(m); drawSaved(); drawEdit() }
             drawOverlays()
             if (locationEnabled) enableLocation()
             whenReady.forEach { it(m) }
@@ -188,7 +205,33 @@ class MapController(private val context: Context) {
     }
 
     fun rememberCamera() {
-        map?.cameraPosition?.let { LastCamera.center = it.target; LastCamera.zoom = it.zoom }
+        map?.cameraPosition?.let {
+            LastCamera.center = it.target; LastCamera.zoom = it.zoom
+            LastCamera.tilt = it.tilt; LastCamera.bearing = it.bearing
+        }
+    }
+
+    private fun reportCamera(m: GoogleMap) {
+        val c = m.cameraPosition
+        onCamera(CameraInfo(c.target.latitude, c.zoom, c.tilt, c.bearing))
+    }
+
+    /** Switches between a flat top-down map and a tilted 3D view. */
+    fun toggle3D() = withMap { m ->
+        val c = m.cameraPosition
+        val next = if (c.tilt > 5f) CameraPosition(c.target, c.zoom, 0f, c.bearing)
+        else CameraPosition(c.target, maxOf(c.zoom, 16.5f), 60f, c.bearing)
+        m.animateCamera(CameraUpdateFactory.newCameraPosition(next), 700, null)
+    }
+
+    /** Turns the map back to north-up and flat. */
+    fun resetNorth() = withMap { m ->
+        val c = m.cameraPosition
+        m.animateCamera(CameraUpdateFactory.newCameraPosition(CameraPosition(c.target, c.zoom, 0f, 0f)), 500, null)
+    }
+
+    fun goTo(p: LatLng, zoom: Float = 17f) = withMap { m ->
+        m.animateCamera(CameraUpdateFactory.newLatLngZoom(p.g(), zoom), 900, null)
     }
 
     // ---- Camera and layers ----

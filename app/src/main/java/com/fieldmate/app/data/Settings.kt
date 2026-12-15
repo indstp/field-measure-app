@@ -13,7 +13,7 @@ data class UserSettings(
     val areaUnit: AreaUnit = AreaUnit.ACRE,
     val distanceUnit: DistanceUnit = DistanceUnit.METRE,
     val bighaSqFt: Double = 27000.0,
-    val mapLayer: MapLayer = MapLayer.SATELLITE,
+    val mapLayer: MapLayer = MapLayer.HYBRID,
     /** Put a numbered placemark on every corner when a field is saved, and tick "number every corner" on export. */
     val autoCornerNumbers: Boolean = false,
 )
@@ -27,7 +27,11 @@ class SettingsStore(context: Context) {
         areaUnit = runCatching { AreaUnit.valueOf(prefs.getString("areaUnit", null)!!) }.getOrDefault(Units.defaultAreaUnit(java.util.Locale.getDefault().country)),
         distanceUnit = runCatching { DistanceUnit.valueOf(prefs.getString("distanceUnit", null)!!) }.getOrDefault(DistanceUnit.METRE),
         bighaSqFt = prefs.getFloat("bighaSqFt", 27000f).toDouble(),
-        mapLayer = runCatching { MapLayer.valueOf(prefs.getString("mapLayer", null)!!) }.getOrDefault(MapLayer.SATELLITE),
+        // Version 0.5 made Hybrid (satellite with roads and names) the starting map for everyone.
+        mapLayer = if (prefs.getInt("layerDefaultsVersion", 0) < 1) {
+            prefs.edit().putInt("layerDefaultsVersion", 1).putString("mapLayer", MapLayer.HYBRID.name).apply()
+            MapLayer.HYBRID
+        } else runCatching { MapLayer.valueOf(prefs.getString("mapLayer", null)!!) }.getOrDefault(MapLayer.HYBRID),
         autoCornerNumbers = prefs.getBoolean("autoCornerNumbers", false),
     )
 
