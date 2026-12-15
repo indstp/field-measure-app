@@ -3,6 +3,7 @@ package com.fieldmate.app.data
 import android.content.Context
 import com.fieldmate.app.geo.AreaUnit
 import com.fieldmate.app.geo.DistanceUnit
+import com.fieldmate.app.ui.map.MapLayer
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -11,6 +12,7 @@ data class UserSettings(
     val areaUnit: AreaUnit = AreaUnit.ACRE,
     val distanceUnit: DistanceUnit = DistanceUnit.METRE,
     val bighaSqFt: Double = 27000.0,
+    val mapLayer: MapLayer = MapLayer.SATELLITE,
 )
 
 class SettingsStore(context: Context) {
@@ -22,6 +24,7 @@ class SettingsStore(context: Context) {
         areaUnit = runCatching { AreaUnit.valueOf(prefs.getString("areaUnit", null)!!) }.getOrDefault(AreaUnit.ACRE),
         distanceUnit = runCatching { DistanceUnit.valueOf(prefs.getString("distanceUnit", null)!!) }.getOrDefault(DistanceUnit.METRE),
         bighaSqFt = prefs.getFloat("bighaSqFt", 27000f).toDouble(),
+        mapLayer = runCatching { MapLayer.valueOf(prefs.getString("mapLayer", null)!!) }.getOrDefault(MapLayer.SATELLITE),
     )
 
     fun update(transform: (UserSettings) -> UserSettings) {
@@ -30,6 +33,7 @@ class SettingsStore(context: Context) {
             .putString("areaUnit", next.areaUnit.name)
             .putString("distanceUnit", next.distanceUnit.name)
             .putFloat("bighaSqFt", next.bighaSqFt.toFloat())
+            .putString("mapLayer", next.mapLayer.name)
             .apply()
         _settings.value = next
     }
