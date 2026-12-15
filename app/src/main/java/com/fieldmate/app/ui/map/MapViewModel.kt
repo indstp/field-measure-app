@@ -1,0 +1,470 @@
+package com.fieldmate.app.ui.map
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.fieldmate.app.data.FieldDao
+import com.fieldmate.app.data.FolderEntity
+import com.fieldmate.app.data.PointCodec
+import com.fieldmate.app.data.ShapeEntity
+import com.fieldmate.app.data.ShapeType
+import com.fieldmate.app.geo.Geo
+import com.fieldmate.app.geo.LatLng
+import com.fieldmate.app.formats.ExportFormat
+import com.fieldmate.app.formats.FileTransfer
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import com.fieldmate.app.data.PlacemarkEntity
+import com.fieldmate.app.geo.GeometryOps
+
+data class MapState(
+    /** True while drawing or changing a shape; false while just looking at saved fields. */
+    val editing: Boolean = false,
+    val mode: ShapeType = ShapeType.AREA,
+    val points: List<LatLng> = emptyList(),
+    val undo: List<List<LatLng>> = emptyList(),
+    val redo: List<List<LatLng>> = emptyList(),
+    val selectedVertex: Int = -1,
+    /** The saved shape being changed, or null for a new one. */
+    val editingShape: ShapeEntity? = null,
+    /** The saved shape picked on the map while browsing. */
+    val selectedShapeId: Long? = null,
+    val recording: Boolean = false,
+    /** Increases each time the map should zoom to [fitPoints]. */
+    val fitRequest: Int = 0,
+    val fitPoints: List<LatLng> = emptyList(),
+    val message: String? = null,
+    /** Extra tool active on the map. */
+    val tool: MapTool = MapTool.NONE,
+    /** Line being drawn to split a field. */
+    val splitLine: List<LatLng> = emptyList(),
+    /** The saved shape whose placemarks are being edited. */
+    val placemarkShape: ShapeEntity? = null,
+    val placemarkAddByTap: Boolean = true,
+    /** A spot whose coordinates are being shown. */
+    val inspect: LatLng? = null,
+) {
+    val area: Double get() = if (mode == ShapeType.AREA) Geo.area(points) else 0.0
+    val length: Double get() = when (mode) {
+        ShapeType.AREA -> Geo.perimeter(points)
+        ShapeType.DISTANCE -> Geo.pathLength(points)
+        ShapeType.POINT -> 0.0
+    }
+    val canSave: Boolean get() = when (mode) {
+        ShapeType.AREA -> points.size >= 3
+        ShapeType.DISTANCE -> points.size >= 2
+        ShapeType.POINT -> points.size == 1
+    }
+}
+
+enum class MapTool { NONE, MOVE, SPLIT, PLACEMARKS }
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class MapViewModel(private val dao: FieldDao, private val transfer: FileTransfer) : ViewModel() {
+    private val _state = MutableStateFlow(MapState())
+    val state: StateFlow<MapState> = _state.asStateFlow()
+
+    val folders: StateFlow<List<FolderEntity>> =
+        dao.observeFolders().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    val shapes: StateFlow<List<ShapeEntity>> =
+        dao.observeShapes().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    private var focusedId: Long? = null
+
+    /** Placemarks of the field in placemark mode. */
+    val placemarks: StateFlow<List<PlacemarkEntity>> = _state
+        .map { it.placemarkShape?.id }
+        .distinctUntilChanged()
+        .flatMapLatest { id -> if (id == null) flowOf(emptyList()) else dao.observePlacemarks(id) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    // ---------------- Point info ----------------
+
+    fun inspect(p: LatLng?) = _state.update { it.copy(inspect = p) }
+
+    // ---------------- Editing tools ----------------
+
+    /** Replaces all corners (from the coordinates list), with undo. */
+    fun setPoints(points: List<LatLng>) {
+        val s = _state.value
+        if (!s.editing) return
+        val next = if (s.mode == ShapeType.POINT) points.take(1) else points
+        change(next, -1)
+        _state.update { it.copy(fitRequest = it.fitRequest + 1, fitPoints = next) }
+    }
+
+    fun toggleMove() = _state.update {
+        if (!it.editing) it else it.copy(tool = if (it.tool == MapTool.MOVE) MapTool.NONE else MapTool.MOVE, selectedVertex = -1)
+    }
+
+    private var moveBase: List<LatLng> = emptyList()
+
+    fun beginMove() {
+        moveBase = _state.value.points
+        beginDrag()
+    }
+
+    /** Moves the whole shape by an offset from where the move started. */
+    fun moveBy(dLat: Double, dLng: Double) = _state.update {
+        if (moveBase.isEmpty()) it else it.copy(points = moveBase.map { p -> LatLng(p.lat + dLat, p.lng + dLng) })
+    }
+
+    /** Joins the shape being edited with another saved field. */
+    fun mergeWith(otherId: Long) {
+        viewModelScope.launch {
+            val other = dao.getShape(otherId) ?: return@launch
+            when (val r = GeometryOps.merge(_state.value.points, other.latLngs)) {
+                is GeometryOps.Result.One -> {
+                    change(r.points, -1)
+                    _state.update { it.copy(message = "Merged with \"${other.name}\". Save to keep it; the other field is not changed.") }
+                }
+                is GeometryOps.Result.Failed -> _state.update { it.copy(message = r.reason) }
+                is GeometryOps.Result.Many -> Unit
+            }
+        }
+    }
+
+    /** Cuts away parts that overlap other saved fields. */
+    fun trimOverlaps() {
+        val s = _state.value
+        val others = shapes.value.filter { it.shapeType == ShapeType.AREA && it.id != s.editingShape?.id }.map { it.latLngs }
+        when (val r = GeometryOps.trim(s.points, others)) {
+            is GeometryOps.Result.One -> { change(r.points, -1); _state.update { it.copy(message = "Overlaps removed") } }
+            is GeometryOps.Result.Many -> {
+                change(r.pieces[0], -1)
+                _state.update { it.copy(message = "Overlaps removed. The field was cut into ${r.pieces.size} parts; kept the largest.") }
+            }
+            is GeometryOps.Result.Failed -> _state.update { it.copy(message = r.reason) }
+        }
+    }
+
+    fun duplicate(shapeId: Long) = viewModelScope.launch {
+        val s = dao.getShape(shapeId) ?: return@launch
+        val now = System.currentTimeMillis()
+        val id = dao.insertShape(s.copy(id = 0, name = "${s.name} (copy)", createdAt = now, updatedAt = now))
+        val pms = dao.getPlacemarks(listOf(shapeId))
+        if (pms.isNotEmpty()) dao.insertPlacemarks(pms.map { it.copy(id = 0, shapeId = id) })
+        _state.update { it.copy(selectedShapeId = id, message = "Duplicated as \"${s.name} (copy)\"") }
+    }
+
+    // ---------------- Split ----------------
+
+    fun startSplit(shapeId: Long) {
+        viewModelScope.launch {
+            val shape = dao.getShape(shapeId) ?: return@launch
+            _state.update {
+                MapState(tool = MapTool.SPLIT, selectedShapeId = shape.id, fitRequest = it.fitRequest + 1, fitPoints = shape.latLngs)
+            }
+        }
+    }
+
+    fun addSplitPoint(p: LatLng) = _state.update { it.copy(splitLine = it.splitLine + p) }
+    fun undoSplitPoint() = _state.update { it.copy(splitLine = it.splitLine.dropLast(1)) }
+    fun cancelTool() = _state.update { it.copy(tool = MapTool.NONE, splitLine = emptyList(), placemarkShape = null) }
+
+    fun applySplit() {
+        val s = _state.value
+        val id = s.selectedShapeId ?: return
+        viewModelScope.launch {
+            val shape = dao.getShape(id) ?: return@launch
+            when (val r = GeometryOps.split(shape.latLngs, s.splitLine)) {
+                is GeometryOps.Result.Many -> {
+                    val now = System.currentTimeMillis()
+                    fun entity(pts: List<LatLng>, n: Int, keepId: Boolean) = shape.copy(
+                        id = if (keepId) shape.id else 0,
+                        name = "${shape.name} (${n})",
+                        points = PointCodec.encode(pts),
+                        areaSqM = Geo.area(pts), lengthM = Geo.perimeter(pts),
+                        createdAt = if (keepId) shape.createdAt else now, updatedAt = now,
+                    )
+                    dao.updateShape(entity(r.pieces[0], 1, true))
+                    r.pieces.drop(1).forEachIndexed { i, pts -> dao.insertShape(entity(pts, i + 2, false)) }
+                    _state.update {
+                        it.copy(tool = MapTool.NONE, splitLine = emptyList(), message = "Split into ${r.pieces.size} fields")
+                    }
+                }
+                is GeometryOps.Result.Failed -> _state.update { it.copy(message = r.reason) }
+                is GeometryOps.Result.One -> Unit
+            }
+        }
+    }
+
+    // ---------------- Placemarks ----------------
+
+    fun startPlacemarks(shapeId: Long) {
+        viewModelScope.launch {
+            val shape = dao.getShape(shapeId) ?: return@launch
+            _state.update {
+                MapState(
+                    tool = MapTool.PLACEMARKS, placemarkShape = shape, selectedShapeId = shape.id,
+                    fitRequest = it.fitRequest + 1, fitPoints = shape.latLngs,
+                )
+            }
+        }
+    }
+
+    fun setPlacemarkAddByTap(on: Boolean) = _state.update { it.copy(placemarkAddByTap = on) }
+
+    private fun nextPlacemarkName(existing: List<PlacemarkEntity>): String {
+        val maxNumber = existing.mapNotNull { it.name.trim().toIntOrNull() }.maxOrNull() ?: 0
+        return (maxNumber + 1).toString()
+    }
+
+    fun addPlacemark(p: LatLng) {
+        val shape = _state.value.placemarkShape ?: return
+        viewModelScope.launch {
+            val existing = placemarks.value
+            dao.insertPlacemarks(listOf(PlacemarkEntity(
+                shapeId = shape.id, name = nextPlacemarkName(existing), lat = p.lat, lng = p.lng,
+                sortOrder = (existing.maxOfOrNull { it.sortOrder } ?: 0) + 1,
+            )))
+        }
+    }
+
+    /** Adds a numbered placemark on every corner that doesn't have one yet. */
+    fun numberCorners() {
+        val shape = _state.value.placemarkShape ?: return
+        viewModelScope.launch {
+            val existing = placemarks.value
+            val taken = existing.mapNotNull { it.cornerIndex }.toSet()
+            val start = existing.maxOfOrNull { it.sortOrder } ?: 0
+            val pts = shape.latLngs
+            val new = pts.indices.filter { it !in taken }.mapIndexed { n, i ->
+                PlacemarkEntity(
+                    shapeId = shape.id, name = "${i + 1}", lat = pts[i].lat, lng = pts[i].lng,
+                    sortOrder = start + n + 1, cornerIndex = i,
+                )
+            }
+            if (new.isEmpty()) _state.update { it.copy(message = "Every corner already has a placemark") }
+            else {
+                dao.insertPlacemarks(new)
+                _state.update { it.copy(message = "Added ${new.size} corner placemarks") }
+            }
+        }
+    }
+
+    fun renamePlacemark(pm: PlacemarkEntity, name: String, notes: String) = viewModelScope.launch {
+        dao.updatePlacemark(pm.copy(name = name.trim().ifEmpty { pm.name }, notes = notes.trim()))
+    }
+
+    fun movePlacemark(id: Long, p: LatLng) = viewModelScope.launch {
+        placemarks.value.firstOrNull { it.id == id }?.let { dao.updatePlacemark(it.copy(lat = p.lat, lng = p.lng, cornerIndex = null)) }
+    }
+
+    fun deletePlacemark(id: Long) = viewModelScope.launch { dao.deletePlacemark(id) }
+
+    fun clearPlacemarks() {
+        val shape = _state.value.placemarkShape ?: return
+        viewModelScope.launch { dao.deletePlacemarksForShapes(listOf(shape.id)) }
+    }
+
+    /** Numbers placemarks 1, 2, 3… in their current order. */
+    fun renumberPlacemarks() = viewModelScope.launch {
+        placemarks.value.forEachIndexed { i, pm -> dao.updatePlacemark(pm.copy(name = "${i + 1}", sortOrder = i + 1)) }
+    }
+
+    fun sharePlacemarks(format: ExportFormat) {
+        val shape = _state.value.placemarkShape ?: return
+        viewModelScope.launch {
+            try {
+                transfer.share(transfer.exportPlacemarks(shape.id, format))
+            } catch (e: Exception) {
+                _state.update { it.copy(message = "Could not share: ${e.message}") }
+            }
+        }
+    }
+
+    /** Shows a saved shape (opened from My files) and zooms to it. */
+    fun focus(shapeId: Long?) {
+        if (shapeId == null || shapeId == focusedId) return
+        focusedId = shapeId
+        viewModelScope.launch {
+            val shape = dao.getShape(shapeId) ?: return@launch
+            _state.update {
+                MapState(selectedShapeId = shape.id, fitRequest = it.fitRequest + 1, fitPoints = shape.latLngs)
+            }
+        }
+    }
+
+    fun selectShape(id: Long?) = _state.update { if (it.editing) it else it.copy(selectedShapeId = id) }
+
+    fun fitAll() {
+        val all = shapes.value.flatMap { it.latLngs }
+        if (all.isEmpty()) return
+        _state.update { it.copy(fitRequest = it.fitRequest + 1, fitPoints = all) }
+    }
+
+    fun startNew(mode: ShapeType) = _state.update {
+        MapState(editing = true, mode = mode, fitRequest = it.fitRequest)
+    }
+
+    fun startEdit(shapeId: Long) {
+        viewModelScope.launch {
+            val shape = dao.getShape(shapeId) ?: return@launch
+            _state.update {
+                MapState(
+                    editing = true,
+                    mode = shape.shapeType,
+                    points = shape.latLngs,
+                    editingShape = shape,
+                    selectedShapeId = shape.id,
+                    fitRequest = it.fitRequest,
+                )
+            }
+        }
+    }
+
+    fun cancelEdit() = _state.update {
+        MapState(selectedShapeId = it.editingShape?.id, fitRequest = it.fitRequest)
+    }
+
+    private fun change(newPoints: List<LatLng>, selected: Int) = _state.update {
+        it.copy(points = newPoints, undo = (it.undo + listOf(it.points)).takeLast(200), redo = emptyList(), selectedVertex = selected)
+    }
+
+    fun addPoint(p: LatLng) {
+        val s = _state.value
+        if (!s.editing) return
+        if (s.mode == ShapeType.POINT) change(listOf(p), 0) else change(s.points + p, s.points.size)
+    }
+
+    fun addPoints(list: List<LatLng>) {
+        val s = _state.value
+        if (!s.editing || list.isEmpty()) return
+        val next = if (s.mode == ShapeType.POINT) list.take(1) else s.points + list
+        change(next, next.size - 1)
+        _state.update { it.copy(fitRequest = it.fitRequest + 1, fitPoints = next) }
+    }
+
+    fun selectVertex(i: Int) = _state.update { it.copy(selectedVertex = i) }
+
+    /** Saves an undo step once, when a drag begins. */
+    fun beginDrag() = _state.update { it.copy(undo = (it.undo + listOf(it.points)).takeLast(200), redo = emptyList()) }
+
+    /** Live position while dragging (no undo step per movement). */
+    fun dragVertex(i: Int, p: LatLng) = _state.update {
+        if (i !in it.points.indices) it
+        else it.copy(points = it.points.toMutableList().also { l -> l[i] = p }, selectedVertex = i)
+    }
+
+    fun insertVertex(index: Int, p: LatLng) {
+        val s = _state.value
+        val i = index.coerceIn(0, s.points.size)
+        change(s.points.toMutableList().also { it.add(i, p) }, i)
+    }
+
+    fun deleteSelectedVertex() {
+        val s = _state.value
+        if (s.selectedVertex !in s.points.indices) return
+        val next = s.points.toMutableList().also { it.removeAt(s.selectedVertex) }
+        change(next, if (next.isEmpty()) -1 else (s.selectedVertex - 1).coerceAtLeast(0))
+    }
+
+    fun undo() = _state.update {
+        if (it.undo.isEmpty()) it
+        else it.copy(points = it.undo.last(), undo = it.undo.dropLast(1), redo = it.redo + listOf(it.points), selectedVertex = -1)
+    }
+
+    fun redo() = _state.update {
+        if (it.redo.isEmpty()) it
+        else it.copy(points = it.redo.last(), redo = it.redo.dropLast(1), undo = it.undo + listOf(it.points), selectedVertex = -1)
+    }
+
+    fun clearPoints() {
+        if (_state.value.points.isNotEmpty()) change(emptyList(), -1)
+        setRecording(false)
+    }
+
+    fun setRecording(on: Boolean) = _state.update { it.copy(recording = on) }
+
+    /** Adds a GPS fix while walking, skipping jitter closer than 2 m to the last point. */
+    fun onGpsFix(p: LatLng, accuracyM: Float) {
+        val s = _state.value
+        if (!s.recording || !s.editing || accuracyM > 25f) return
+        val last = s.points.lastOrNull()
+        if (last != null && Geo.distance(last, p) < 2.0) return
+        addPoint(p)
+    }
+
+    fun consumeMessage() = _state.update { it.copy(message = null) }
+
+    fun share(shapeId: Long, format: ExportFormat, includePlacemarks: Boolean = true) = viewModelScope.launch {
+        try {
+            transfer.share(transfer.export(listOf(shapeId), format, false, includePlacemarks))
+        } catch (e: Exception) {
+            _state.update { it.copy(message = "Could not share: ${e.message}") }
+        }
+    }
+
+    fun delete(shapeId: Long) = viewModelScope.launch {
+        dao.deleteShapes(listOf(shapeId))
+        _state.update { it.copy(selectedShapeId = null, message = "Deleted") }
+    }
+
+    fun save(name: String, folderId: Long?, newFolderName: String?, tags: String, notes: String, color: Int, asCopy: Boolean) {
+        val s = _state.value
+        if (!s.canSave) return
+        viewModelScope.launch {
+            val targetFolder = if (!newFolderName.isNullOrBlank()) {
+                dao.insertFolder(FolderEntity(name = newFolderName.trim()))
+            } else folderId
+            val now = System.currentTimeMillis()
+            val base = s.editingShape
+            val entity = ShapeEntity(
+                id = if (base != null && !asCopy) base.id else 0,
+                name = name.trim().ifEmpty { "Untitled" },
+                notes = notes.trim(),
+                type = s.mode.name,
+                points = PointCodec.encode(s.points),
+                color = color,
+                folderId = targetFolder,
+                tags = tags,
+                areaSqM = s.area,
+                lengthM = s.length,
+                createdAt = if (base != null && !asCopy) base.createdAt else now,
+                updatedAt = now,
+            )
+            val id = if (entity.id == 0L) dao.insertShape(entity) else { dao.updateShape(entity); entity.id }
+            if (base != null && !asCopy) {
+                // Keep corner placemarks on their corners after editing.
+                dao.getPlacemarks(listOf(id)).filter { it.cornerIndex != null }.forEach { pm ->
+                    val p = s.points.getOrNull(pm.cornerIndex!!)
+                    if (p != null) dao.updatePlacemark(pm.copy(lat = p.lat, lng = p.lng))
+                }
+            }
+            _state.update {
+                MapState(selectedShapeId = id, fitRequest = it.fitRequest, message = "Saved \"${entity.name}\"")
+            }
+        }
+    }
+
+    companion object {
+        val COLORS = listOf(
+            FileTransfer.DEFAULT_COLOR,
+            0xFF43A047.toInt(),
+            0xFF1565C0.toInt(),
+            0xFFC62828.toInt(),
+            0xFFF9A825.toInt(),
+            0xFF6A1B9A.toInt(),
+            0xFFEF6C00.toInt(),
+            0xFF00838F.toInt(),
+        )
+
+        /** Reads "lat, lng" pairs, one per line (also accepts spaces or semicolons). */
+        fun parseCoordinates(text: String): List<LatLng> = text.lines().mapNotNull { line ->
+            val nums = line.split(Regex("[,;\\s]+")).mapNotNull { it.trim().toDoubleOrNull() }
+            if (nums.size < 2) return@mapNotNull null
+            val (lat, lng) = nums
+            if (lat !in -90.0..90.0 || lng !in -180.0..180.0) null else LatLng(lat, lng)
+        }
+    }
+}

@@ -1,0 +1,27 @@
+# Releasing FieldMate
+
+## Every change
+1. Make the change on a branch and open a pull request. GitHub Actions builds a test APK for every push.
+2. Add a line to `CHANGELOG.md` under a new version heading.
+3. Bump `appVersionCode` (+1) and `appVersionName` in `app/build.gradle.kts`.
+
+## One-time setup for Play Store releases
+1. **Create an upload key** on a computer with Java installed:
+   ```
+   keytool -genkeypair -v -keystore fieldmate-upload.jks -alias upload -keyalg RSA -keysize 2048 -validity 10000
+   ```
+   Keep this file and its passwords safe (for example in a password manager). Never commit it.
+2. **Add four repository secrets** (GitHub → Settings → Secrets and variables → Actions):
+   - `RELEASE_KEYSTORE_BASE64`: the keystore file as base64 (`base64 -w0 fieldmate-upload.jks` on Linux, `certutil -encode` on Windows, then remove the header lines)
+   - `RELEASE_KEYSTORE_PASSWORD`
+   - `RELEASE_KEY_ALIAS` (for example `upload`)
+   - `RELEASE_KEY_PASSWORD`
+3. **Google Maps key**: in Google Cloud, add the SHA-1 of the upload key, and later the SHA-1 of the Play app signing key (Play Console → Setup → App integrity), with package `com.fieldmate.app`.
+
+## Making a release
+1. Run the **Build APK** workflow manually, or push a tag like `v0.3.0`. When the release secrets exist it also builds a signed `app-release.aab`, attached to the workflow run.
+2. In Play Console, create the app, complete the store listing, content rating, data safety form (location is used on device only, no data collected by the developer) and the privacy policy link (`PRIVACY.md` on GitHub).
+3. Upload the `.aab` to the **Internal testing** track first, then Closed testing, then Production. New personal developer accounts must run a closed test with at least 12 testers for 14 days before production.
+
+## Ads (later)
+AdMob is not added yet. When it is: add the AdMob app ID to the manifest from a secret (like the Maps key), use test ad units in debug builds, show the Google consent form (UMP) for users in the EEA/UK, update `PRIVACY.md`, and update the Play data safety form.

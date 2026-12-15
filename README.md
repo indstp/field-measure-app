@@ -1,1 +1,48 @@
-# field-measure-app
+# FieldMate
+
+An Android app to measure land on a map and manage the KML files you create.
+Current version: see `appVersionName` in `app/build.gradle.kts` and [CHANGELOG.md](CHANGELOG.md).
+
+## Features
+
+- **Measure** area, perimeter and distance by tapping corners, walking the boundary with GPS, or typing coordinates. Drop single markers too.
+- **Edit** with instant corner dragging, midpoint dots to add corners, side lengths, a coordinates list, move, duplicate, merge, split and trim tools.
+- **Coordinates** of any corner or any spot on the map, in decimal, degrees-minutes-seconds and UTM.
+- **Placemarks**: number every corner or drop named placemarks anywhere, and export them with the field.
+- **Units**: acres, hectares, bigha (size set for your region), square feet, square metres, km².
+- **My files**: folders, tags, colours, notes, search, sort and filters (type, folders, tags, notes, dates, area and length ranges); bulk share, move, tag, duplicate and delete.
+- **Unlimited sharing in 14 formats**: KML, KMZ, GeoJSON, Shapefile, CSV, corner CSV, Excel, text report, GPX, DXF, PDF, image, WKT and map links.
+- **Import with preview** from KML, KMZ, GeoJSON, GPX, zipped Shapefiles, CSV and WKT.
+- Google Maps with Satellite, Hybrid, Normal and Terrain views. Everything is stored on the phone.
+
+## Getting the app
+
+Every change to `main` is built by GitHub Actions. Download `FieldMate.apk` from the
+[latest build release](../../releases/tag/latest-build) on your phone and open it to install
+(allow "install unknown apps" when Android asks).
+
+## Building yourself
+
+Install Android Studio, open this folder, and press Run. Or from a terminal:
+
+```
+./gradlew assembleDebug
+```
+
+Tech: Kotlin, Jetpack Compose, Room, Google Maps SDK, JTS (geometry).
+
+## Project layout
+
+- `app/src/main/java/com/fieldmate/app/data` – database (Room) and settings
+- `.../geo` – area, distance, units and UTM maths
+- `.../formats` – every import and export format
+- `.../ui` – screens (map, library, import, settings)
+- `docs/RELEASING.md` – how to version, build and publish
+- `CHANGELOG.md` – what changed in each version
+- `PRIVACY.md` – privacy policy for the Play Store
+
+## Google Maps key
+
+The map needs a Google Maps API key. It is never stored in the code:
+- GitHub Actions reads it from the `MAPS_API_KEY` repository secret.
+- On your own computer, add a line `MAPS_API_KEY=your-key` to `local.properties`.
