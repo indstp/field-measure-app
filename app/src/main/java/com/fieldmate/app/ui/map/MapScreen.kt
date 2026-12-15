@@ -877,6 +877,22 @@ private fun LayerSheet(current: MapLayer, onPick: (MapLayer) -> Unit, onDismiss:
                             ),
                     ) {
                         LayerThumbnail(layer, Modifier.fillMaxSize())
+                        val icon: ImageVector = when (layer) {
+                            MapLayer.SATELLITE -> Icons.Filled.Satellite
+                            MapLayer.HYBRID -> Icons.Filled.SatelliteAlt
+                            MapLayer.STREET -> Icons.Filled.Map
+                            MapLayer.TERRAIN -> Icons.Filled.Terrain
+                        }
+                        Box(
+                            Modifier.align(Alignment.BottomStart).padding(5.dp).size(28.dp)
+                                .background(
+                                    if (sel) MaterialTheme.colorScheme.primary else Color.White.copy(alpha = 0.92f),
+                                    androidx.compose.foundation.shape.CircleShape,
+                                ),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(icon, null, Modifier.size(17.dp), tint = if (sel) MaterialTheme.colorScheme.onPrimary else Color(0xFF263238))
+                        }
                         // Sits above the preview so a tap picks the layer instead of reaching the map.
                         Box(Modifier.fillMaxSize().clickable { onPick(layer) })
                         if (sel) Box(
