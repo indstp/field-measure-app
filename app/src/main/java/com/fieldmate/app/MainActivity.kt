@@ -7,9 +7,12 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Box
+import com.fieldmate.app.ui.WelcomeOverlay
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Map
@@ -38,10 +41,18 @@ import com.fieldmate.app.ui.theme.FieldMateTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         if (savedInstanceState == null) handleIncoming(intent)
-        setContent { FieldMateTheme { AppRoot() } }
+        setContent {
+            FieldMateTheme {
+                Box {
+                    AppRoot()
+                    if (savedInstanceState == null) WelcomeOverlay()
+                }
+            }
+        }
     }
 
     override fun onNewIntent(intent: Intent) {

@@ -14,6 +14,14 @@ val localProps = Properties().apply {
 }
 val mapsApiKey: String = localProps.getProperty("MAPS_API_KEY") ?: System.getenv("MAPS_API_KEY") ?: ""
 
+// Release signing (Play Store upload key). Provided by CI secrets or local.properties; never committed.
+fun secret(name: String): String? = localProps.getProperty(name) ?: System.getenv(name)
+val releaseKeystore: String? = secret("RELEASE_KEYSTORE_FILE")
+
+// App version: bump these for every release and add an entry to CHANGELOG.md.
+val appVersionCode = 3
+val appVersionName = "0.3.0"
+
 android {
     namespace = "com.fieldmate.app"
     compileSdk = 35
@@ -22,8 +30,8 @@ android {
         applicationId = "com.fieldmate.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = appVersionCode
+        versionName = appVersionName
         manifestPlaceholders["MAPS_API_KEY"] = mapsApiKey
     }
 
@@ -36,6 +44,14 @@ android {
             keyAlias = "androiddebugkey"
             keyPassword = "android"
         }
+        if (releaseKeystore != null && file(releaseKeystore).exists()) {
+            create("release") {
+                storeFile = file(releaseKeystore)
+                storePassword = secret("RELEASE_KEYSTORE_PASSWORD")
+                keyAlias = secret("RELEASE_KEY_ALIAS")
+                keyPassword = secret("RELEASE_KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
@@ -43,6 +59,7 @@ android {
             signingConfig = signingConfigs.getByName("debug")
         }
         release {
+            signingConfigs.findByName("release")?.let { signingConfig = it }
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
@@ -57,8 +74,17 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
+
+// Ship CHANGELOG.md inside the app so "What's new" always matches the build.
+val copyChangelog by tasks.registering(Copy::class) {
+    from(rootProject.file("CHANGELOG.md"))
+    into(layout.buildDirectory.dir("generated/changelog"))
+}
+android.sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("generated/changelog"))
+tasks.named("preBuild") { dependsOn(copyChangelog) }
 
 ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
@@ -74,6 +100,8 @@ dependencies {
     debugImplementation("androidx.compose.ui:ui-tooling")
 
     implementation("androidx.core:core-ktx:1.15.0")
+    implementation("androidx.core:core-splashscreen:1.0.1")
+    implementation("org.locationtech.jts:jts-core:1.19.0")
     implementation("androidx.activity:activity-compose:1.9.3")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
