@@ -85,7 +85,7 @@ fun SettingsScreen() {
             Section("About")
             Text(
                 "FieldMate measures land on the map and keeps your KML files organised. " +
-                    "Everything is stored on this phone. Map data © OpenStreetMap contributors.",
+                    "Everything is stored on this phone. Maps by Google.",
                 style = MaterialTheme.typography.bodyMedium,
             )
         }

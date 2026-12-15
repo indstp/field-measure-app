@@ -9,7 +9,7 @@ An Android app to measure land on a map and manage the KML files you create.
 - **My files**: folders, tags, colours, notes, search, sort, rename, duplicate, move and delete, one at a time or many at once.
 - **Unlimited sharing**: pick any number of saved shapes and share them as one KML, separate KML files, or one KMZ. Save to the phone's storage too.
 - **Import** KML/KMZ files (KML folders become app folders), including files opened or shared from WhatsApp, Gmail or a file manager.
-- Free OpenStreetMap maps (standard and topographic). Everything is stored on the phone.
+- Google Maps with Satellite, Hybrid, Normal and Terrain views. Everything is stored on the phone.
 
 ## Getting the app
 
@@ -26,3 +26,9 @@ Install Android Studio, open this folder, and press Run. Or from a terminal:
 ```
 
 Tech: Kotlin, Jetpack Compose, Room, osmdroid (OpenStreetMap).
+
+## Google Maps key
+
+The map needs a Google Maps API key. It is never stored in the code:
+- GitHub Actions reads it from the `MAPS_API_KEY` repository secret.
+- On your own computer, add a line `MAPS_API_KEY=your-key` to `local.properties`.

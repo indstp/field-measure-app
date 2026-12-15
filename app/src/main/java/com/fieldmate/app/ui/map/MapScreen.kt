@@ -163,10 +163,9 @@ fun MapScreen(shapeId: Long?) {
         if (uris.isNotEmpty()) vm.importFiles(uris)
     }
 
-    val holder = remember { MapHolder(context) }
+    val holder = remember { MapController(context) }
     val editListener = remember(vm) {
-        object : EditOverlay.Listener {
-            override fun onAddPoint(p: LatLng) = vm.addPoint(p)
+        object : EditListener {
             override fun onSelect(index: Int) = vm.selectVertex(index)
             override fun onDragStart() = vm.beginDrag()
             override fun onDrag(index: Int, p: LatLng) = vm.dragVertex(index, p)
@@ -176,18 +175,25 @@ fun MapScreen(shapeId: Long?) {
 
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     DisposableEffect(lifecycle, holder) {
+        var created = false
+        var started = false
+        var resumed = false
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
-                Lifecycle.Event.ON_RESUME -> holder.map.onResume()
-                Lifecycle.Event.ON_PAUSE -> holder.map.onPause()
+                Lifecycle.Event.ON_CREATE -> { holder.onCreate(); created = true }
+                Lifecycle.Event.ON_START -> { holder.onStart(); started = true }
+                Lifecycle.Event.ON_RESUME -> { holder.onResume(); resumed = true }
+                Lifecycle.Event.ON_PAUSE -> { holder.onPause(); resumed = false }
+                Lifecycle.Event.ON_STOP -> { holder.onStop(); started = false }
                 else -> Unit
             }
         }
         lifecycle.addObserver(observer)
         onDispose {
             lifecycle.removeObserver(observer)
-            holder.rememberCamera()
-            holder.map.onDetach()
+            if (resumed) holder.onPause()
+            if (started) holder.onStop()
+            if (created) holder.onDestroy()
         }
     }
 
@@ -215,33 +221,36 @@ fun MapScreen(shapeId: Long?) {
 
     Box(Modifier.fillMaxSize()) {
         AndroidView(
-            factory = { holder.map },
+            factory = { holder.view },
             modifier = Modifier.fillMaxSize(),
             update = {
-                holder.saved.apply {
-                    this.shapes = shapes
-                    hiddenId = if (state.editing) state.editingShape?.id else null
-                    selectedId = if (state.editing) null else state.selectedShapeId
-                    tapEnabled = !state.editing
-                    subtitle = { s ->
-                        when (s.shapeType) {
-                            ShapeType.AREA -> areaText(s.areaSqM)
-                            ShapeType.DISTANCE -> lengthText(s.lengthM)
-                            ShapeType.POINT -> ""
-                        }
-                    }
-                    onTap = { id -> vm.selectShape(id) }
-                }
-                holder.edit.apply {
-                    isEnabled = state.editing
-                    points = if (state.editing) state.points else emptyList()
-                    type = state.mode
-                    this.color = color
-                    selected = state.selectedVertex
-                    formatLength = lengthText
-                    listener = editListener
-                }
-                holder.map.invalidate()
+                holder.onTap = { p, id -> if (state.editing) vm.addPoint(p) else vm.selectShape(id) }
+                holder.editListener = editListener
+                holder.renderSaved(
+                    SavedRender(
+                        shapes = shapes,
+                        hiddenId = if (state.editing) state.editingShape?.id else null,
+                        selectedId = if (state.editing) null else state.selectedShapeId,
+                        subtitle = { s ->
+                            when (s.shapeType) {
+                                ShapeType.AREA -> areaText(s.areaSqM)
+                                ShapeType.DISTANCE -> lengthText(s.lengthM)
+                                ShapeType.POINT -> ""
+                            }
+                        },
+                        unitsKey = settings,
+                    )
+                )
+                holder.renderEdit(
+                    EditRender(
+                        active = state.editing,
+                        points = state.points,
+                        type = state.mode,
+                        color = color,
+                        selected = state.selectedVertex,
+                        formatLength = lengthText,
+                    )
+                )
             },
         )
 
@@ -597,7 +606,7 @@ private fun LayerSheet(current: MapLayer, onPick: (MapLayer) -> Unit, onDismiss:
             }
         }
         Text(
-            "Satellite imagery © Esri, Maxar, Earthstar Geographics. Street and terrain maps © OpenStreetMap contributors.",
+            "Maps and imagery by Google.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 24.dp),
