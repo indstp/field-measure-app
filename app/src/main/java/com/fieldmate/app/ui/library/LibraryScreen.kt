@@ -111,6 +111,7 @@ fun LibraryScreen(onOpenShape: (Long) -> Unit) {
     var showFilter by remember { mutableStateOf(false) }
     var pendingSaveIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
     var pendingSaveFormat by remember { mutableStateOf(ExportFormat.KML) }
+    var pendingSaveOptions by remember { mutableStateOf(com.fieldmate.app.formats.PlacemarkOptions()) }
 
     LaunchedEffect(message) {
         message?.let { Toast.makeText(context, it, Toast.LENGTH_SHORT).show(); vm.consumeMessage() }
@@ -120,7 +121,7 @@ fun LibraryScreen(onOpenShape: (Long) -> Unit) {
         if (uris.isNotEmpty()) app.requestImport(uris)
     }
     val saveLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("*/*")) { uri ->
-        if (uri != null) vm.saveToDevice(uri, pendingSaveIds, pendingSaveFormat)
+        if (uri != null) vm.saveToDevice(uri, pendingSaveIds, pendingSaveFormat, pendingSaveOptions)
     }
 
     val selecting = state.selected.isNotEmpty()
@@ -313,16 +314,20 @@ fun LibraryScreen(onOpenShape: (Long) -> Unit) {
         is LibDialog.Share -> ShareFormatDialog(
             count = d.ids.size,
             placemarkCount = d.ids.sumOf { state.placemarkCounts[it] ?: 0 },
+            cornerOption = settings.autoCornerNumbers,
             onDismiss = { dialog = null },
-            onPick = { format, separate, withPm -> vm.share(d.ids, format, separate, withPm); dialog = null; vm.clearSelection() },
+            onPick = { format, separate, pm -> vm.share(d.ids, format, separate, pm); dialog = null; vm.clearSelection() },
         )
         is LibDialog.SaveToDevice -> ShareFormatDialog(
             count = d.ids.size,
             saving = true,
+            placemarkCount = d.ids.sumOf { state.placemarkCounts[it] ?: 0 },
+            cornerOption = settings.autoCornerNumbers,
             onDismiss = { dialog = null },
-            onPick = { format, _, _ ->
+            onPick = { format, _, pm ->
                 pendingSaveIds = d.ids
                 pendingSaveFormat = format
+                pendingSaveOptions = pm
                 dialog = null
                 saveLauncher.launch(vm.suggestedFileName(d.ids, format))
             },

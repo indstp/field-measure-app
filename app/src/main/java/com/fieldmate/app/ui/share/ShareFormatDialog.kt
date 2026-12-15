@@ -24,6 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.fieldmate.app.formats.ExportFormat
+import com.fieldmate.app.formats.PlacemarkOptions
 
 /**
  * "Choose format" list for sharing or saving any number of shapes. For several shapes,
@@ -36,11 +37,15 @@ fun ShareFormatDialog(
     /** Placemarks in the selection: >0 shows a count, -1 means "may have some", 0 hides the option. */
     placemarkCount: Int = 0,
     title: String? = null,
+    /** Shows "Number every corner"; the value is whether it starts ticked. Null hides it. */
+    cornerOption: Boolean? = null,
     onDismiss: () -> Unit,
-    onPick: (format: ExportFormat, separate: Boolean, includePlacemarks: Boolean) -> Unit,
+    onPick: (format: ExportFormat, separate: Boolean, placemarks: PlacemarkOptions) -> Unit,
 ) {
     var chosen by remember { mutableStateOf<ExportFormat?>(null) }
-    var withPlacemarks by remember { mutableStateOf(true) }
+    var withSaved by remember { mutableStateOf(true) }
+    var withCorners by remember { mutableStateOf(cornerOption ?: false) }
+    val withPlacemarks = PlacemarkOptions(saved = withSaved, corners = withCorners)
     val formats = if (saving) ExportFormat.entries.filter { it != ExportFormat.LINK } else ExportFormat.entries
     val current = chosen
     if (current == null) {
@@ -51,8 +56,14 @@ fun ShareFormatDialog(
               Column {
                 if (placemarkCount != 0) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(checked = withPlacemarks, onCheckedChange = { withPlacemarks = it })
+                        Checkbox(checked = withSaved, onCheckedChange = { withSaved = it })
                         Text(if (placemarkCount > 0) "Include placemarks ($placemarkCount)" else "Include placemarks, if any")
+                    }
+                }
+                if (cornerOption != null) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(checked = withCorners, onCheckedChange = { withCorners = it })
+                        Text("Add a numbered placemark on every corner")
                     }
                 }
                 LazyColumn(Modifier.heightIn(max = 480.dp)) {

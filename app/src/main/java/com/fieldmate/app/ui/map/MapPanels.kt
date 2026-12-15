@@ -132,6 +132,8 @@ fun CoordinatesListDialog(
     editable: Boolean,
     onDismiss: () -> Unit,
     onApply: (List<LatLng>) -> Unit,
+    /** Read-only mode: opens export with a numbered placemark on each corner. */
+    onExport: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val rows = remember { mutableStateListOf<Pair<String, String>>().apply {
@@ -200,9 +202,12 @@ fun CoordinatesListDialog(
         },
         confirmButton = {
             if (editable) TextButton(onClick = { onApply(parsed) }, enabled = allValid && parsed.isNotEmpty()) { Text("Done") }
-            else TextButton(onClick = {
-                shareText(context, points.mapIndexed { i, p -> "${i + 1}. ${CoordFormat.decimal(p)}" }.joinToString("\n"))
-            }) { Text("Share") }
+            else {
+                TextButton(onClick = {
+                    shareText(context, points.mapIndexed { i, p -> "${i + 1}. ${CoordFormat.decimal(p)}" }.joinToString("\n"))
+                }) { Text("Share text") }
+                if (onExport != null) TextButton(onClick = onExport) { Text("Export / save") }
+            }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(if (editable) "Cancel" else "Close") } },
     )

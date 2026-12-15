@@ -8,6 +8,7 @@ import android.provider.OpenableColumns
 import androidx.core.content.FileProvider
 import com.fieldmate.app.data.FieldDao
 import com.fieldmate.app.data.FolderEntity
+import com.fieldmate.app.data.PlacemarkEntity
 import com.fieldmate.app.data.PointCodec
 import com.fieldmate.app.data.SettingsStore
 import com.fieldmate.app.data.ShapeEntity
@@ -42,8 +43,28 @@ sealed interface FolderChoice {
     data class New(val name: String) : FolderChoice
 }
 
+/** Which placemarks go into an export: the saved ones, and/or a numbered one on every corner. */
+data class PlacemarkOptions(val saved: Boolean = true, val corners: Boolean = false)
+
+/**
+ * Numbered placemarks ("1", "2", …) for every corner of [shape] that has no saved corner placemark yet.
+ * They are only used for the export and are not stored.
+ */
+fun cornerPlacemarks(shape: ShapeEntity, saved: List<PlacemarkEntity>): List<PlacemarkEntity> {
+    if (shape.shapeType == ShapeType.POINT) return emptyList()
+    val taken = saved.mapNotNull { it.cornerIndex }.toSet()
+    val pts = shape.latLngs
+    return pts.indices.filter { it !in taken }.map { i ->
+        PlacemarkEntity(
+            id = 4_000_000_000_000L + shape.id * 10_000L + i,
+            shapeId = shape.id, name = "${i + 1}", lat = pts[i].lat, lng = pts[i].lng,
+            sortOrder = i, cornerIndex = i,
+        )
+    }
+}
+
 /** Export, share and import in many formats. There is no limit on how many shapes are shared. */
-class FileTransfer(private val context: Context, private val dao: FieldDao, private val settings: SettingsStore) {
+class FileTransfer(private val context: Context, private val dao: FieldDao, val settings: SettingsStore) {
 
     private fun exportDir(): File = File(context.cacheDir, "exports").apply { mkdirs() }
 
@@ -52,11 +73,16 @@ class FileTransfer(private val context: Context, private val dao: FieldDao, priv
         return if (count == 1) "FieldMate $date" else "FieldMate $count shapes $date"
     }
 
-    private suspend fun load(ids: List<Long>, withPlacemarks: Boolean = true): List<ExportShape> {
+    private suspend fun load(ids: List<Long>, withPlacemarks: Boolean = true, cornerNumbers: Boolean = false): List<ExportShape> {
         val folders = dao.getFolders().associate { it.id to it.name }
-        val pms = if (withPlacemarks) dao.getPlacemarks(ids).groupBy { it.shapeId } else emptyMap()
+        val pms = if (withPlacemarks || cornerNumbers) dao.getPlacemarks(ids).groupBy { it.shapeId } else emptyMap()
         return dao.getShapes(ids).sortedBy { it.name.lowercase() }
-            .map { ExportShape(it, it.folderId?.let { id -> folders[id] }, pms[it.id].orEmpty()) }
+            .map { shape ->
+                val saved = pms[shape.id].orEmpty()
+                val kept = if (withPlacemarks) saved else emptyList()
+                val extra = if (cornerNumbers) cornerPlacemarks(shape, saved) else emptyList()
+                ExportShape(shape, shape.folderId?.let { id -> folders[id] }, kept + extra)
+            }
             .filter { it.points.isNotEmpty() }
     }
 
@@ -116,8 +142,8 @@ class FileTransfer(private val context: Context, private val dao: FieldDao, priv
      * Exports shapes. With [separate], formats that allow it produce one file per shape.
      * Images are always one picture per shape.
      */
-    suspend fun export(ids: List<Long>, format: ExportFormat, separate: Boolean, includePlacemarks: Boolean = true): ExportResult = withContext(Dispatchers.IO) {
-        val shapes = load(ids, includePlacemarks)
+    suspend fun export(ids: List<Long>, format: ExportFormat, separate: Boolean, options: PlacemarkOptions = PlacemarkOptions()): ExportResult = withContext(Dispatchers.IO) {
+        val shapes = load(ids, options.saved, options.corners)
         if (shapes.isEmpty()) return@withContext ExportResult.Files(emptyList(), format.mime)
         if (format == ExportFormat.LINK) return@withContext ExportResult.Text(TextWriters.links(expand(shapes, format), settings.settings.value))
 
@@ -147,8 +173,8 @@ class FileTransfer(private val context: Context, private val dao: FieldDao, priv
     }
 
     /** Writes one combined export file into a document the user picked (for example in Downloads). */
-    suspend fun saveTo(uri: Uri, ids: List<Long>, format: ExportFormat) = withContext(Dispatchers.IO) {
-        val shapes = load(ids)
+    suspend fun saveTo(uri: Uri, ids: List<Long>, format: ExportFormat, options: PlacemarkOptions = PlacemarkOptions()) = withContext(Dispatchers.IO) {
+        val shapes = load(ids, options.saved, options.corners)
         val name = if (shapes.size == 1) shapes[0].name else defaultDocumentName(shapes.size)
         val bytes = if (format == ExportFormat.IMAGE && shapes.size > 1) {
             zipOf(*shapes.map { safeFileName(it.name) + ".png" to ReportDrawing.png(it, settings.settings.value) }.toTypedArray())

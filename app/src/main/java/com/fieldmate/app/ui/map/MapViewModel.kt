@@ -11,6 +11,8 @@ import com.fieldmate.app.geo.Geo
 import com.fieldmate.app.geo.LatLng
 import com.fieldmate.app.formats.ExportFormat
 import com.fieldmate.app.formats.FileTransfer
+import com.fieldmate.app.formats.PlacemarkOptions
+import com.fieldmate.app.formats.cornerPlacemarks
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -233,23 +235,24 @@ class MapViewModel(private val dao: FieldDao, private val transfer: FileTransfer
     /** Adds a numbered placemark on every corner that doesn't have one yet. */
     fun numberCorners() {
         val shape = _state.value.placemarkShape ?: return
-        viewModelScope.launch {
-            val existing = placemarks.value
-            val taken = existing.mapNotNull { it.cornerIndex }.toSet()
-            val start = existing.maxOfOrNull { it.sortOrder } ?: 0
-            val pts = shape.latLngs
-            val new = pts.indices.filter { it !in taken }.mapIndexed { n, i ->
-                PlacemarkEntity(
-                    shapeId = shape.id, name = "${i + 1}", lat = pts[i].lat, lng = pts[i].lng,
-                    sortOrder = start + n + 1, cornerIndex = i,
-                )
-            }
-            if (new.isEmpty()) _state.update { it.copy(message = "Every corner already has a placemark") }
-            else {
-                dao.insertPlacemarks(new)
-                _state.update { it.copy(message = "Added ${new.size} corner placemarks") }
-            }
+        numberCornersOf(shape)
+    }
+
+    /** Adds placemarks 1, 2, 3… on every corner of [shape] that does not have one yet. */
+    fun numberCornersOf(shape: ShapeEntity) = viewModelScope.launch {
+        val added = addCornerPlacemarks(shape)
+        _state.update {
+            it.copy(message = if (added == 0) "Every corner already has a placemark" else "Added $added corner placemarks")
         }
+    }
+
+    private suspend fun addCornerPlacemarks(shape: ShapeEntity): Int {
+        if (shape.shapeType == ShapeType.POINT) return 0
+        val existing = dao.getPlacemarks(listOf(shape.id))
+        val start = existing.maxOfOrNull { it.sortOrder } ?: 0
+        val new = cornerPlacemarks(shape, existing).mapIndexed { n, pm -> pm.copy(id = 0, sortOrder = start + n + 1) }
+        if (new.isNotEmpty()) dao.insertPlacemarks(new)
+        return new.size
     }
 
     fun renamePlacemark(pm: PlacemarkEntity, name: String, notes: String) = viewModelScope.launch {
@@ -397,9 +400,9 @@ class MapViewModel(private val dao: FieldDao, private val transfer: FileTransfer
 
     fun consumeMessage() = _state.update { it.copy(message = null) }
 
-    fun share(shapeId: Long, format: ExportFormat, includePlacemarks: Boolean = true) = viewModelScope.launch {
+    fun share(shapeId: Long, format: ExportFormat, placemarks: PlacemarkOptions = PlacemarkOptions()) = viewModelScope.launch {
         try {
-            transfer.share(transfer.export(listOf(shapeId), format, false, includePlacemarks))
+            transfer.share(transfer.export(listOf(shapeId), format, false, placemarks))
         } catch (e: Exception) {
             _state.update { it.copy(message = "Could not share: ${e.message}") }
         }
@@ -441,6 +444,7 @@ class MapViewModel(private val dao: FieldDao, private val transfer: FileTransfer
                     if (p != null) dao.updatePlacemark(pm.copy(lat = p.lat, lng = p.lng))
                 }
             }
+            if (transfer.settings.settings.value.autoCornerNumbers) addCornerPlacemarks(entity.copy(id = id))
             _state.update {
                 MapState(selectedShapeId = id, fitRequest = it.fitRequest, message = "Saved \"${entity.name}\"")
             }

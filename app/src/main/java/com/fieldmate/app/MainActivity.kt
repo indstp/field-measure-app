@@ -148,7 +148,14 @@ private fun AppRoot() {
                 MapScreen(shapeId = entry.arguments?.getLong("shapeId"))
             }
             composable(Routes.FILES) {
-                LibraryScreen(onOpenShape = { id -> nav.navigate("${Routes.MEASURE}/$id") })
+                // Open the field as part of the Measure tab. Pushing it on top of My files made the
+                // saved My files tab come back with the map on top, so My files seemed not to open.
+                LibraryScreen(onOpenShape = { id ->
+                    nav.navigate("${Routes.MEASURE}/$id") {
+                        popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+                        launchSingleTop = true
+                    }
+                })
             }
             composable(Routes.SETTINGS) { SettingsScreen() }
             composable(Routes.IMPORT) {

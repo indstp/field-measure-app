@@ -150,6 +150,7 @@ fun MapScreen(shapeId: Long?) {
     var shareId by remember { mutableStateOf<Long?>(null) }
     var showCoordsList by remember { mutableStateOf(false) }
     var cornersOf by remember { mutableStateOf<com.fieldmate.app.data.ShapeEntity?>(null) }
+    var shareCorners by remember { mutableStateOf(false) }
     var showMerge by remember { mutableStateOf(false) }
     var editingPm by remember { mutableStateOf<com.fieldmate.app.data.PlacemarkEntity?>(null) }
     var sharePlacemarks by remember { mutableStateOf(false) }
@@ -452,6 +453,9 @@ fun MapScreen(shapeId: Long?) {
                             Box {
                                 IconButton(onClick = { more = true }) { Icon(Icons.Filled.MoreVert, "More") }
                                 DropdownMenu(expanded = more, onDismissRequest = { more = false }) {
+                                    if (selected.shapeType != ShapeType.POINT) {
+                                        DropdownMenuItem(text = { Text("Number all corners") }, onClick = { more = false; vm.numberCornersOf(selected) })
+                                    }
                                     if (selected.shapeType == ShapeType.AREA) {
                                         DropdownMenuItem(text = { Text("Split with a line") }, onClick = { more = false; vm.startSplit(selected.id) })
                                     }
@@ -543,8 +547,10 @@ fun MapScreen(shapeId: Long?) {
         com.fieldmate.app.ui.share.ShareFormatDialog(
             count = 1,
             placemarkCount = shapes.firstOrNull { it.id == id }?.let { -1 } ?: 0,
-            onDismiss = { shareId = null },
-            onPick = { format, _, withPm -> vm.share(id, format, withPm); shareId = null },
+            cornerOption = shareCorners || settings.autoCornerNumbers,
+            title = if (shareCorners) "Export with numbered corners as" else null,
+            onDismiss = { shareId = null; shareCorners = false },
+            onPick = { format, _, pm -> vm.share(id, format, pm); shareId = null; shareCorners = false },
         )
     }
 
@@ -566,7 +572,12 @@ fun MapScreen(shapeId: Long?) {
         )
     }
     cornersOf?.let { shape ->
-        CoordinatesListDialog(points = shape.latLngs, editable = false, onDismiss = { cornersOf = null }, onApply = {})
+        CoordinatesListDialog(
+            points = shape.latLngs, editable = false, onDismiss = { cornersOf = null }, onApply = {},
+            onExport = if (shape.shapeType == ShapeType.POINT) null else {
+                { shareCorners = true; shareId = shape.id; cornersOf = null }
+            },
+        )
     }
     if (showMerge) {
         val candidates = remember(shapes, state.editingShape?.id) {
