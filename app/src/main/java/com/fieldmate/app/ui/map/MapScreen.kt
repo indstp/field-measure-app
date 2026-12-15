@@ -191,7 +191,8 @@ fun MapScreen(shapeId: Long?) {
 
     val holder = remember { MapController(context) }
     val camera = remember { mutableStateOf(CameraInfo()) }
-    remember(holder) { holder.onCamera = { camera.value = it }; true }
+    val magSide = remember { mutableStateOf<Boolean?>(null) }
+    remember(holder) { holder.onCamera = { camera.value = it }; holder.onMagnifier = { magSide.value = it }; true }
     var showSearch by remember { mutableStateOf(false) }
     val editListener = remember(vm) {
         object : EditListener {
@@ -567,6 +568,8 @@ fun MapScreen(shapeId: Long?) {
                 )
             }
         }
+
+        Magnifier(holder, magSide)
     }
 
     valueOf?.let { f -> com.fieldmate.app.ui.value.ValueHistoryDialog(field = f, onDismiss = { valueOf = null }) }
@@ -1064,5 +1067,18 @@ private fun SaveDialog(
             }) { Text("Save") }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    )
+}
+
+/** Zoomed view of the corner being dragged, on the side of the screen away from the finger. */
+@Composable
+private fun androidx.compose.foundation.layout.BoxScope.Magnifier(holder: MapController, side: androidx.compose.runtime.State<Boolean?>) {
+    val left = side.value != false
+    AndroidView(
+        factory = { holder.magnifierView },
+        modifier = Modifier
+            .align(if (left) Alignment.TopStart else Alignment.TopEnd)
+            .statusBarsPadding()
+            .padding(top = 140.dp, start = 12.dp, end = 12.dp),
     )
 }

@@ -11,6 +11,7 @@ Versions follow MAJOR.MINOR.PATCH. Every release bumps `appVersionCode` and `app
 - Scale bar that follows the zoom (metric or imperial to match your distance unit).
 - New floating map controls grouped in white rounded panels, and 3D buildings where Google has them.
 - Field photos: add pictures from the gallery or camera to any field, view them full screen, share or delete. They go into KMZ and PDF exports.
+- Magnifier: while you drag a corner, a zoomed map with a crosshair appears on the side away from your finger, with the live coordinates and how far the corner has moved. Roads and place names from the Hybrid map help you line it up.
 - Land value history: record what you paid, market prices, government (circle) rates, offers or a sale for each field, by date, as a price per unit or a total. The Value screen shows the current value, the change and the growth per year, with a line chart over time and a bar chart of each change.
 - My land value (chart button in My files): total value of all your fields, how it changed over time, and each field's share.
 - The field card shows when the field was created and the nearest town. Exports (KML/KMZ) now carry created and updated dates, and backups include value history.
