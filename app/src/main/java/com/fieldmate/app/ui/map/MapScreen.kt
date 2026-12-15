@@ -54,6 +54,9 @@ import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material.icons.filled.Pentagon
 import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.filled.PhotoCamera
+import com.fieldmate.app.geo.AreaUnit
+import com.fieldmate.app.geo.Money
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.RemoveCircleOutline
 import androidx.compose.material.icons.filled.Satellite
@@ -155,6 +158,11 @@ fun MapScreen(shapeId: Long?) {
     var editingPm by remember { mutableStateOf<com.fieldmate.app.data.PlacemarkEntity?>(null) }
     var sharePlacemarks by remember { mutableStateOf(false) }
     var confirmClearPm by remember { mutableStateOf(false) }
+    var photosOf by remember { mutableStateOf<com.fieldmate.app.data.ShapeEntity?>(null) }
+    var convertOf by remember { mutableStateOf<com.fieldmate.app.data.ShapeEntity?>(null) }
+    val photoCountList by remember { app.database.dao().observePhotoCounts() }
+        .collectAsStateWithLifecycle(initialValue = emptyList())
+    val photoCounts = remember(photoCountList) { photoCountList.associate { it.shapeId to it.count } }
     var confirmDelete by remember { mutableStateOf<com.fieldmate.app.data.ShapeEntity?>(null) }
     val placemarks by vm.placemarks.collectAsStateWithLifecycle()
 
@@ -453,7 +461,23 @@ fun MapScreen(shapeId: Long?) {
                         when (selected.shapeType) {
                             ShapeType.AREA -> {
                                 Text("Area  ${areaText(selected.areaSqM)}", style = MaterialTheme.typography.bodyLarge)
+                                val others = listOf(AreaUnit.HECTARE, AreaUnit.ACRE, AreaUnit.SQ_M, AreaUnit.SQ_FT)
+                                    .filter { it != settings.areaUnit }.take(3)
+                                Text(
+                                    others.joinToString("  ·  ") { Units.formatArea(selected.areaSqM, it, settings.bighaSqFt) },
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.clickable { convertOf = selected },
+                                )
                                 Text("Perimeter  ${lengthText(selected.lengthM)}", style = MaterialTheme.typography.bodyMedium)
+                                if (settings.rate > 0) {
+                                    val v = Money.value(selected.areaSqM, settings.rate, settings.rateUnit, settings.bighaSqFt)
+                                    Text(
+                                        "Value ≈ ${Money.format(v, settings.currency)}  (${Money.format(settings.rate, settings.currency)} / ${settings.rateUnit.short})",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.primary,
+                                    )
+                                }
                             }
                             ShapeType.DISTANCE -> Text("Distance  ${lengthText(selected.lengthM)}", style = MaterialTheme.typography.bodyLarge)
                             ShapeType.POINT -> selected.latLngs.firstOrNull()?.let {
@@ -475,9 +499,14 @@ fun MapScreen(shapeId: Long?) {
                                 Icon(Icons.Filled.CropFree, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Zoom")
                             }
                         }
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
                             OutlinedButton(onClick = { vm.startPlacemarks(selected.id) }) {
                                 Icon(Icons.Filled.Place, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Placemarks")
+                            }
+                            val nPhotos = photoCounts[selected.id] ?: 0
+                            OutlinedButton(onClick = { photosOf = selected }) {
+                                Icon(Icons.Filled.PhotoCamera, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp))
+                                Text(if (nPhotos > 0) "Photos ($nPhotos)" else "Photos")
                             }
                             OutlinedButton(onClick = { cornersOf = selected }) { Text("Coordinates") }
                             var more by remember { mutableStateOf(false) }
@@ -489,6 +518,9 @@ fun MapScreen(shapeId: Long?) {
                                     }
                                     if (selected.shapeType == ShapeType.AREA) {
                                         DropdownMenuItem(text = { Text("Split with a line") }, onClick = { more = false; vm.startSplit(selected.id) })
+                                    }
+                                    if (selected.shapeType == ShapeType.AREA) {
+                                        DropdownMenuItem(text = { Text("Convert area to other units") }, onClick = { more = false; convertOf = selected })
                                     }
                                     DropdownMenuItem(text = { Text("Duplicate") }, onClick = { more = false; vm.duplicate(selected.id) })
                                     DropdownMenuItem(text = { Text("Delete") }, onClick = { more = false; confirmDelete = selected })
@@ -508,6 +540,13 @@ fun MapScreen(shapeId: Long?) {
                 )
             }
         }
+    }
+
+    photosOf?.let { f -> com.fieldmate.app.ui.photos.PhotosDialog(field = f, onDismiss = { photosOf = null }) }
+    convertOf?.let { f ->
+        com.fieldmate.app.ui.settings.UnitConverterDialog(
+            start = settings.areaUnit, bighaSqFt = settings.bighaSqFt, startSqM = f.areaSqM, onDismiss = { convertOf = null },
+        )
     }
 
     if (confirmClearPm) {

@@ -10,7 +10,13 @@ object KmlWriter {
      * Writes shapes into one KML document. Shapes are grouped into KML folders
      * named after their app folder, so the structure survives in Google Earth.
      */
-    fun write(documentName: String, shapes: List<ShapeEntity>, folderNames: Map<Long, String>): String {
+    fun write(
+        documentName: String,
+        shapes: List<ShapeEntity>,
+        folderNames: Map<Long, String>,
+        /** Picture paths inside a KMZ, per shape id, shown in the placemark's balloon. */
+        images: Map<Long, List<String>> = emptyMap(),
+    ): String {
         val sb = StringBuilder()
         sb.append("""<?xml version="1.0" encoding="UTF-8"?>""").append('\n')
         sb.append("""<kml xmlns="http://www.opengis.net/kml/2.2">""").append('\n')
@@ -18,13 +24,13 @@ object KmlWriter {
         sb.append("<name>").append(esc(documentName)).append("</name>\n")
 
         val grouped = shapes.groupBy { it.folderId }
-        grouped[null]?.forEach { appendPlacemark(sb, it) }
+        grouped[null]?.forEach { appendPlacemark(sb, it, images[it.id].orEmpty()) }
         grouped.filterKeys { it != null }
             .toList()
             .sortedBy { (id, _) -> folderNames[id]?.lowercase() ?: "" }
             .forEach { (id, items) ->
                 sb.append("<Folder>\n<name>").append(esc(folderNames[id] ?: "Folder")).append("</name>\n")
-                items.forEach { appendPlacemark(sb, it) }
+                items.forEach { appendPlacemark(sb, it, images[it.id].orEmpty()) }
                 sb.append("</Folder>\n")
             }
 
@@ -32,12 +38,18 @@ object KmlWriter {
         return sb.toString()
     }
 
-    private fun appendPlacemark(sb: StringBuilder, shape: ShapeEntity) {
+    private fun appendPlacemark(sb: StringBuilder, shape: ShapeEntity, images: List<String> = emptyList()) {
         val points = shape.latLngs
         if (points.isEmpty()) return
         sb.append("<Placemark>\n")
         sb.append("<name>").append(esc(shape.name)).append("</name>\n")
-        if (shape.notes.isNotBlank()) {
+        if (images.isNotEmpty()) {
+            val html = buildString {
+                if (shape.notes.isNotBlank()) append(esc(shape.notes).replace("\n", "<br/>")).append("<br/>")
+                images.forEach { append("<img src=\"").append(it).append("\" width=\"480\"/><br/>") }
+            }
+            sb.append("<description><![CDATA[").append(html.replace("]]>", "]]&gt;")).append("]]></description>\n")
+        } else if (shape.notes.isNotBlank()) {
             sb.append("<description>").append(esc(shape.notes)).append("</description>\n")
         }
         val line = kmlColor(shape.color, 0xFF)

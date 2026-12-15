@@ -3,6 +3,7 @@ package com.fieldmate.app.data
 import android.content.Context
 import com.fieldmate.app.geo.AreaUnit
 import com.fieldmate.app.geo.DistanceUnit
+import com.fieldmate.app.geo.Money
 import com.fieldmate.app.geo.Units
 import com.fieldmate.app.ui.map.MapLayer
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -16,6 +17,10 @@ data class UserSettings(
     val mapLayer: MapLayer = MapLayer.HYBRID,
     /** Put a numbered placemark on every corner when a field is saved, and tick "number every corner" on export. */
     val autoCornerNumbers: Boolean = false,
+    /** Land price per [rateUnit]; 0 hides the value estimate. */
+    val rate: Double = 0.0,
+    val rateUnit: AreaUnit = AreaUnit.ACRE,
+    val currency: String = Money.defaultSymbol(),
 )
 
 class SettingsStore(context: Context) {
@@ -33,6 +38,9 @@ class SettingsStore(context: Context) {
             MapLayer.HYBRID
         } else runCatching { MapLayer.valueOf(prefs.getString("mapLayer", null)!!) }.getOrDefault(MapLayer.HYBRID),
         autoCornerNumbers = prefs.getBoolean("autoCornerNumbers", false),
+        rate = prefs.getFloat("rate", 0f).toDouble(),
+        rateUnit = runCatching { AreaUnit.valueOf(prefs.getString("rateUnit", null)!!) }.getOrDefault(AreaUnit.ACRE),
+        currency = prefs.getString("currency", null) ?: Money.defaultSymbol(),
     )
 
     fun update(transform: (UserSettings) -> UserSettings) {
@@ -43,6 +51,9 @@ class SettingsStore(context: Context) {
             .putFloat("bighaSqFt", next.bighaSqFt.toFloat())
             .putString("mapLayer", next.mapLayer.name)
             .putBoolean("autoCornerNumbers", next.autoCornerNumbers)
+            .putFloat("rate", next.rate.toFloat())
+            .putString("rateUnit", next.rateUnit.name)
+            .putString("currency", next.currency)
             .apply()
         _settings.value = next
     }

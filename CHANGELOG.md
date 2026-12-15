@@ -10,6 +10,10 @@ Versions follow MAJOR.MINOR.PATCH. Every release bumps `appVersionCode` and `app
 - Search bar on the map: find a village, town or address, or type coordinates, and fly there with a pin.
 - Scale bar that follows the zoom (metric or imperial to match your distance unit).
 - New floating map controls grouped in white rounded panels, and 3D buildings where Google has them.
+- Field photos: add pictures from the gallery or camera to any field, view them full screen, share or delete. They go into KMZ and PDF exports.
+- Land value: set a price per unit (any of the 48 units, any currency) to see an estimated value on each field and in PDF reports.
+- Area converter: convert any amount between all 48 units, from Settings or a field's menu. The field card also shows the area in other common units.
+- Back up everything (fields, folders, placemarks, photos) to one file and restore it on any phone.
 - Targets Android 16 (API 36), as Google Play requires for new apps. Store icon and feature graphic in `docs/store`.
 - Placemarks panel: "All corners" numbers every corner, then each tap on the map adds the next number. Undo, Clear all (with a check), a list you can show or hide, tap a list item to fly to it, Save to finish, and the phone's Back button leaves the panel. Map buttons move to the top so they don't cover it.
 

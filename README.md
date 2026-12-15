@@ -10,6 +10,7 @@ Current version: see `appVersionName` in `app/build.gradle.kts` and [CHANGELOG.m
 - **Edit** with instant corner dragging, midpoint dots to add corners, side lengths, a coordinates list, move, duplicate, merge, split and trim tools.
 - **Coordinates** of any corner or any spot on the map, in decimal, degrees-minutes-seconds and UTM.
 - **Placemarks**: number every corner or drop named placemarks anywhere, and export them with the field.
+- **Photos, land value and backup**: attach photos to fields, see an estimated value at your local price, and back up or restore everything in one file.
 - **Units**: 48 area units from around the world (acres, hectares, bigha, katha, guntha, kanal, marla, ropani, mu, rai, dunam, feddan, manzana, alqueire and more) with a searchable picker.
 - **My files**: folders, tags, colours, notes, search, sort and filters (type, folders, tags, notes, dates, area and length ranges); bulk share, move, tag, duplicate and delete.
 - **Unlimited sharing in 14 formats**: KML, KMZ, GeoJSON, Shapefile, CSV, corner CSV, Excel, text report, GPX, DXF, PDF, image, WKT and map links.

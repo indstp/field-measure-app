@@ -72,3 +72,15 @@ data class PlacemarkEntity(
 )
 
 data class PlacemarkCount(val shapeId: Long, val count: Int)
+
+/** A photo attached to a field. [fileName] is inside the app's private "photos" folder. */
+@Entity(tableName = "photos", indices = [Index("shapeId")])
+data class PhotoEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val shapeId: Long,
+    val fileName: String,
+    val caption: String = "",
+    val createdAt: Long = System.currentTimeMillis(),
+)
+
+data class PhotoCount(val shapeId: Long, val count: Int)

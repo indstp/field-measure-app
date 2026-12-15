@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.text.KeyboardOptions
@@ -111,6 +113,82 @@ fun SettingsScreen() {
             HorizontalDivider(Modifier.padding(vertical = 12.dp))
             }
 
+            Section("Land value")
+            Text(
+                "Type a price to see an estimated value for every field (shown on the field card and in PDF reports). Leave 0 to hide it.",
+                style = MaterialTheme.typography.bodySmall,
+            )
+            var rateText by remember { mutableStateOf(if (settings.rate > 0) settings.rate.toBigDecimal().stripTrailingZeros().toPlainString() else "") }
+            var pickRateUnit by remember { mutableStateOf(false) }
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 6.dp)) {
+                OutlinedTextField(
+                    value = settings.currency,
+                    onValueChange = { v -> app.settings.update { it.copy(currency = v.take(4)) } },
+                    label = { Text("Currency") }, singleLine = true,
+                    modifier = Modifier.width(96.dp),
+                )
+                androidx.compose.foundation.layout.Spacer(Modifier.width(8.dp))
+                OutlinedTextField(
+                    value = rateText,
+                    onValueChange = { t ->
+                        rateText = t.filter { it.isDigit() || it == '.' }
+                        app.settings.update { it.copy(rate = rateText.toDoubleOrNull() ?: 0.0) }
+                    },
+                    label = { Text("Price per ${settings.rateUnit.short}") }, singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            TextButton(onClick = { pickRateUnit = true }) { Text("Price unit: ${settings.rateUnit.label}") }
+            if (pickRateUnit) AreaUnitPicker(
+                current = settings.rateUnit,
+                onDismiss = { pickRateUnit = false },
+                onPick = { u -> app.settings.update { it.copy(rateUnit = u) }; pickRateUnit = false },
+            )
+            HorizontalDivider(Modifier.padding(vertical = 12.dp))
+
+            Section("Tools")
+            var showConverter by remember { mutableStateOf(false) }
+            val scope = androidx.compose.runtime.rememberCoroutineScope()
+            val ctx = LocalContext.current
+            val backup = remember { com.fieldmate.app.data.Backup(ctx, app.database.dao(), app.photos) }
+            val backupLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+                androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/zip")
+            ) { uri ->
+                if (uri != null) scope.launch {
+                    val msg = runCatching { "Backed up ${backup.write(uri)} item(s)" }.getOrElse { "Backup failed: ${it.message}" }
+                    android.widget.Toast.makeText(ctx, msg, android.widget.Toast.LENGTH_LONG).show()
+                }
+            }
+            val restoreLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+                androidx.activity.result.contract.ActivityResultContracts.OpenDocument()
+            ) { uri ->
+                if (uri != null) scope.launch {
+                    val msg = runCatching {
+                        val r = backup.restore(uri)
+                        "Restored ${r.fields} item(s) and ${r.photos} photo(s)" + if (r.skipped > 0) ", ${r.skipped} already here" else ""
+                    }.getOrElse { "Restore failed: ${it.message}" }
+                    android.widget.Toast.makeText(ctx, msg, android.widget.Toast.LENGTH_LONG).show()
+                }
+            }
+            ListItem(
+                headlineContent = { Text("Area converter") },
+                supportingContent = { Text("Convert between all 48 area units") },
+                modifier = Modifier.clickable { showConverter = true },
+            )
+            ListItem(
+                headlineContent = { Text("Back up everything") },
+                supportingContent = { Text("Fields, folders, placemarks and photos in one file. Keep it on Drive or send it to a new phone.") },
+                modifier = Modifier.clickable { backupLauncher.launch(backup.suggestedName()) },
+            )
+            ListItem(
+                headlineContent = { Text("Restore from backup") },
+                supportingContent = { Text("Adds the backup's fields to this phone. Fields already here are skipped.") },
+                modifier = Modifier.clickable { restoreLauncher.launch(arrayOf("application/zip", "application/octet-stream", "*/*")) },
+            )
+            if (showConverter) UnitConverterDialog(settings.areaUnit, settings.bighaSqFt, onDismiss = { showConverter = false })
+            HorizontalDivider(Modifier.padding(vertical = 12.dp))
+
             Section("Placemarks")
             Row(
                 Modifier.fillMaxWidth().clickable {
@@ -172,7 +250,7 @@ fun SettingsScreen() {
 }
 
 @Composable
-private fun AreaUnitPicker(current: AreaUnit, onDismiss: () -> Unit, onPick: (AreaUnit) -> Unit) {
+fun AreaUnitPicker(current: AreaUnit, onDismiss: () -> Unit, onPick: (AreaUnit) -> Unit) {
     var query by remember { mutableStateOf("") }
     val groups = AreaUnit.entries.filter { it.matches(query) }.groupBy { it.region }
     AlertDialog(

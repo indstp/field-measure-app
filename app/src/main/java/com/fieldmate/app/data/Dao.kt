@@ -36,7 +36,7 @@ interface FieldDao {
     /** Deletes a folder. Its files either move to "Unfiled" or are deleted too. */
     @Transaction
     suspend fun deleteFolder(id: Long, deleteContents: Boolean) {
-        if (deleteContents) { deletePlacemarksInFolder(id); deleteShapesInFolder(id) } else unfileShapes(id)
+        if (deleteContents) { deletePlacemarksInFolder(id); deletePhotosInFolder(id); deleteShapesInFolder(id) } else unfileShapes(id)
         deleteFolderRow(id)
     }
 
@@ -70,8 +70,35 @@ interface FieldDao {
     @Transaction
     suspend fun deleteShapes(ids: List<Long>) {
         deletePlacemarksForShapes(ids)
+        deletePhotosForShapes(ids)
         deleteShapeRows(ids)
     }
+
+    // ---- Photos (files are removed by PhotoStore.cleanUp) ----
+
+    @Query("SELECT shapeId, COUNT(*) AS count FROM photos GROUP BY shapeId")
+    fun observePhotoCounts(): Flow<List<PhotoCount>>
+
+    @Query("SELECT * FROM photos WHERE shapeId = :shapeId ORDER BY createdAt, id")
+    fun observePhotos(shapeId: Long): Flow<List<PhotoEntity>>
+
+    @Query("SELECT * FROM photos WHERE shapeId IN (:shapeIds) ORDER BY shapeId, createdAt, id")
+    suspend fun getPhotos(shapeIds: List<Long>): List<PhotoEntity>
+
+    @Query("SELECT * FROM photos")
+    suspend fun getAllPhotos(): List<PhotoEntity>
+
+    @Insert
+    suspend fun insertPhotos(items: List<PhotoEntity>): List<Long>
+
+    @Query("DELETE FROM photos WHERE id = :id")
+    suspend fun deletePhoto(id: Long)
+
+    @Query("DELETE FROM photos WHERE shapeId IN (:ids)")
+    suspend fun deletePhotosForShapes(ids: List<Long>)
+
+    @Query("DELETE FROM photos WHERE shapeId IN (SELECT id FROM shapes WHERE folderId = :id)")
+    suspend fun deletePhotosInFolder(id: Long)
 
     // ---- Placemarks ----
 
