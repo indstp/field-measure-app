@@ -46,6 +46,11 @@ private val AppShapes = Shapes(
 )
 
 @Composable
-fun FieldMateTheme(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = if (isSystemInDarkTheme()) Dark else Light, shapes = AppShapes, content = content)
+fun FieldMateTheme(mode: com.fieldmate.app.data.ThemeMode = com.fieldmate.app.data.ThemeMode.SYSTEM, content: @Composable () -> Unit) {
+    val dark = when (mode) {
+        com.fieldmate.app.data.ThemeMode.SYSTEM -> isSystemInDarkTheme()
+        com.fieldmate.app.data.ThemeMode.LIGHT -> false
+        com.fieldmate.app.data.ThemeMode.DARK -> true
+    }
+    MaterialTheme(colorScheme = if (dark) Dark else Light, shapes = AppShapes, content = content)
 }

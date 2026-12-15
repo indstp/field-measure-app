@@ -150,6 +150,10 @@ object ReportDrawing {
             lines += "Estimated value: " + com.fieldmate.app.geo.Money.format(v, settings.currency) +
                 " (at " + com.fieldmate.app.geo.Money.format(settings.rate, settings.currency) + " per " + settings.rateUnit.short + ")"
         }
+        if (sh.surveyNo.isNotBlank()) lines += "Survey / khasra no.: ${sh.surveyNo}"
+        if (sh.owner.isNotBlank()) lines += "Owner: ${sh.owner}"
+        if (sh.crop.isNotBlank()) lines += "Crop: ${sh.crop}"
+        if (sh.notes.isNotBlank()) lines += "Notes: " + sh.notes.replace('\n', ' ').let { if (it.length > 110) it.take(107) + "..." else it }
         s.folder?.let { lines += "Folder: $it" }
         if (sh.tags.isNotBlank()) lines += "Tags: ${sh.tags}"
         return lines

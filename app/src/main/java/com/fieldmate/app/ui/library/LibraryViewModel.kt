@@ -1,5 +1,7 @@
 package com.fieldmate.app.ui.library
 
+import com.fieldmate.app.i18n.tr
+
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -20,11 +22,14 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-enum class SortOrder(val label: String) {
+enum class SortOrder(private val english: String) {
     NEWEST("Recently changed"),
     OLDEST("Oldest first"),
     NAME("Name A–Z"),
     AREA("Largest area"),
+    ;
+
+    val label: String get() = tr(english)
 }
 
 /** Which folder the list is showing. */
@@ -51,7 +56,7 @@ data class LibraryState(
     val placemarkCounts: Map<Long, Int> = emptyMap(),
 )
 
-enum class NotesFilter(val label: String) { ANY("All"), WITH("With notes"), WITHOUT("Without notes") }
+enum class NotesFilter(val label: String) { ANY(tr("All")), WITH(tr("With notes")), WITHOUT(tr("Without notes")) }
 
 /** Extra filters from the filter sheet. Ranges are in square metres / metres; null means no limit. */
 data class AdvancedFilter(
@@ -182,14 +187,14 @@ class LibraryViewModel(private val dao: FieldDao, private val transfer: FileTran
     fun deleteShapes(ids: Collection<Long>) = viewModelScope.launch {
         dao.deleteShapes(ids.toList())
         selected.update { it - ids.toSet() }
-        _message.value = "Deleted ${ids.size} item(s)"
+        _message.value = (tr("Deleted") + " ${ids.size} item(s)")
     }
 
     fun moveShapes(ids: Collection<Long>, folderId: Long?, newFolderName: String?) = viewModelScope.launch {
         val target = if (!newFolderName.isNullOrBlank()) dao.insertFolder(FolderEntity(name = newFolderName.trim())) else folderId
         dao.moveShapes(ids.toList(), target)
         selected.update { emptySet() }
-        _message.value = "Moved ${ids.size} item(s)"
+        _message.value = (tr("Moved") + " ${ids.size} item(s)")
     }
 
     fun addTags(ids: Collection<Long>, tagsText: String, remove: Boolean) = viewModelScope.launch {
@@ -203,7 +208,7 @@ class LibraryViewModel(private val dao: FieldDao, private val transfer: FileTran
             s.copy(tags = Tags.join(next), updatedAt = now)
         }
         dao.updateShapes(updated)
-        _message.value = if (remove) "Removed tags from ${ids.size} item(s)" else "Tagged ${ids.size} item(s)"
+        _message.value = if (remove) (tr("Removed tags from") + " ${ids.size} item(s)") else (tr("Tagged") + " ${ids.size} item(s)")
     }
 
     fun rename(shape: ShapeEntity, name: String) = viewModelScope.launch {
@@ -221,7 +226,7 @@ class LibraryViewModel(private val dao: FieldDao, private val transfer: FileTran
             pms[o.id]?.let { list -> dao.insertPlacemarks(list.map { it.copy(id = 0, shapeId = newIds[i]) }) }
         }
         selected.update { emptySet() }
-        _message.value = "Duplicated ${copies.size} item(s)"
+        _message.value = (tr("Duplicated") + " ${copies.size} item(s)")
     }
 
     fun createFolder(name: String) = viewModelScope.launch {
@@ -241,16 +246,16 @@ class LibraryViewModel(private val dao: FieldDao, private val transfer: FileTran
         try {
             transfer.share(transfer.export(ids.toList(), format, separate, placemarks))
         } catch (e: Exception) {
-            _message.value = "Could not share: ${e.message}"
+            _message.value = (tr("Could not share") + ": ${e.message}")
         }
     }
 
     fun saveToDevice(uri: Uri, ids: Collection<Long>, format: ExportFormat, placemarks: PlacemarkOptions = PlacemarkOptions()) = viewModelScope.launch {
         try {
             transfer.saveTo(uri, ids.toList(), format, placemarks)
-            _message.value = "Saved ${ids.size} item(s) to file"
+            _message.value = (tr("Saved") + " ${ids.size} item(s) to file")
         } catch (e: Exception) {
-            _message.value = "Could not save: ${e.message}"
+            _message.value = (tr("Could not save") + ": ${e.message}")
         }
     }
 

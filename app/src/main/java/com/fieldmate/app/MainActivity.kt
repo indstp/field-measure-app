@@ -1,5 +1,10 @@
 package com.fieldmate.app
 
+import com.fieldmate.app.i18n.tr
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -46,9 +51,31 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         if (savedInstanceState == null) handleIncoming(intent)
         setContent {
-            FieldMateTheme {
+            val appSettings by (application as FieldMateApp).settings.settings.collectAsStateWithLifecycle()
+            FieldMateTheme(appSettings.theme) {
                 Box {
                     AppRoot()
+                    val prefs = remember { getSharedPreferences("intro", MODE_PRIVATE) }
+                    var showIntro by remember { mutableStateOf(!prefs.getBoolean("done", false)) }
+                    if (showIntro) com.fieldmate.app.ui.Onboarding(onDone = {
+                        prefs.edit().putBoolean("done", true).apply(); showIntro = false
+                    })
+                    var crash by remember { mutableStateOf(CrashNotes.pending(this@MainActivity)) }
+                    crash?.let { report ->
+                        androidx.compose.material3.AlertDialog(
+                            onDismissRequest = { CrashNotes.clear(this@MainActivity); crash = null },
+                            title = { Text(tr("Sorry, FieldMate closed unexpectedly")) },
+                            text = { Text(tr("A short technical note about the problem was saved on this phone. Sending it to the developer helps fix it. It contains no fields or personal data.")) },
+                            confirmButton = {
+                                androidx.compose.material3.TextButton(onClick = {
+                                    CrashNotes.share(this@MainActivity, report); CrashNotes.clear(this@MainActivity); crash = null
+                                }) { Text(tr("Send report")) }
+                            },
+                            dismissButton = {
+                                androidx.compose.material3.TextButton(onClick = { CrashNotes.clear(this@MainActivity); crash = null }) { Text(tr("Not now")) }
+                            },
+                        )
+                    }
                     if (savedInstanceState == null) WelcomeOverlay()
                 }
             }
@@ -117,19 +144,19 @@ private fun AppRoot() {
                     selected = route.startsWith(Routes.MEASURE),
                     onClick = { goTab(Routes.MEASURE) },
                     icon = { Icon(Icons.Filled.Map, contentDescription = null) },
-                    label = { Text("Measure") },
+                    label = { Text(tr("Measure")) },
                 )
                 NavigationBarItem(
                     selected = route == Routes.FILES,
                     onClick = { goTab(Routes.FILES) },
                     icon = { Icon(Icons.Filled.Folder, contentDescription = null) },
-                    label = { Text("My files") },
+                    label = { Text(tr("My files")) },
                 )
                 NavigationBarItem(
                     selected = route == Routes.SETTINGS,
                     onClick = { goTab(Routes.SETTINGS) },
                     icon = { Icon(Icons.Filled.Settings, contentDescription = null) },
-                    label = { Text("Settings") },
+                    label = { Text(tr("Settings")) },
                 )
             }
         },

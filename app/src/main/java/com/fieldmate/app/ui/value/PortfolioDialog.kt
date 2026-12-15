@@ -2,6 +2,8 @@
 
 package com.fieldmate.app.ui.value
 
+import com.fieldmate.app.i18n.tr
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -72,8 +74,8 @@ fun PortfolioDialog(onDismiss: () -> Unit) {
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Scaffold(topBar = {
             TopAppBar(
-                title = { Text("My land value") },
-                navigationIcon = { IconButton(onClick = onDismiss) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
+                title = { Text(tr("My land value")) },
+                navigationIcon = { IconButton(onClick = onDismiss) { Icon(Icons.AutoMirrored.Filled.ArrowBack, tr("Back")) } },
             )
         }) { padding ->
             Column(
@@ -82,26 +84,26 @@ fun PortfolioDialog(onDismiss: () -> Unit) {
             ) {
                 if (valued.isEmpty()) {
                     Text(
-                        "No values yet. Open a field on the map, tap Value, and add what it is worth. " +
-                            "Your total land value and how it grows will show here.",
+                        tr("No values yet. Open a field on the map, tap Value, and add what it is worth. ") +
+                            tr("Your total land value and how it grows will show here."),
                         style = MaterialTheme.typography.bodyMedium,
                     )
                     return@Column
                 }
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Tile("Total value", Money.format(total, cur))
-                    Tile("Fields", "${valued.size} · " + Units.formatArea(totalArea, settings.areaUnit, settings.bighaSqFt))
+                    Tile(tr("Total value"), Money.format(total, cur))
+                    Tile(tr("Fields"), "${valued.size} · " + Units.formatArea(totalArea, settings.areaUnit, settings.bighaSqFt))
                     if (totalFirst > 0 && series.size > 1) {
                         val pct = (total - totalFirst) / totalFirst
-                        Tile("Change since first", ValueMath.percent(pct), if (pct >= 0) Color(0xFF2E7D32) else Color(0xFFC62828))
+                        Tile(tr("Change since first"), ValueMath.percent(pct), if (pct >= 0) Color(0xFF2E7D32) else Color(0xFFC62828))
                     }
-                    if (totalArea > 0) Tile("Average", Money.format(total / Units.convertArea(totalArea, settings.rateUnit, settings.bighaSqFt), cur) + " / " + settings.rateUnit.short)
+                    if (totalArea > 0) Tile(tr("Average"), Money.format(total / Units.convertArea(totalArea, settings.rateUnit, settings.bighaSqFt), cur) + " / " + settings.rateUnit.short)
                 }
                 if (series.size > 1) {
-                    Text("Total value over time", style = MaterialTheme.typography.titleSmall)
+                    Text(tr("Total value over time"), style = MaterialTheme.typography.titleSmall)
                     ValueLineChart(series, { Money.compact(it, cur) })
                 }
-                Text("Fields by value", style = MaterialTheme.typography.titleSmall)
+                Text(tr("Fields by value"), style = MaterialTheme.typography.titleSmall)
                 valued.forEach { (s, sum) ->
                     Row(Modifier.fillMaxWidth().clickable { open = s }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {

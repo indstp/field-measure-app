@@ -42,6 +42,7 @@ class Backup(private val context: Context, private val dao: FieldDao, private va
                     .put("points", s.points).put("color", s.color).put("folderId", s.folderId ?: JSONObject.NULL)
                     .put("tags", s.tags).put("areaSqM", s.areaSqM).put("lengthM", s.lengthM)
                     .put("createdAt", s.createdAt).put("updatedAt", s.updatedAt)
+                    .put("owner", s.owner).put("crop", s.crop).put("surveyNo", s.surveyNo)
             }))
             .put("placemarks", JSONArray(pms.map { p ->
                 JSONObject().put("shapeId", p.shapeId).put("name", p.name).put("lat", p.lat).put("lng", p.lng)
@@ -111,6 +112,7 @@ class Backup(private val context: Context, private val dao: FieldDao, private va
                     folderId = oldFolder?.let { folderMap[it] }, tags = o.optString("tags"),
                     areaSqM = o.optDouble("areaSqM", 0.0), lengthM = o.optDouble("lengthM", 0.0),
                     createdAt = o.optLong("createdAt"), updatedAt = o.optLong("updatedAt"),
+                    owner = o.optString("owner"), crop = o.optString("crop"), surveyNo = o.optString("surveyNo"),
                 )
                 shapeMap[o.getLong("id")] = dao.insertShape(entity)
                 existingKeys += key

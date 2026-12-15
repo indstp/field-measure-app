@@ -7,7 +7,7 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
-@Database(entities = [FolderEntity::class, ShapeEntity::class, PlacemarkEntity::class, PhotoEntity::class, LandValueEntity::class], version = 4, exportSchema = true)
+@Database(entities = [FolderEntity::class, ShapeEntity::class, PlacemarkEntity::class, PhotoEntity::class, LandValueEntity::class], version = 5, exportSchema = true)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun dao(): FieldDao
 
@@ -47,9 +47,17 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `shapes` ADD COLUMN `owner` TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE `shapes` ADD COLUMN `crop` TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE `shapes` ADD COLUMN `surveyNo` TEXT NOT NULL DEFAULT ''")
+            }
+        }
+
         fun create(context: Context): AppDatabase =
             Room.databaseBuilder(context, AppDatabase::class.java, "fieldmate.db")
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
                 .build()
     }
 }

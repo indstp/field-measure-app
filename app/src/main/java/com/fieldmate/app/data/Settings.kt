@@ -23,7 +23,13 @@ data class UserSettings(
     val currency: String = Money.defaultSymbol(),
     /** ISO code of [currency], used to convert values recorded in other currencies. */
     val currencyCode: String = Money.defaultCode(),
+    /** Look of the app: follow the phone, or always light or dark. */
+    val theme: ThemeMode = ThemeMode.SYSTEM,
+    /** App language code ("hi", "es", …), or "" to follow the phone. */
+    val language: String = "",
 )
+
+enum class ThemeMode(val label: String) { SYSTEM("Same as phone"), LIGHT("Light"), DARK("Dark") }
 
 class SettingsStore(context: Context) {
     private val prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
@@ -45,6 +51,8 @@ class SettingsStore(context: Context) {
         currency = prefs.getString("currency", null) ?: Money.defaultSymbol(),
         currencyCode = prefs.getString("currencyCode", null)
             ?: prefs.getString("currency", null)?.let { Money.codeFor(it) } ?: Money.defaultCode(),
+        theme = runCatching { ThemeMode.valueOf(prefs.getString("theme", null)!!) }.getOrDefault(ThemeMode.SYSTEM),
+        language = prefs.getString("language", "") ?: "",
     )
 
     fun update(transform: (UserSettings) -> UserSettings) {
@@ -59,6 +67,8 @@ class SettingsStore(context: Context) {
             .putString("rateUnit", next.rateUnit.name)
             .putString("currency", next.currency)
             .putString("currencyCode", next.currencyCode)
+            .putString("theme", next.theme.name)
+            .putString("language", next.language)
             .apply()
         _settings.value = next
     }

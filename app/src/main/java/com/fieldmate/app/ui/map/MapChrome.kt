@@ -1,5 +1,7 @@
 package com.fieldmate.app.ui.map
 
+import com.fieldmate.app.i18n.tr
+
 import android.content.Context
 import android.location.Geocoder
 import androidx.compose.foundation.Canvas
@@ -118,14 +120,14 @@ fun MapControls(
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
-                        Icons.Filled.Navigation, contentDescription = "Point north",
+                        Icons.Filled.Navigation, contentDescription = tr("Point north"),
                         tint = Color(0xFFE53935), modifier = Modifier.size(26.dp).rotate(-cam.bearing),
                     )
                 }
             }
         }
         Pill {
-            IconButton(onClick = onLayers) { Icon(Icons.Filled.Layers, contentDescription = "Map type") }
+            IconButton(onClick = onLayers) { Icon(Icons.Filled.Layers, contentDescription = tr("Map type")) }
             IconButton(onClick = on3D) {
                 Text(
                     if (cam.tilt > 5f) "2D" else "3D",
@@ -133,16 +135,16 @@ fun MapControls(
                 )
             }
             IconButton(onClick = onMyLocation) {
-                Icon(Icons.Filled.MyLocation, contentDescription = "My location", tint = Color(0xFF1A73E8))
+                Icon(Icons.Filled.MyLocation, contentDescription = tr("My location"), tint = Color(0xFF1A73E8))
             }
             if (onFitAll != null) {
-                IconButton(onClick = onFitAll) { Icon(Icons.Filled.CropFree, contentDescription = "Show all my fields") }
+                IconButton(onClick = onFitAll) { Icon(Icons.Filled.CropFree, contentDescription = tr("Show all my fields")) }
             }
         }
         Pill {
-            IconButton(onClick = onZoomIn) { Icon(Icons.Filled.Add, contentDescription = "Zoom in") }
+            IconButton(onClick = onZoomIn) { Icon(Icons.Filled.Add, contentDescription = tr("Zoom in")) }
             HorizontalDivider(Modifier.width(28.dp))
-            IconButton(onClick = onZoomOut) { Icon(Icons.Filled.Remove, contentDescription = "Zoom out") }
+            IconButton(onClick = onZoomOut) { Icon(Icons.Filled.Remove, contentDescription = tr("Zoom out")) }
         }
     }
 }
@@ -198,7 +200,7 @@ private fun nice(v: Double): Double {
 
 private fun fmt(v: Double) = if (v >= 1 || v == 0.0) String.format(Locale.US, "%,.0f", v) else String.format(Locale.US, "%.1f", v)
 
-/** The "Search places or coordinates" bar shown over the map. */
+/** The tr("Search places or coordinates") bar shown over the map. */
 @Composable
 fun SearchPill(onClick: () -> Unit, modifier: Modifier = Modifier) {
     Surface(
@@ -211,7 +213,7 @@ fun SearchPill(onClick: () -> Unit, modifier: Modifier = Modifier) {
         Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Filled.Search, contentDescription = null)
             Spacer(Modifier.width(10.dp))
-            Text("Search a place or coordinates", style = MaterialTheme.typography.bodyLarge)
+            Text(tr("Search a place or coordinates"), style = MaterialTheme.typography.bodyLarge)
         }
     }
 }
@@ -232,7 +234,7 @@ fun parseLatLng(text: String): LatLng? {
  */
 @Suppress("DEPRECATION")
 private suspend fun findPlaces(context: Context, query: String, near: LatLng? = null, max: Int = 8): List<PlaceResult> = withContext(Dispatchers.IO) {
-    parseLatLng(query)?.let { return@withContext listOf(PlaceResult(CoordFormat.decimal(it), "Coordinates", it)) }
+    parseLatLng(query)?.let { return@withContext listOf(PlaceResult(CoordFormat.decimal(it), tr("Coordinates"), it)) }
     if (!Geocoder.isPresent()) return@withContext emptyList()
     val g = Geocoder(context, Locale.getDefault())
     val local = near?.let { c ->
@@ -286,7 +288,7 @@ fun PlaceSearchDialog(onDismiss: () -> Unit, onPick: (PlaceResult) -> Unit) {
 
     fun pick(item: SearchItem) {
         val r = PlaceResult(item.title, item.detail, item.at)
-        if (item.kind != ItemKind.MINE && item.detail != "Coordinates") rememberRecent(context, r)
+        if (item.kind != ItemKind.MINE && item.detail != tr("Coordinates")) rememberRecent(context, r)
         onPick(r)
     }
 
@@ -295,19 +297,19 @@ fun PlaceSearchDialog(onDismiss: () -> Unit, onPick: (PlaceResult) -> Unit) {
         val q = query.trim()
         busy = false
         if (q.isEmpty()) { rows = recents(); searched = false; busy = false; return@LaunchedEffect }
-        parseLatLng(q)?.let { rows = listOf(SearchItem(CoordFormat.decimal(it), "Coordinates", it)); searched = true; return@LaunchedEffect }
+        parseLatLng(q)?.let { rows = listOf(SearchItem(CoordFormat.decimal(it), tr("Coordinates"), it)); searched = true; return@LaunchedEffect }
         kotlinx.coroutines.delay(300)
         val mine = withContext(Dispatchers.IO) {
             val shapes = runCatching { dao.getAllShapes() }.getOrDefault(emptyList())
             val fields = shapes.filter { it.name.contains(q, true) }.mapNotNull { s ->
                 val pts = s.latLngs
                 if (pts.isEmpty()) null
-                else SearchItem(s.name, "My field", LatLng(pts.sumOf { it.lat } / pts.size, pts.sumOf { it.lng } / pts.size), ItemKind.MINE)
+                else SearchItem(s.name, tr("My field"), LatLng(pts.sumOf { it.lat } / pts.size, pts.sumOf { it.lng } / pts.size), ItemKind.MINE)
             }
             val byId = shapes.associateBy { it.id }
             val marks = runCatching { dao.getPlacemarks(shapes.map { it.id }) }.getOrDefault(emptyList())
                 .filter { it.name.contains(q, true) }
-                .map { SearchItem(it.name, "Placemark · " + (byId[it.shapeId]?.name ?: ""), LatLng(it.lat, it.lng), ItemKind.MINE) }
+                .map { SearchItem(it.name, tr("Placemark · ") + (byId[it.shapeId]?.name ?: ""), LatLng(it.lat, it.lng), ItemKind.MINE) }
             (fields + marks).take(5)
         }
         val recentHits = recents().filter { it.title.contains(q, true) || it.detail.contains(q, true) }.take(3)
@@ -322,27 +324,27 @@ fun PlaceSearchDialog(onDismiss: () -> Unit, onPick: (PlaceResult) -> Unit) {
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Search") },
+        title = { Text(tr("Search")) },
         text = {
             Column {
                 OutlinedTextField(
                     value = query, onValueChange = { query = it },
-                    placeholder = { Text("Village, town, address or 28.61, 77.20") },
+                    placeholder = { Text(tr("Village, town, address or 28.61, 77.20")) },
                     singleLine = true,
                     leadingIcon = { Icon(Icons.Filled.Search, null) },
                     trailingIcon = {
                         if (busy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-                        else if (query.isNotEmpty()) IconButton(onClick = { query = "" }) { Icon(Icons.Filled.Close, "Clear") }
+                        else if (query.isNotEmpty()) IconButton(onClick = { query = "" }) { Icon(Icons.Filled.Close, tr("Clear")) }
                     },
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                     keyboardActions = KeyboardActions(onSearch = { rows.firstOrNull()?.let { pick(it) } }),
                     modifier = Modifier.fillMaxWidth().focusRequester(focus),
                 )
                 Spacer(Modifier.height(8.dp))
-                if (query.isBlank() && rows.isNotEmpty()) Text("Recent", style = MaterialTheme.typography.labelMedium)
+                if (query.isBlank() && rows.isNotEmpty()) Text(tr("Recent"), style = MaterialTheme.typography.labelMedium)
                 when {
                     rows.isEmpty() && searched && !busy -> Text(
-                        "Nothing found. Check the spelling or your internet connection.",
+                        tr("Nothing found. Check the spelling or your internet connection."),
                         style = MaterialTheme.typography.bodySmall,
                     )
                     rows.isNotEmpty() -> LazyColumn(Modifier.heightIn(max = 360.dp)) {
@@ -364,7 +366,7 @@ fun PlaceSearchDialog(onDismiss: () -> Unit, onPick: (PlaceResult) -> Unit) {
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(tr("Close")) } },
     )
 }
 

@@ -1,5 +1,7 @@
 package com.fieldmate.app.ui.map
 
+import com.fieldmate.app.i18n.tr
+
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -78,7 +80,7 @@ import java.util.Locale
 
 fun shareText(context: Context, text: String) {
     context.startActivity(
-        Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), "Share")
+        Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), tr("Share"))
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     )
 }
@@ -101,28 +103,28 @@ fun PointInfoCard(
                 Icon(Icons.Filled.Place, null, tint = MaterialTheme.colorScheme.error)
                 Spacer(Modifier.width(8.dp))
                 Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                IconButton(onClick = onClose) { Icon(Icons.Filled.Close, "Close") }
+                IconButton(onClick = onClose) { Icon(Icons.Filled.Close, tr("Close")) }
             }
-            if (insideField != null) Text("Inside: $insideField", style = MaterialTheme.typography.bodySmall)
+            if (insideField != null) Text((tr("Inside") + ": $insideField"), style = MaterialTheme.typography.bodySmall)
             Spacer(Modifier.size(4.dp))
             listOf(CoordFormat.decimal(point), CoordFormat.dms(point), "UTM " + CoordFormat.utm(point)).forEach { line ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(line, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
                     IconButton(onClick = {
                         clipboard.setText(AnnotatedString(line.removePrefix("UTM ")))
-                        Toast.makeText(context, "Copied", Toast.LENGTH_SHORT).show()
-                    }) { Icon(Icons.Filled.ContentCopy, "Copy", Modifier.size(18.dp)) }
+                        Toast.makeText(context, tr("Copied"), Toast.LENGTH_SHORT).show()
+                    }) { Icon(Icons.Filled.ContentCopy, tr("Copy"), Modifier.size(18.dp)) }
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = { shareText(context, CoordFormat.all(point)) }) {
-                    Icon(Icons.Filled.Share, null, Modifier.size(18.dp)); Spacer(Modifier.width(4.dp)); Text("Share")
+                    Icon(Icons.Filled.Share, null, Modifier.size(18.dp)); Spacer(Modifier.width(4.dp)); Text(tr("Share"))
                 }
                 OutlinedButton(onClick = {
                     context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(CoordFormat.mapsLink(point))))
-                }) { Icon(Icons.Filled.Map, null, Modifier.size(18.dp)); Spacer(Modifier.width(4.dp)); Text("Maps") }
+                }) { Icon(Icons.Filled.Map, null, Modifier.size(18.dp)); Spacer(Modifier.width(4.dp)); Text(tr("Maps")) }
                 if (onAddMarker != null) {
-                    Button(onClick = onAddMarker) { Text("Save marker") }
+                    Button(onClick = onAddMarker) { Text(tr("Save marker")) }
                 }
             }
         }
@@ -152,7 +154,7 @@ fun CoordinatesListDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (editable) "Coordinates" else "Corner coordinates") },
+        title = { Text(if (editable) tr("Coordinates") else tr("Corner coordinates")) },
         text = {
             Column {
                 LazyColumn(Modifier.heightIn(max = 380.dp)) {
@@ -162,27 +164,27 @@ fun CoordinatesListDialog(
                                 Text("${i + 1}", modifier = Modifier.width(24.dp), style = MaterialTheme.typography.labelMedium)
                                 OutlinedTextField(
                                     value = lat, onValueChange = { rows[i] = it to lng }, singleLine = true,
-                                    label = { Text("Lat") }, modifier = Modifier.weight(1f),
+                                    label = { Text(tr("Lat")) }, modifier = Modifier.weight(1f),
                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                     textStyle = MaterialTheme.typography.bodySmall,
                                 )
                                 Spacer(Modifier.width(4.dp))
                                 OutlinedTextField(
                                     value = lng, onValueChange = { rows[i] = lat to it }, singleLine = true,
-                                    label = { Text("Lon") }, modifier = Modifier.weight(1f),
+                                    label = { Text(tr("Lon")) }, modifier = Modifier.weight(1f),
                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                     textStyle = MaterialTheme.typography.bodySmall,
                                 )
                                 Column {
                                     IconButton(onClick = { if (i > 0) { val r = rows.removeAt(i); rows.add(i - 1, r) } }, modifier = Modifier.size(28.dp)) {
-                                        Icon(Icons.Filled.ArrowUpward, "Move up", Modifier.size(16.dp))
+                                        Icon(Icons.Filled.ArrowUpward, tr("Move up"), Modifier.size(16.dp))
                                     }
                                     IconButton(onClick = { if (i < rows.size - 1) { val r = rows.removeAt(i); rows.add(i + 1, r) } }, modifier = Modifier.size(28.dp)) {
-                                        Icon(Icons.Filled.ArrowDownward, "Move down", Modifier.size(16.dp))
+                                        Icon(Icons.Filled.ArrowDownward, tr("Move down"), Modifier.size(16.dp))
                                     }
                                 }
                                 IconButton(onClick = { rows.removeAt(i) }, modifier = Modifier.size(32.dp)) {
-                                    Icon(Icons.Filled.Delete, "Delete", Modifier.size(18.dp))
+                                    Icon(Icons.Filled.Delete, tr("Delete"), Modifier.size(18.dp))
                                 }
                             }
                         } else {
@@ -196,24 +198,24 @@ fun CoordinatesListDialog(
                         TextButton(onClick = {
                             val last = parsed.lastOrNull()
                             rows.add((last?.let { String.format(Locale.US, "%.7f", it.lat) } ?: "") to (last?.let { String.format(Locale.US, "%.7f", it.lng) } ?: ""))
-                        }) { Icon(Icons.Filled.Add, null); Text("Add coordinate") }
-                        TextButton(onClick = { paste = true }) { Text("Paste many") }
+                        }) { Icon(Icons.Filled.Add, null); Text(tr("Add coordinate")) }
+                        TextButton(onClick = { paste = true }) { Text(tr("Paste many")) }
                     }
-                    if (!allValid) Text("Fix the highlighted numbers: latitude −90…90, longitude −180…180.",
+                    if (!allValid) Text(tr("Fix the highlighted numbers: latitude −90…90, longitude −180…180."),
                         color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                 }
             }
         },
         confirmButton = {
-            if (editable) TextButton(onClick = { onApply(parsed) }, enabled = allValid && parsed.isNotEmpty()) { Text("Done") }
+            if (editable) TextButton(onClick = { onApply(parsed) }, enabled = allValid && parsed.isNotEmpty()) { Text(tr("Done")) }
             else {
                 TextButton(onClick = {
                     shareText(context, points.mapIndexed { i, p -> "${i + 1}. ${CoordFormat.decimal(p)}" }.joinToString("\n"))
-                }) { Text("Share text") }
-                if (onExport != null) TextButton(onClick = onExport) { Text("Export / save") }
+                }) { Text(tr("Share text")) }
+                if (onExport != null) TextButton(onClick = onExport) { Text(tr("Export / save")) }
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(if (editable) "Cancel" else "Close") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(if (editable) tr("Cancel") else tr("Close")) } },
     )
 
     if (paste) {
@@ -221,10 +223,10 @@ fun CoordinatesListDialog(
         val pts = MapViewModel.parseCoordinates(text)
         AlertDialog(
             onDismissRequest = { paste = false },
-            title = { Text("Paste coordinates") },
+            title = { Text(tr("Paste coordinates")) },
             text = {
                 Column {
-                    Text("One per line: latitude, longitude", style = MaterialTheme.typography.bodySmall)
+                    Text(tr("One per line: latitude, longitude"), style = MaterialTheme.typography.bodySmall)
                     OutlinedTextField(value = text, onValueChange = { text = it }, minLines = 4, modifier = Modifier.fillMaxWidth())
                     Text("${pts.size} valid point(s)", style = MaterialTheme.typography.labelMedium)
                 }
@@ -233,9 +235,9 @@ fun CoordinatesListDialog(
                 TextButton(onClick = {
                     pts.forEach { rows.add(String.format(Locale.US, "%.7f", it.lat) to String.format(Locale.US, "%.7f", it.lng)) }
                     paste = false
-                }, enabled = pts.isNotEmpty()) { Text("Add") }
+                }, enabled = pts.isNotEmpty()) { Text(tr("Add")) }
             },
-            dismissButton = { TextButton(onClick = { paste = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { paste = false }) { Text(tr("Cancel")) } },
         )
     }
 }
@@ -245,9 +247,9 @@ fun CoordinatesListDialog(
 fun MergePickDialog(candidates: List<Pair<ShapeEntity, Boolean>>, areaText: (Double) -> String, onDismiss: () -> Unit, onPick: (Long) -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Merge with which field?") },
+        title = { Text(tr("Merge with which field?")) },
         text = {
-            if (candidates.isEmpty()) Text("There are no other saved fields.")
+            if (candidates.isEmpty()) Text(tr("There are no other saved fields."))
             else LazyColumn(Modifier.heightIn(max = 400.dp)) {
                 itemsIndexed(candidates) { _, (s, touches) ->
                     ListItem(
@@ -259,7 +261,7 @@ fun MergePickDialog(candidates: List<Pair<ShapeEntity, Boolean>>, areaText: (Dou
             }
         },
         confirmButton = {},
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Cancel")) } },
     )
 }
 
@@ -279,9 +281,9 @@ fun SplitPanel(fieldName: String, points: Int, onUndo: () -> Unit, onCancel: () 
                 style = MaterialTheme.typography.bodySmall,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 6.dp)) {
-                OutlinedButton(onClick = onCancel) { Text("Cancel") }
+                OutlinedButton(onClick = onCancel) { Text(tr("Cancel")) }
                 OutlinedButton(onClick = onUndo, enabled = points > 0) { Icon(Icons.AutoMirrored.Filled.Undo, null) }
-                Button(onClick = onSplit, enabled = points >= 2) { Text("Split") }
+                Button(onClick = onSplit, enabled = points >= 2) { Text(tr("Split")) }
             }
         }
     }
@@ -316,14 +318,14 @@ fun PlacemarkPanel(
                     Text("Placemarks · ${placemarks.size}", style = MaterialTheme.typography.titleMedium)
                     Text(field.name, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
-                IconButton(onClick = onShare, enabled = placemarks.isNotEmpty()) { Icon(Icons.Filled.Share, "Share placemarks") }
+                IconButton(onClick = onShare, enabled = placemarks.isNotEmpty()) { Icon(Icons.Filled.Share, tr("Share placemarks")) }
                 androidx.compose.foundation.layout.Box {
-                    IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, "More") }
+                    IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, tr("More")) }
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                        DropdownMenuItem(text = { Text("Renumber 1, 2, 3…") }, onClick = { menu = false; onRenumber() })
+                        DropdownMenuItem(text = { Text(tr("Renumber 1, 2, 3…")) }, onClick = { menu = false; onRenumber() })
                     }
                 }
-                Button(onClick = onDone) { Text("Save") }
+                Button(onClick = onDone) { Text(tr("Save")) }
             }
             androidx.compose.foundation.layout.FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -331,32 +333,32 @@ fun PlacemarkPanel(
             ) {
                 if (field.shapeType != ShapeType.POINT) {
                     OutlinedButton(onClick = onNumberCorners) {
-                        Icon(Icons.Filled.FormatListNumbered, null, Modifier.size(18.dp)); Spacer(Modifier.width(4.dp)); Text("All corners")
+                        Icon(Icons.Filled.FormatListNumbered, null, Modifier.size(18.dp)); Spacer(Modifier.width(4.dp)); Text(tr("All corners"))
                     }
                 }
                 FilterChip(
                     selected = addByTap, onClick = { onAddByTap(!addByTap) },
-                    label = { Text(if (addByTap) "Tap map: adds $nextNumber" else "Tap map to add") },
+                    label = { Text(if (addByTap) "Tap map: adds $nextNumber" else tr("Tap map to add")) },
                     leadingIcon = { Icon(Icons.Filled.TouchApp, null, Modifier.size(18.dp)) },
                 )
                 OutlinedButton(onClick = onUndo, enabled = placemarks.isNotEmpty()) {
-                    Icon(Icons.AutoMirrored.Filled.Undo, null, Modifier.size(18.dp)); Spacer(Modifier.width(4.dp)); Text("Undo")
+                    Icon(Icons.AutoMirrored.Filled.Undo, null, Modifier.size(18.dp)); Spacer(Modifier.width(4.dp)); Text(tr("Undo"))
                 }
                 OutlinedButton(onClick = onClear, enabled = placemarks.isNotEmpty()) {
-                    Icon(Icons.Filled.DeleteSweep, null, Modifier.size(18.dp)); Spacer(Modifier.width(4.dp)); Text("Clear all")
+                    Icon(Icons.Filled.DeleteSweep, null, Modifier.size(18.dp)); Spacer(Modifier.width(4.dp)); Text(tr("Clear all"))
                 }
             }
             if (placemarks.isEmpty()) {
                 Text(
-                    "Tap \"All corners\" to number every corner, then tap the map to add more points. " +
-                        "Numbers carry on from the last one. Long-press a pin to drag it.",
+                    tr("Tap \"All corners\" to number every corner, then tap the map to add more points. ") +
+                        tr("Numbers carry on from the last one. Long-press a pin to drag it."),
                     style = MaterialTheme.typography.bodySmall,
                 )
             } else {
                 TextButton(onClick = { showList = !showList }) {
                     Icon(if (showList) Icons.Filled.ExpandMore else Icons.Filled.ExpandLess, null, Modifier.size(18.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text(if (showList) "Hide list" else "Show list (${placemarks.size})")
+                    Text(if (showList) tr("Hide list") else "Show list (${placemarks.size})")
                 }
                 if (showList) LazyColumn(Modifier.heightIn(max = 200.dp)) {
                     itemsIndexed(placemarks, key = { _, pm -> pm.id }) { _, pm ->
@@ -366,8 +368,8 @@ fun PlacemarkPanel(
                                 Text(CoordFormat.decimal(LatLng(pm.lat, pm.lng)), style = MaterialTheme.typography.bodySmall,
                                     fontFamily = FontFamily.Monospace)
                             }
-                            IconButton(onClick = { onEdit(pm) }) { Icon(Icons.Filled.Edit, "Rename", Modifier.size(18.dp)) }
-                            IconButton(onClick = { onDelete(pm.id) }) { Icon(Icons.Filled.Delete, "Delete", Modifier.size(18.dp)) }
+                            IconButton(onClick = { onEdit(pm) }) { Icon(Icons.Filled.Edit, tr("Rename"), Modifier.size(18.dp)) }
+                            IconButton(onClick = { onDelete(pm.id) }) { Icon(Icons.Filled.Delete, tr("Delete"), Modifier.size(18.dp)) }
                         }
                         HorizontalDivider()
                     }
@@ -383,20 +385,20 @@ fun PlacemarkEditDialog(pm: PlacemarkEntity, onDismiss: () -> Unit, onSave: (Str
     var notes by remember(pm.id) { mutableStateOf(pm.notes) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Placemark") },
+        title = { Text(tr("Placemark")) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Name or number") }, singleLine = true)
-                OutlinedTextField(value = notes, onValueChange = { notes = it }, label = { Text("Description") })
+                OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text(tr("Name or number")) }, singleLine = true)
+                OutlinedTextField(value = notes, onValueChange = { notes = it }, label = { Text(tr("Description")) })
                 Text(CoordFormat.decimal(LatLng(pm.lat, pm.lng)), fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall)
                 Text(CoordFormat.dms(LatLng(pm.lat, pm.lng)), fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall)
             }
         },
-        confirmButton = { TextButton(onClick = { onSave(name, notes) }) { Text("Save") } },
+        confirmButton = { TextButton(onClick = { onSave(name, notes) }) { Text(tr("Save")) } },
         dismissButton = {
             Row {
-                TextButton(onClick = onDelete) { Text("Delete") }
-                TextButton(onClick = onDismiss) { Text("Cancel") }
+                TextButton(onClick = onDelete) { Text(tr("Delete")) }
+                TextButton(onClick = onDismiss) { Text(tr("Cancel")) }
             }
         },
     )

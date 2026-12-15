@@ -1,5 +1,7 @@
 package com.fieldmate.app.ui.photos
 
+import com.fieldmate.app.i18n.tr
+
 import android.content.Intent
 import android.graphics.Bitmap
 import android.widget.Toast
@@ -81,7 +83,7 @@ fun PhotosDialog(field: ShapeEntity, onDismiss: () -> Unit) {
         scope.launch {
             val names = uris.mapNotNull { store.importUri(it) }
             if (names.isNotEmpty()) dao.insertPhotos(names.map { PhotoEntity(shapeId = field.id, fileName = it) })
-            if (names.size < uris.size) Toast.makeText(context, "Some pictures could not be added", Toast.LENGTH_SHORT).show()
+            if (names.size < uris.size) Toast.makeText(context, tr("Some pictures could not be added"), Toast.LENGTH_SHORT).show()
         }
     }
     val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
@@ -102,22 +104,22 @@ fun PhotosDialog(field: ShapeEntity, onDismiss: () -> Unit) {
                     OutlinedButton(onClick = {
                         pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                     }) {
-                        Icon(Icons.Filled.AddPhotoAlternate, null, Modifier.size(18.dp)); Spacer(Modifier.width(4.dp)); Text("Gallery")
+                        Icon(Icons.Filled.AddPhotoAlternate, null, Modifier.size(18.dp)); Spacer(Modifier.width(4.dp)); Text(tr("Gallery"))
                     }
                     OutlinedButton(onClick = {
                         val (name, uri) = store.newCameraTarget()
                         pendingCamera = name
                         runCatching { camera.launch(uri) }.onFailure {
-                            Toast.makeText(context, "No camera app found", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, tr("No camera app found"), Toast.LENGTH_SHORT).show()
                         }
                     }) {
-                        Icon(Icons.Filled.CameraAlt, null, Modifier.size(18.dp)); Spacer(Modifier.width(4.dp)); Text("Camera")
+                        Icon(Icons.Filled.CameraAlt, null, Modifier.size(18.dp)); Spacer(Modifier.width(4.dp)); Text(tr("Camera"))
                     }
                 }
                 Spacer(Modifier.padding(4.dp))
                 if (photos.isEmpty()) {
                     Text(
-                        "Add pictures of the field, its boundary stones or documents. They are kept on this phone " +
+                        tr("Add pictures of the field, its boundary stones or documents. They are kept on this phone ") +
                             "and included when you share as KMZ or PDF.",
                         style = MaterialTheme.typography.bodySmall,
                     )
@@ -135,7 +137,7 @@ fun PhotosDialog(field: ShapeEntity, onDismiss: () -> Unit) {
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Done") } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(tr("Done")) } },
     )
 
     viewing?.let { p ->
@@ -148,18 +150,18 @@ fun PhotosDialog(field: ShapeEntity, onDismiss: () -> Unit) {
                     Image(it.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
                 }
                 Row(Modifier.fillMaxWidth().statusBarsPadding().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = { viewing = null }) { Icon(Icons.Filled.Close, "Close", tint = Color.White) }
+                    IconButton(onClick = { viewing = null }) { Icon(Icons.Filled.Close, tr("Close"), tint = Color.White) }
                     Spacer(Modifier.weight(1f))
                     IconButton(onClick = {
                         val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", store.file(p.fileName))
                         val send = Intent(Intent.ACTION_SEND).setType("image/jpeg").putExtra(Intent.EXTRA_STREAM, uri)
                             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                        context.startActivity(Intent.createChooser(send, "Share photo"))
-                    }) { Icon(Icons.Filled.Share, "Share", tint = Color.White) }
+                        context.startActivity(Intent.createChooser(send, tr("Share photo")))
+                    }) { Icon(Icons.Filled.Share, tr("Share"), tint = Color.White) }
                     IconButton(onClick = {
                         scope.launch { dao.deletePhoto(p.id); withContext(Dispatchers.IO) { store.file(p.fileName).delete() } }
                         viewing = null
-                    }) { Icon(Icons.Filled.Delete, "Delete", tint = Color.White) }
+                    }) { Icon(Icons.Filled.Delete, tr("Delete"), tint = Color.White) }
                 }
             }
         }

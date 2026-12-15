@@ -2,6 +2,8 @@
 
 package com.fieldmate.app.ui.map
 
+import androidx.compose.material.icons.filled.Description
+import com.fieldmate.app.i18n.tr
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.aspectRatio
@@ -141,6 +143,10 @@ fun MapScreen(shapeId: Long?) {
     val state by vm.state.collectAsStateWithLifecycle()
     val folders by vm.folders.collectAsStateWithLifecycle()
     val shapes by vm.shapes.collectAsStateWithLifecycle()
+    // Ask for a Play Store rating once the app has proved useful (a few saved fields).
+    LaunchedEffect(shapes.size) {
+        (context as? android.app.Activity)?.let { com.fieldmate.app.RatePrompt.maybeAsk(it, shapes.size) }
+    }
     val settings by app.settings.settings.collectAsStateWithLifecycle()
 
     LaunchedEffect(shapeId) { vm.focus(shapeId) }
@@ -150,6 +156,7 @@ fun MapScreen(shapeId: Long?) {
 
     var showSave by remember { mutableStateOf(false) }
     var showLayers by remember { mutableStateOf(false) }
+    var detailsOf by remember { mutableStateOf<com.fieldmate.app.data.ShapeEntity?>(null) }
     var showCreate by remember { mutableStateOf(false) }
     var methodFor by remember { mutableStateOf<ShapeType?>(null) }
     var showCoords by remember { mutableStateOf(false) }
@@ -180,7 +187,7 @@ fun MapScreen(shapeId: Long?) {
     val permLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
         hasLocation = result.values.any { it }
         if (hasLocation) pendingAction?.invoke()
-        else Toast.makeText(context, "Location permission is needed for GPS features", Toast.LENGTH_LONG).show()
+        else Toast.makeText(context, tr("Location permission is needed for GPS features"), Toast.LENGTH_LONG).show()
         pendingAction = null
     }
     val withLocation: (() -> Unit) -> Unit = { action ->
@@ -250,7 +257,7 @@ fun MapScreen(shapeId: Long?) {
         }
     }
 
-    if (state.recording && state.editing && hasLocation) {
+    if (state.gpsOn && state.editing && hasLocation) {
         GpsRecorder(context) { p, acc -> vm.onGpsFix(p, acc) }
     }
 
@@ -321,43 +328,43 @@ fun MapScreen(shapeId: Long?) {
 
         if (state.editing) {
             EditTopBar(
-                title = state.editingShape?.name?.let { "Edit: $it" } ?: when (state.mode) {
-                    ShapeType.AREA -> "New field"
-                    ShapeType.DISTANCE -> "New distance"
-                    ShapeType.POINT -> "New marker"
+                title = state.editingShape?.name?.let { (tr("Edit") + ": $it") } ?: when (state.mode) {
+                    ShapeType.AREA -> tr("New field")
+                    ShapeType.DISTANCE -> tr("New distance")
+                    ShapeType.POINT -> tr("New marker")
                 },
                 readout = when (state.mode) {
-                    ShapeType.AREA -> "Area ${areaText(state.area)}   ·   Perimeter ${lengthText(state.length)}"
-                    ShapeType.DISTANCE -> "Distance ${lengthText(state.length)}"
+                    ShapeType.AREA -> (tr("Area") + " ${areaText(state.area)}   ·   Perimeter ${lengthText(state.length)}")
+                    ShapeType.DISTANCE -> (tr("Distance") + " ${lengthText(state.length)}")
                     ShapeType.POINT -> state.points.firstOrNull()?.let { String.format(Locale.US, "%.6f, %.6f", it.lat, it.lng) } ?: ""
                 },
                 hint = when {
-                    state.tool == MapTool.MOVE -> "Move mode: drag anywhere to move the whole shape. Choose Stop moving in the menu when done."
-                    state.recording -> "Recording GPS… walk along the boundary, then press stop."
-                    state.points.isEmpty() && state.mode == ShapeType.POINT -> "Tap the map to place the marker."
-                    state.points.isEmpty() -> "Tap the map to add corners."
-                    state.selectedVertex >= 0 -> "Drag a corner, or the red handle for precise placing. Drag a small dot to add a corner."
+                    state.tool == MapTool.MOVE -> tr("Move mode: drag anywhere to move the whole shape. Choose Stop moving in the menu when done.")
+                    state.gpsOn -> null
+                    state.points.isEmpty() && state.mode == ShapeType.POINT -> tr("Tap the map to place the marker.")
+                    state.points.isEmpty() -> tr("Tap the map to add corners.")
+                    state.selectedVertex >= 0 -> tr("Drag a corner, or the red handle for precise placing. Drag a small dot to add a corner.")
                     else -> null
                 },
-                hintIsAlert = state.recording || state.tool == MapTool.MOVE,
+                hintIsAlert = state.tool == MapTool.MOVE,
                 cornerInfo = state.points.getOrNull(state.selectedVertex)?.let {
-                    "Corner ${state.selectedVertex + 1}: " + com.fieldmate.app.geo.CoordFormat.decimal(it)
+                    (tr("Corner") + " ${state.selectedVertex + 1}: ") + com.fieldmate.app.geo.CoordFormat.decimal(it)
                 },
                 menu = {
                     var open by remember { mutableStateOf(false) }
                     Box {
-                        IconButton(onClick = { open = true }) { Icon(Icons.Filled.MoreVert, "Tools") }
+                        IconButton(onClick = { open = true }) { Icon(Icons.Filled.MoreVert, tr("Tools")) }
                         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-                            DropdownMenuItem(text = { Text("Coordinates list") }, onClick = { open = false; showCoordsList = true })
+                            DropdownMenuItem(text = { Text(tr("Coordinates list")) }, onClick = { open = false; showCoordsList = true })
                             if (state.mode != ShapeType.POINT) {
                                 DropdownMenuItem(
-                                    text = { Text(if (state.tool == MapTool.MOVE) "Stop moving" else "Move whole shape") },
+                                    text = { Text(if (state.tool == MapTool.MOVE) tr("Stop moving") else tr("Move whole shape")) },
                                     onClick = { open = false; vm.toggleMove() },
                                 )
                             }
                             if (state.mode == ShapeType.AREA && state.points.size >= 3) {
-                                DropdownMenuItem(text = { Text("Merge with a field…") }, onClick = { open = false; showMerge = true })
-                                DropdownMenuItem(text = { Text("Trim overlaps with other fields") }, onClick = { open = false; vm.trimOverlaps() })
+                                DropdownMenuItem(text = { Text(tr("Merge with a field…")) }, onClick = { open = false; showMerge = true })
+                                DropdownMenuItem(text = { Text(tr("Trim overlaps with other fields")) }, onClick = { open = false; vm.trimOverlaps() })
                             }
                         }
                     }
@@ -393,7 +400,21 @@ fun MapScreen(shapeId: Long?) {
             else Modifier.align(Alignment.CenterEnd),
         )
 
-        if (state.editing) {
+        if (state.editing && state.gpsOn) {
+            GpsPanel(
+                accuracy = state.gpsAccuracy,
+                recording = state.recording,
+                cornersOnly = state.gpsCornersOnly,
+                points = state.points.size,
+                readout = if (state.mode == ShapeType.AREA) areaText(state.area) + "  ·  " + lengthText(state.length) else lengthText(state.length),
+                onPause = { vm.pauseRecording(state.recording) },
+                onCornersOnly = vm::setCornersOnly,
+                onAddCorner = vm::addGpsCorner,
+                onUndo = vm::undo,
+                onStop = { vm.setRecording(false) },
+                modifier = Modifier.align(Alignment.BottomCenter),
+            )
+        } else if (state.editing) {
             EditToolbar(
                 canUndo = state.undo.isNotEmpty(),
                 canRedo = state.redo.isNotEmpty(),
@@ -441,7 +462,7 @@ fun MapScreen(shapeId: Long?) {
         } else if (state.inspect != null) {
             val p = state.inspect!!
             PointInfoCard(
-                title = "Point",
+                title = tr("Point"),
                 point = p,
                 insideField = null,
                 onAddMarker = { vm.inspect(null); vm.startNew(ShapeType.POINT); vm.addPoint(p) },
@@ -465,11 +486,11 @@ fun MapScreen(shapeId: Long?) {
                                 selected.name, style = MaterialTheme.typography.titleLarge,
                                 maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
                             )
-                            IconButton(onClick = { vm.selectShape(null) }) { Icon(Icons.Filled.Close, "Close") }
+                            IconButton(onClick = { vm.selectShape(null) }) { Icon(Icons.Filled.Close, tr("Close")) }
                         }
                         when (selected.shapeType) {
                             ShapeType.AREA -> {
-                                Text("Area  ${areaText(selected.areaSqM)}", style = MaterialTheme.typography.bodyLarge)
+                                Text((tr("Area") + "  ${areaText(selected.areaSqM)}"), style = MaterialTheme.typography.bodyLarge)
                                 val others = listOf(AreaUnit.HECTARE, AreaUnit.ACRE, AreaUnit.SQ_M, AreaUnit.SQ_FT)
                                     .filter { it != settings.areaUnit }.take(3)
                                 Text(
@@ -478,12 +499,12 @@ fun MapScreen(shapeId: Long?) {
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.clickable { convertOf = selected },
                                 )
-                                Text("Perimeter  ${lengthText(selected.lengthM)}", style = MaterialTheme.typography.bodyMedium)
+                                Text((tr("Perimeter") + "  ${lengthText(selected.lengthM)}"), style = MaterialTheme.typography.bodyMedium)
                                 val history = valuesByShape[selected.id].orEmpty()
                                 val sum = com.fieldmate.app.geo.ValueMath.summary(history, selected.areaSqM, settings.bighaSqFt, fxRates.rateIn(settings.currencyCode))
                                 if (sum != null) {
                                     Text(
-                                        "Value ${Money.format(sum.latest, settings.currency)}" +
+                                        (tr("Value") + " ${Money.format(sum.latest, settings.currency)}") +
                                             (sum.changePct?.takeIf { history.size > 1 }?.let { "  " + com.fieldmate.app.geo.ValueMath.percent(it) } ?: ""),
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = MaterialTheme.colorScheme.primary,
@@ -499,17 +520,29 @@ fun MapScreen(shapeId: Long?) {
                                     )
                                 }
                             }
-                            ShapeType.DISTANCE -> Text("Distance  ${lengthText(selected.lengthM)}", style = MaterialTheme.typography.bodyLarge)
+                            ShapeType.DISTANCE -> Text((tr("Distance") + "  ${lengthText(selected.lengthM)}"), style = MaterialTheme.typography.bodyLarge)
                             ShapeType.POINT -> selected.latLngs.firstOrNull()?.let {
                                 Text(String.format(Locale.US, "%.6f, %.6f", it.lat, it.lng), style = MaterialTheme.typography.bodyLarge)
                             }
+                        }
+                        if (selected.hasDetails) {
+                            Text(
+                                listOfNotNull(
+                                    selected.surveyNo.takeIf { it.isNotBlank() }?.let { tr("No.") + " " + it },
+                                    selected.owner.takeIf { it.isNotBlank() },
+                                    selected.crop.takeIf { it.isNotBlank() },
+                                ).joinToString("  ·  "),
+                                style = MaterialTheme.typography.bodyMedium,
+                                maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.clickable { detailsOf = selected },
+                            )
                         }
                         if (selected.notes.isNotBlank()) {
                             Text(selected.notes, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         }
                         val place = rememberPlaceName(selected.latLngs)
                         Text(
-                            "Created " + com.fieldmate.app.ui.value.shortDate(selected.createdAt) + (place?.let { " · $it" } ?: ""),
+                            tr("Created ") + com.fieldmate.app.ui.value.shortDate(selected.createdAt) + (place?.let { " · $it" } ?: ""),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -517,45 +550,48 @@ fun MapScreen(shapeId: Long?) {
                         Spacer(Modifier.height(8.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Button(onClick = { vm.startEdit(selected.id) }) {
-                                Icon(Icons.Filled.Edit, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Edit")
+                                Icon(Icons.Filled.Edit, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(tr("Edit"))
                             }
                             OutlinedButton(onClick = { shareId = selected.id }) {
-                                Icon(Icons.Filled.Share, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Share")
+                                Icon(Icons.Filled.Share, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(tr("Share"))
                             }
                             OutlinedButton(onClick = { holder.fitTo(selected.latLngs) }) {
-                                Icon(Icons.Filled.CropFree, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Zoom")
+                                Icon(Icons.Filled.CropFree, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(tr("Zoom"))
                             }
                         }
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
                             OutlinedButton(onClick = { vm.startPlacemarks(selected.id) }) {
-                                Icon(Icons.Filled.Place, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Placemarks")
+                                Icon(Icons.Filled.Place, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(tr("Placemarks"))
                             }
                             val nPhotos = photoCounts[selected.id] ?: 0
                             OutlinedButton(onClick = { photosOf = selected }) {
                                 Icon(Icons.Filled.PhotoCamera, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp))
-                                Text(if (nPhotos > 0) "Photos ($nPhotos)" else "Photos")
+                                Text(if (nPhotos > 0) "Photos ($nPhotos)" else tr("Photos"))
                             }
                             if (selected.shapeType == ShapeType.AREA) {
                                 OutlinedButton(onClick = { valueOf = selected }) {
-                                    Icon(Icons.AutoMirrored.Filled.TrendingUp, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Value")
+                                    Icon(Icons.AutoMirrored.Filled.TrendingUp, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(tr("Value"))
                                 }
                             }
-                            OutlinedButton(onClick = { cornersOf = selected }) { Text("Coordinates") }
+                            OutlinedButton(onClick = { detailsOf = selected }) {
+                                Icon(Icons.Filled.Description, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(tr("Details"))
+                            }
+                            OutlinedButton(onClick = { cornersOf = selected }) { Text(tr("Coordinates")) }
                             var more by remember { mutableStateOf(false) }
                             Box {
-                                IconButton(onClick = { more = true }) { Icon(Icons.Filled.MoreVert, "More") }
+                                IconButton(onClick = { more = true }) { Icon(Icons.Filled.MoreVert, tr("More")) }
                                 DropdownMenu(expanded = more, onDismissRequest = { more = false }) {
                                     if (selected.shapeType != ShapeType.POINT) {
-                                        DropdownMenuItem(text = { Text("Number all corners") }, onClick = { more = false; vm.numberCornersOf(selected) })
+                                        DropdownMenuItem(text = { Text(tr("Number all corners")) }, onClick = { more = false; vm.numberCornersOf(selected) })
                                     }
                                     if (selected.shapeType == ShapeType.AREA) {
-                                        DropdownMenuItem(text = { Text("Split with a line") }, onClick = { more = false; vm.startSplit(selected.id) })
+                                        DropdownMenuItem(text = { Text(tr("Split with a line")) }, onClick = { more = false; vm.startSplit(selected.id) })
                                     }
                                     if (selected.shapeType == ShapeType.AREA) {
-                                        DropdownMenuItem(text = { Text("Convert area to other units") }, onClick = { more = false; convertOf = selected })
+                                        DropdownMenuItem(text = { Text(tr("Convert area to other units")) }, onClick = { more = false; convertOf = selected })
                                     }
-                                    DropdownMenuItem(text = { Text("Duplicate") }, onClick = { more = false; vm.duplicate(selected.id) })
-                                    DropdownMenuItem(text = { Text("Delete") }, onClick = { more = false; confirmDelete = selected })
+                                    DropdownMenuItem(text = { Text(tr("Duplicate")) }, onClick = { more = false; vm.duplicate(selected.id) })
+                                    DropdownMenuItem(text = { Text(tr("Delete")) }, onClick = { more = false; confirmDelete = selected })
                                 }
                             }
                         }
@@ -565,7 +601,7 @@ fun MapScreen(shapeId: Long?) {
                 ExtendedFloatingActionButton(
                     onClick = { showCreate = true },
                     icon = { Icon(Icons.Filled.Add, null) },
-                    text = { Text("New measurement") },
+                    text = { Text(tr("New measurement")) },
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
                         .padding(16.dp),
@@ -576,6 +612,12 @@ fun MapScreen(shapeId: Long?) {
         Magnifier(holder, magSide)
     }
 
+    detailsOf?.let { f ->
+        FieldDetailsDialog(
+            field = f, onDismiss = { detailsOf = null },
+            onSave = { o, c, sn, n -> vm.updateDetails(f.id, o, c, sn, n); detailsOf = null },
+        )
+    }
     valueOf?.let { f -> com.fieldmate.app.ui.value.ValueHistoryDialog(field = f, onDismiss = { valueOf = null }) }
     photosOf?.let { f -> com.fieldmate.app.ui.photos.PhotosDialog(field = f, onDismiss = { photosOf = null }) }
     convertOf?.let { f ->
@@ -587,10 +629,10 @@ fun MapScreen(shapeId: Long?) {
     if (confirmClearPm) {
         AlertDialog(
             onDismissRequest = { confirmClearPm = false },
-            title = { Text("Clear all placemarks?") },
-            text = { Text("All ${placemarks.size} placemarks of this field will be removed.") },
-            confirmButton = { TextButton(onClick = { vm.clearPlacemarks(); confirmClearPm = false }) { Text("Clear all") } },
-            dismissButton = { TextButton(onClick = { confirmClearPm = false }) { Text("Cancel") } },
+            title = { Text(tr("Clear all placemarks?")) },
+            text = { Text((tr("All") + " ${placemarks.size} placemarks of this field will be removed.")) },
+            confirmButton = { TextButton(onClick = { vm.clearPlacemarks(); confirmClearPm = false }) { Text(tr("Clear all")) } },
+            dismissButton = { TextButton(onClick = { confirmClearPm = false }) { Text(tr("Cancel")) } },
         )
     }
 
@@ -611,12 +653,12 @@ fun MapScreen(shapeId: Long?) {
 
     if (showCreate) {
         PickDialog(
-            title = "Create new",
+            title = tr("Create new"),
             options = listOf(
-                Triple(Icons.Filled.Pentagon, "Field", "Measure an area and perimeter"),
-                Triple(Icons.Filled.Straighten, "Distance", "Measure a line or path"),
-                Triple(Icons.Filled.Place, "Marker", "Save a single location"),
-                Triple(Icons.Filled.FileOpen, "Import", "Open KML or KMZ files"),
+                Triple(Icons.Filled.Pentagon, tr("Field"), tr("Measure an area and perimeter")),
+                Triple(Icons.Filled.Straighten, tr("Distance"), tr("Measure a line or path")),
+                Triple(Icons.Filled.Place, tr("Marker"), tr("Save a single location")),
+                Triple(Icons.Filled.FileOpen, tr("Import"), tr("Open KML or KMZ files")),
             ),
             onDismiss = { showCreate = false },
             onPick = { i ->
@@ -633,12 +675,12 @@ fun MapScreen(shapeId: Long?) {
 
     methodFor?.let { type ->
         PickDialog(
-            title = "Choose how",
+            title = tr("Choose how"),
             options = listOf(
-                Triple(Icons.Filled.TouchApp, "Tap on the map", "Place corners with your finger"),
-                if (type == ShapeType.POINT) Triple(Icons.Filled.GpsFixed, "My current location", "Use the phone's GPS position")
-                else Triple(Icons.AutoMirrored.Filled.DirectionsWalk, "Walk with GPS", "Record the boundary as you walk"),
-                Triple(Icons.Filled.Pin, "Enter coordinates", "Type latitude and longitude"),
+                Triple(Icons.Filled.TouchApp, tr("Tap on the map"), tr("Place corners with your finger")),
+                if (type == ShapeType.POINT) Triple(Icons.Filled.GpsFixed, tr("My current location"), tr("Use the phone's GPS position"))
+                else Triple(Icons.AutoMirrored.Filled.DirectionsWalk, tr("Walk with GPS"), tr("Record the boundary as you walk")),
+                Triple(Icons.Filled.Pin, tr("Enter coordinates"), tr("Type latitude and longitude")),
             ),
             onDismiss = { methodFor = null },
             onPick = { i ->
@@ -670,7 +712,7 @@ fun MapScreen(shapeId: Long?) {
             count = 1,
             placemarkCount = shapes.firstOrNull { it.id == id }?.let { -1 } ?: 0,
             cornerOption = shareCorners || settings.autoCornerNumbers,
-            title = if (shareCorners) "Export with numbered corners as" else null,
+            title = if (shareCorners) tr("Export with numbered corners as") else null,
             onDismiss = { shareId = null; shareCorners = false },
             onPick = { format, _, pm -> vm.share(id, format, pm); shareId = null; shareCorners = false },
         )
@@ -679,10 +721,10 @@ fun MapScreen(shapeId: Long?) {
     if (confirmDiscard) {
         AlertDialog(
             onDismissRequest = { confirmDiscard = false },
-            title = { Text("Discard changes?") },
-            text = { Text("The points you placed will be lost.") },
-            confirmButton = { TextButton(onClick = { confirmDiscard = false; vm.cancelEdit() }) { Text("Discard") } },
-            dismissButton = { TextButton(onClick = { confirmDiscard = false }) { Text("Keep editing") } },
+            title = { Text(tr("Discard changes?")) },
+            text = { Text(tr("The points you placed will be lost.")) },
+            confirmButton = { TextButton(onClick = { confirmDiscard = false; vm.cancelEdit() }) { Text(tr("Discard")) } },
+            dismissButton = { TextButton(onClick = { confirmDiscard = false }) { Text(tr("Keep editing")) } },
         )
     }
 
@@ -724,7 +766,7 @@ fun MapScreen(shapeId: Long?) {
     if (sharePlacemarks) {
         com.fieldmate.app.ui.share.ShareFormatDialog(
             count = placemarks.size,
-            title = "Share ${placemarks.size} placemark(s) as",
+            title = (tr("Share") + " ${placemarks.size} placemark(s) as"),
             onDismiss = { sharePlacemarks = false },
             onPick = { format, _, _ -> vm.sharePlacemarks(format); sharePlacemarks = false },
         )
@@ -733,9 +775,9 @@ fun MapScreen(shapeId: Long?) {
         AlertDialog(
             onDismissRequest = { confirmDelete = null },
             title = { Text("Delete \"${shape.name}\"?") },
-            text = { Text("This cannot be undone.") },
-            confirmButton = { TextButton(onClick = { vm.delete(shape.id); confirmDelete = null }) { Text("Delete") } },
-            dismissButton = { TextButton(onClick = { confirmDelete = null }) { Text("Cancel") } },
+            text = { Text(tr("This cannot be undone.")) },
+            confirmButton = { TextButton(onClick = { vm.delete(shape.id); confirmDelete = null }) { Text(tr("Delete")) } },
+            dismissButton = { TextButton(onClick = { confirmDelete = null }) { Text(tr("Cancel")) } },
         )
     }
 
@@ -774,13 +816,13 @@ private fun EditTopBar(
     Surface(modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.surface.copy(alpha = 0.95f), shadowElevation = 4.dp) {
         Column(Modifier.statusBarsPadding().padding(horizontal = 4.dp, vertical = 4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onClose) { Icon(Icons.Filled.Close, contentDescription = "Cancel") }
+                IconButton(onClick = onClose) { Icon(Icons.Filled.Close, contentDescription = tr("Cancel")) }
                 Text(
                     title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
                     maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
                 )
                 menu()
-                Button(onClick = onSave, enabled = canSave, modifier = Modifier.padding(end = 8.dp)) { Text("Save") }
+                Button(onClick = onSave, enabled = canSave, modifier = Modifier.padding(end = 8.dp)) { Text(tr("Save")) }
             }
             if (readout.isNotEmpty()) {
                 Text(readout, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(start = 16.dp, bottom = 2.dp))
@@ -790,7 +832,7 @@ private fun EditTopBar(
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 16.dp)) {
                     Text(cornerInfo, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f, fill = false))
                     IconButton(onClick = { clipboard.setText(androidx.compose.ui.text.AnnotatedString(cornerInfo.substringAfter(": "))) }) {
-                        Icon(Icons.Filled.ContentCopy, "Copy coordinates", Modifier.size(16.dp))
+                        Icon(Icons.Filled.ContentCopy, tr("Copy coordinates"), Modifier.size(16.dp))
                     }
                 }
             }
@@ -829,22 +871,22 @@ private fun EditToolbar(
         shadowElevation = 6.dp,
     ) {
         Row(Modifier.padding(horizontal = 6.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onUndo, enabled = canUndo) { Icon(Icons.AutoMirrored.Filled.Undo, "Undo") }
-            IconButton(onClick = onRedo, enabled = canRedo) { Icon(Icons.AutoMirrored.Filled.Redo, "Redo") }
+            IconButton(onClick = onUndo, enabled = canUndo) { Icon(Icons.AutoMirrored.Filled.Undo, tr("Undo")) }
+            IconButton(onClick = onRedo, enabled = canRedo) { Icon(Icons.AutoMirrored.Filled.Redo, tr("Redo")) }
             IconButton(onClick = onDeletePoint, enabled = canDeletePoint) {
-                Icon(Icons.Filled.RemoveCircleOutline, "Delete selected corner")
+                Icon(Icons.Filled.RemoveCircleOutline, tr("Delete selected corner"))
             }
             if (showGps) {
                 IconButton(onClick = onGps) {
                     Icon(
                         if (recording) Icons.Filled.Stop else Icons.AutoMirrored.Filled.DirectionsWalk,
-                        contentDescription = if (recording) "Stop GPS recording" else "Walk with GPS",
+                        contentDescription = if (recording) tr("Stop GPS recording") else tr("Walk with GPS"),
                         tint = if (recording) Color(0xFFC62828) else MaterialTheme.colorScheme.onSurface,
                     )
                 }
             }
-            IconButton(onClick = onCoordinates) { Icon(Icons.Filled.Pin, "Enter coordinates") }
-            IconButton(onClick = onClear, enabled = canClear) { Icon(Icons.Filled.DeleteSweep, "Clear all corners") }
+            IconButton(onClick = onCoordinates) { Icon(Icons.Filled.Pin, tr("Enter coordinates")) }
+            IconButton(onClick = onClear, enabled = canClear) { Icon(Icons.Filled.DeleteSweep, tr("Clear all corners")) }
         }
     }
 }
@@ -852,7 +894,7 @@ private fun EditToolbar(
 @Composable
 private fun LayerSheet(current: MapLayer, onPick: (MapLayer) -> Unit, onDismiss: () -> Unit) {
     ModalBottomSheet(onDismissRequest = onDismiss) {
-        Text("Map type", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(horizontal = 20.dp))
+        Text(tr("Map type"), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(horizontal = 20.dp))
         Row(
             Modifier
                 .fillMaxWidth()
@@ -912,7 +954,7 @@ private fun LayerSheet(current: MapLayer, onPick: (MapLayer) -> Unit, onDismiss:
             }
         }
         Text(
-            "Maps and imagery by Google.",
+            tr("Maps and imagery by Google."),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 24.dp),
@@ -943,7 +985,7 @@ private fun PickDialog(
             }
         },
         confirmButton = {},
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Cancel")) } },
     )
 }
 
@@ -953,25 +995,25 @@ private fun CoordinatesDialog(single: Boolean, onDismiss: () -> Unit, onAdd: (Li
     val parsed = remember(text) { MapViewModel.parseCoordinates(text) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Enter coordinates") },
+        title = { Text(tr("Enter coordinates")) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    if (single) "Type latitude, longitude. Example: 28.613900, 77.209000"
-                    else "One corner per line: latitude, longitude. Example:\n28.613900, 77.209000\n28.614500, 77.210200",
+                    if (single) tr("Type latitude, longitude. Example: 28.613900, 77.209000")
+                    else tr("One corner per line: latitude, longitude. Example:\n28.613900, 77.209000\n28.614500, 77.210200"),
                     style = MaterialTheme.typography.bodySmall,
                 )
                 OutlinedTextField(
                     value = text, onValueChange = { text = it },
                     minLines = if (single) 1 else 4,
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Coordinates") },
+                    label = { Text(tr("Coordinates")) },
                 )
                 Text("${parsed.size} valid point(s)", style = MaterialTheme.typography.labelMedium)
             }
         },
-        confirmButton = { TextButton(onClick = { onAdd(parsed) }, enabled = parsed.isNotEmpty()) { Text("Add") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        confirmButton = { TextButton(onClick = { onAdd(parsed) }, enabled = parsed.isNotEmpty()) { Text(tr("Add")) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Cancel")) } },
     )
 }
 
@@ -984,7 +1026,7 @@ private fun GpsRecorder(context: Context, onFix: (LatLng, Float) -> Unit) {
         try {
             manager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000L, 1f, listener, Looper.getMainLooper())
         } catch (e: Exception) {
-            Toast.makeText(context, "GPS is not available: ${e.message}", Toast.LENGTH_LONG).show()
+            Toast.makeText(context, (tr("GPS is not available") + ": ${e.message}"), Toast.LENGTH_LONG).show()
         }
         onDispose { manager.removeUpdates(listener) }
     }
@@ -1004,7 +1046,7 @@ private fun SaveDialog(
     onSave: (name: String, folderId: Long?, newFolder: String?, tags: String, notes: String, asCopy: Boolean) -> Unit,
 ) {
     val defaultName = remember {
-        editingName ?: ("Field " + SimpleDateFormat("d MMM yyyy HH:mm", Locale.getDefault()).format(Date()))
+        editingName ?: (tr("Field ") + SimpleDateFormat("d MMM yyyy HH:mm", Locale.getDefault()).format(Date()))
     }
     var name by remember { mutableStateOf(defaultName) }
     var folderId by remember { mutableStateOf(initialFolderId) }
@@ -1016,16 +1058,16 @@ private fun SaveDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (isEditing) "Save changes" else "Save measurement") },
+        title = { Text(if (isEditing) tr("Save changes") else tr("Save measurement")) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Name") }, singleLine = true)
-                Text("Folder", style = MaterialTheme.typography.labelLarge)
+                OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text(tr("Name")) }, singleLine = true)
+                Text(tr("Folder"), style = MaterialTheme.typography.labelLarge)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     FilterChip(
                         selected = folderId == null && !creatingFolder,
                         onClick = { folderId = null; creatingFolder = false },
-                        label = { Text("Unfiled") },
+                        label = { Text(tr("Unfiled")) },
                     )
                     folders.forEach { f ->
                         FilterChip(
@@ -1043,15 +1085,15 @@ private fun SaveDialog(
                 if (creatingFolder) {
                     OutlinedTextField(
                         value = newFolder, onValueChange = { newFolder = it },
-                        label = { Text("New folder name") }, singleLine = true,
+                        label = { Text(tr("New folder name")) }, singleLine = true,
                     )
                 }
                 OutlinedTextField(
                     value = tags, onValueChange = { tags = it },
-                    label = { Text("Tags (comma separated)") }, singleLine = true,
+                    label = { Text(tr("Tags (comma separated)")) }, singleLine = true,
                 )
-                OutlinedTextField(value = notes, onValueChange = { notes = it }, label = { Text("Notes") }, minLines = 2)
-                Text("Colour", style = MaterialTheme.typography.labelLarge)
+                OutlinedTextField(value = notes, onValueChange = { notes = it }, label = { Text(tr("Notes")) }, minLines = 2)
+                Text(tr("Colour"), style = MaterialTheme.typography.labelLarge)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     MapViewModel.COLORS.forEach { c ->
                         Box(
@@ -1070,7 +1112,7 @@ private fun SaveDialog(
                 if (isEditing) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(checked = asCopy, onCheckedChange = { asCopy = it })
-                        Text("Save as a new copy")
+                        Text(tr("Save as a new copy"))
                     }
                 }
             }
@@ -1085,9 +1127,9 @@ private fun SaveDialog(
                     notes,
                     asCopy,
                 )
-            }) { Text("Save") }
+            }) { Text(tr("Save")) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Cancel")) } },
     )
 }
 

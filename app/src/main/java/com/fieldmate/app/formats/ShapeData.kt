@@ -15,6 +15,9 @@ data class ParsedShape(
     val folderName: String?,
     val color: Int?,
     val tags: String,
+    val owner: String = "",
+    val crop: String = "",
+    val surveyNo: String = "",
 )
 
 /** What an exporter needs to know about one saved shape. */

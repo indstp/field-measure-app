@@ -2,6 +2,8 @@
 
 package com.fieldmate.app.ui.library
 
+import com.fieldmate.app.i18n.tr
+
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -150,22 +152,22 @@ fun LibraryScreen(onOpenShape: (Long) -> Unit) {
                     title = { Text("My files (${state.totalCount})") },
                     actions = {
                         IconButton(onClick = { showPortfolio = true }) {
-                            Icon(Icons.AutoMirrored.Filled.TrendingUp, contentDescription = "My land value")
+                            Icon(Icons.AutoMirrored.Filled.TrendingUp, contentDescription = tr("My land value"))
                         }
                         IconButton(onClick = { importLauncher.launch(arrayOf("*/*")) }) {
-                            Icon(Icons.Filled.FileOpen, contentDescription = "Import KML or KMZ")
+                            Icon(Icons.Filled.FileOpen, contentDescription = tr("Import KML or KMZ"))
                         }
                         IconButton(onClick = { showFilter = true }) {
                             BadgedBox(badge = {
                                 if (state.advanced.activeCount > 0) Badge { Text("${state.advanced.activeCount}") }
-                            }) { Icon(Icons.Filled.FilterList, contentDescription = "Filter") }
+                            }) { Icon(Icons.Filled.FilterList, contentDescription = tr("Filter")) }
                         }
                         IconButton(onClick = { dialog = LibDialog.ManageFolders }) {
-                            Icon(Icons.Filled.Folder, contentDescription = "Manage folders")
+                            Icon(Icons.Filled.Folder, contentDescription = tr("Manage folders"))
                         }
                         Box {
                             IconButton(onClick = { sortMenu = true }) {
-                                Icon(Icons.AutoMirrored.Filled.Sort, contentDescription = "Sort")
+                                Icon(Icons.AutoMirrored.Filled.Sort, contentDescription = tr("Sort"))
                             }
                             DropdownMenu(expanded = sortMenu, onDismissRequest = { sortMenu = false }) {
                                 SortOrder.entries.forEach { s ->
@@ -186,11 +188,11 @@ fun LibraryScreen(onOpenShape: (Long) -> Unit) {
                 value = state.query,
                 onValueChange = vm::setQuery,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
-                placeholder = { Text("Search names, notes, tags") },
+                placeholder = { Text(tr("Search names, notes, tags")) },
                 leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
                 trailingIcon = {
                     if (state.query.isNotEmpty()) IconButton(onClick = { vm.setQuery("") }) {
-                        Icon(Icons.Filled.Close, contentDescription = "Clear search")
+                        Icon(Icons.Filled.Close, contentDescription = tr("Clear search"))
                     }
                 },
                 singleLine = true,
@@ -203,14 +205,14 @@ fun LibraryScreen(onOpenShape: (Long) -> Unit) {
                     FilterChip(
                         selected = state.filter == FolderFilter.All,
                         onClick = { vm.setFilter(FolderFilter.All) },
-                        label = { Text("All ${state.totalCount}") },
+                        label = { Text((tr("All") + " ${state.totalCount}")) },
                     )
                 }
                 item {
                     FilterChip(
                         selected = state.filter == FolderFilter.Unfiled,
                         onClick = { vm.setFilter(FolderFilter.Unfiled) },
-                        label = { Text("Unfiled ${state.folderCounts[null] ?: 0}") },
+                        label = { Text((tr("Unfiled") + " ${state.folderCounts[null] ?: 0}")) },
                     )
                 }
                 items(state.folders, key = { it.id }) { f ->
@@ -225,7 +227,7 @@ fun LibraryScreen(onOpenShape: (Long) -> Unit) {
                     FilterChip(
                         selected = false,
                         onClick = { dialog = LibDialog.NewFolder },
-                        label = { Text("New folder") },
+                        label = { Text(tr("New folder")) },
                         leadingIcon = { Icon(Icons.Filled.CreateNewFolder, contentDescription = null, Modifier.size(18.dp)) },
                     )
                 }
@@ -256,14 +258,14 @@ fun LibraryScreen(onOpenShape: (Long) -> Unit) {
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.weight(1f),
                     )
-                    TextButton(onClick = { vm.setAdvanced(AdvancedFilter()) }) { Text("Clear filters") }
+                    TextButton(onClick = { vm.setAdvanced(AdvancedFilter()) }) { Text(tr("Clear filters")) }
                 }
             }
             if (state.shapes.isEmpty()) {
                 Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
                     Text(
-                        if (state.totalCount == 0) "No saved measurements yet.\nMeasure a field on the map, or import KML/KMZ files with the open-file button."
-                        else "Nothing matches this search or filter.",
+                        if (state.totalCount == 0) tr("No saved measurements yet.\nMeasure a field on the map, or import KML/KMZ files with the open-file button.")
+                        else tr("Nothing matches this search or filter."),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -271,7 +273,7 @@ fun LibraryScreen(onOpenShape: (Long) -> Unit) {
             } else {
                 if (!selecting) {
                     Text(
-                        "Tip: long-press to select several files, then share, move, tag or delete them together.",
+                        tr("Tip: long-press to select several files, then share, move, tag or delete them together."),
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -351,20 +353,20 @@ fun LibraryScreen(onOpenShape: (Long) -> Unit) {
             onApply = { tags, remove -> vm.addTags(d.ids, tags, remove); dialog = null },
         )
         is LibDialog.Delete -> ConfirmDialog(
-            title = "Delete ${d.ids.size} item(s)?",
-            text = "This cannot be undone. Export or share them first if you need a copy.",
-            confirm = "Delete",
+            title = (tr("Delete") + " ${d.ids.size} item(s)?"),
+            text = tr("This cannot be undone. Export or share them first if you need a copy."),
+            confirm = tr("Delete"),
             onDismiss = { dialog = null },
             onConfirm = { vm.deleteShapes(d.ids); dialog = null },
         )
         is LibDialog.Rename -> TextInputDialog(
-            title = "Rename",
+            title = tr("Rename"),
             initial = d.shape.name,
             onDismiss = { dialog = null },
             onDone = { vm.rename(d.shape, it); dialog = null },
         )
         LibDialog.NewFolder -> TextInputDialog(
-            title = "New folder",
+            title = tr("New folder"),
             initial = "",
             onDismiss = { dialog = null },
             onDone = { vm.createFolder(it); dialog = null },
@@ -378,14 +380,14 @@ fun LibraryScreen(onOpenShape: (Long) -> Unit) {
             onDelete = { dialog = LibDialog.DeleteFolder(it) },
         )
         is LibDialog.RenameFolder -> TextInputDialog(
-            title = "Rename folder",
+            title = tr("Rename folder"),
             initial = d.folder.name,
             onDismiss = { dialog = LibDialog.ManageFolders },
             onDone = { vm.renameFolder(d.folder.id, it); dialog = LibDialog.ManageFolders },
         )
         is LibDialog.DeleteFolder -> ChoiceDialog(
             title = "Delete folder \"${d.folder.name}\"?",
-            options = listOf("Keep its files (move them to Unfiled)", "Delete the files too"),
+            options = listOf(tr("Keep its files (move them to Unfiled)"), tr("Delete the files too")),
             onDismiss = { dialog = LibDialog.ManageFolders },
             onPick = { i -> vm.deleteFolder(d.folder.id, deleteContents = i == 1); dialog = LibDialog.ManageFolders },
         )
@@ -408,19 +410,19 @@ private fun SelectionBar(
     TopAppBar(
         title = { Text("$count selected") },
         navigationIcon = {
-            IconButton(onClick = onClose) { Icon(Icons.Filled.Close, contentDescription = "Cancel selection") }
+            IconButton(onClick = onClose) { Icon(Icons.Filled.Close, contentDescription = tr("Cancel selection")) }
         },
         actions = {
-            IconButton(onClick = onSelectAll) { Icon(Icons.Filled.SelectAll, contentDescription = "Select all") }
-            IconButton(onClick = onShare) { Icon(Icons.Filled.Share, contentDescription = "Share") }
+            IconButton(onClick = onSelectAll) { Icon(Icons.Filled.SelectAll, contentDescription = tr("Select all")) }
+            IconButton(onClick = onShare) { Icon(Icons.Filled.Share, contentDescription = tr("Share")) }
             Box {
-                IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, contentDescription = "More") }
+                IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, contentDescription = tr("More")) }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                    DropdownMenuItem(text = { Text("Save to device") }, onClick = { menu = false; onSave() })
-                    DropdownMenuItem(text = { Text("Move to folder") }, onClick = { menu = false; onMove() })
-                    DropdownMenuItem(text = { Text("Add or remove tags") }, onClick = { menu = false; onTag() })
-                    DropdownMenuItem(text = { Text("Duplicate") }, onClick = { menu = false; onDuplicate() })
-                    DropdownMenuItem(text = { Text("Delete") }, onClick = { menu = false; onDelete() })
+                    DropdownMenuItem(text = { Text(tr("Save to device")) }, onClick = { menu = false; onSave() })
+                    DropdownMenuItem(text = { Text(tr("Move to folder")) }, onClick = { menu = false; onMove() })
+                    DropdownMenuItem(text = { Text(tr("Add or remove tags")) }, onClick = { menu = false; onTag() })
+                    DropdownMenuItem(text = { Text(tr("Duplicate")) }, onClick = { menu = false; onDuplicate() })
+                    DropdownMenuItem(text = { Text(tr("Delete")) }, onClick = { menu = false; onDelete() })
                 }
             }
         },
@@ -447,7 +449,7 @@ private fun ShapeRow(
         ShapeType.AREA -> Units.formatArea(shape.areaSqM, settings.areaUnit, settings.bighaSqFt) +
             " · " + Units.formatDistance(shape.lengthM, settings.distanceUnit)
         ShapeType.DISTANCE -> Units.formatDistance(shape.lengthM, settings.distanceUnit)
-        ShapeType.POINT -> "Point"
+        ShapeType.POINT -> tr("Point")
     }
     val date = DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(shape.updatedAt))
     ListItem(
@@ -480,13 +482,13 @@ private fun ShapeRow(
         },
         trailingContent = {
             if (!selecting) Box {
-                IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, contentDescription = "Options") }
+                IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, contentDescription = tr("Options")) }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                    DropdownMenuItem(text = { Text("Share") }, onClick = { menu = false; onShare() })
-                    DropdownMenuItem(text = { Text("Rename") }, onClick = { menu = false; onRename() })
-                    DropdownMenuItem(text = { Text("Move to folder") }, onClick = { menu = false; onMove() })
-                    DropdownMenuItem(text = { Text("Duplicate") }, onClick = { menu = false; onDuplicate() })
-                    DropdownMenuItem(text = { Text("Delete") }, onClick = { menu = false; onDelete() })
+                    DropdownMenuItem(text = { Text(tr("Share")) }, onClick = { menu = false; onShare() })
+                    DropdownMenuItem(text = { Text(tr("Rename")) }, onClick = { menu = false; onRename() })
+                    DropdownMenuItem(text = { Text(tr("Move to folder")) }, onClick = { menu = false; onMove() })
+                    DropdownMenuItem(text = { Text(tr("Duplicate")) }, onClick = { menu = false; onDuplicate() })
+                    DropdownMenuItem(text = { Text(tr("Delete")) }, onClick = { menu = false; onDelete() })
                 }
             }
         },
@@ -508,7 +510,7 @@ private fun ChoiceDialog(title: String, options: List<String>, onDismiss: () -> 
             }
         },
         confirmButton = {},
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Cancel")) } },
     )
 }
 
@@ -517,12 +519,12 @@ private fun MoveDialog(count: Int, folders: List<FolderEntity>, onDismiss: () ->
     var newName by remember { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Move $count item(s) to") },
+        title = { Text((tr("Move") + " $count item(s) to")) },
         text = {
             LazyColumn {
                 item {
                     TextButton(onClick = { onMove(null, null) }, modifier = Modifier.fillMaxWidth()) {
-                        Text("Unfiled", modifier = Modifier.fillMaxWidth())
+                        Text(tr("Unfiled"), modifier = Modifier.fillMaxWidth())
                     }
                 }
                 items(folders, key = { it.id }) { f ->
@@ -534,17 +536,17 @@ private fun MoveDialog(count: Int, folders: List<FolderEntity>, onDismiss: () ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         OutlinedTextField(
                             value = newName, onValueChange = { newName = it },
-                            label = { Text("Or a new folder") }, singleLine = true,
+                            label = { Text(tr("Or a new folder")) }, singleLine = true,
                             modifier = Modifier.weight(1f),
                         )
                         Spacer(Modifier.width(8.dp))
-                        TextButton(onClick = { onMove(null, newName) }, enabled = newName.isNotBlank()) { Text("Create") }
+                        TextButton(onClick = { onMove(null, newName) }, enabled = newName.isNotBlank()) { Text(tr("Create")) }
                     }
                 }
             }
         },
         confirmButton = {},
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Cancel")) } },
     )
 }
 
@@ -553,15 +555,15 @@ private fun TagDialog(count: Int, existing: List<String>, onDismiss: () -> Unit,
     var text by remember { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Tags for $count item(s)") },
+        title = { Text((tr("Tags for") + " $count item(s)")) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     value = text, onValueChange = { text = it },
-                    label = { Text("Tags, separated by commas") }, singleLine = true,
+                    label = { Text(tr("Tags, separated by commas")) }, singleLine = true,
                 )
                 if (existing.isNotEmpty()) {
-                    Text("Existing tags (tap to add):", style = MaterialTheme.typography.labelMedium)
+                    Text(tr("Existing tags (tap to add):"), style = MaterialTheme.typography.labelMedium)
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         items(existing) { t ->
                             FilterChip(
@@ -576,11 +578,11 @@ private fun TagDialog(count: Int, existing: List<String>, onDismiss: () -> Unit,
         },
         confirmButton = {
             Row {
-                TextButton(onClick = { onApply(text, true) }, enabled = text.isNotBlank()) { Text("Remove") }
-                TextButton(onClick = { onApply(text, false) }, enabled = text.isNotBlank()) { Text("Add") }
+                TextButton(onClick = { onApply(text, true) }, enabled = text.isNotBlank()) { Text(tr("Remove")) }
+                TextButton(onClick = { onApply(text, false) }, enabled = text.isNotBlank()) { Text(tr("Add")) }
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Cancel")) } },
     )
 }
 
@@ -595,22 +597,22 @@ private fun ManageFoldersDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Folders") },
+        title = { Text(tr("Folders")) },
         text = {
             if (folders.isEmpty()) {
-                Text("No folders yet. Create one to group your fields, for example by village, client or season.")
+                Text(tr("No folders yet. Create one to group your fields, for example by village, client or season."))
             } else LazyColumn {
                 items(folders, key = { it.id }) { f ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text("📁 ${f.name} (${counts[f.id] ?: 0})", modifier = Modifier.weight(1f))
-                        TextButton(onClick = { onRename(f) }) { Text("Rename") }
-                        TextButton(onClick = { onDelete(f) }) { Text("Delete") }
+                        TextButton(onClick = { onRename(f) }) { Text(tr("Rename")) }
+                        TextButton(onClick = { onDelete(f) }) { Text(tr("Delete")) }
                     }
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onNew) { Text("New folder") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Close") } },
+        confirmButton = { TextButton(onClick = onNew) { Text(tr("New folder")) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Close")) } },
     )
 }
 
@@ -622,7 +624,7 @@ private fun TextInputDialog(title: String, initial: String, onDismiss: () -> Uni
         title = { Text(title) },
         text = { OutlinedTextField(value = text, onValueChange = { text = it }, singleLine = true) },
         confirmButton = { TextButton(onClick = { onDone(text) }, enabled = text.isNotBlank()) { Text("OK") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Cancel")) } },
     )
 }
 
@@ -633,6 +635,6 @@ private fun ConfirmDialog(title: String, text: String, confirm: String, onDismis
         title = { Text(title) },
         text = { Text(text) },
         confirmButton = { TextButton(onClick = onConfirm) { Text(confirm) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Cancel")) } },
     )
 }

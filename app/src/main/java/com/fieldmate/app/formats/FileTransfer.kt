@@ -271,6 +271,7 @@ class FileTransfer(
                 color = p.color ?: DEFAULT_COLOR,
                 folderId = folderId,
                 tags = Tags.join(tags),
+                owner = p.owner, crop = p.crop, surveyNo = p.surveyNo,
                 areaSqM = if (p.type == ShapeType.AREA) Geo.area(p.points) else 0.0,
                 lengthM = when (p.type) {
                     ShapeType.AREA -> Geo.perimeter(p.points)

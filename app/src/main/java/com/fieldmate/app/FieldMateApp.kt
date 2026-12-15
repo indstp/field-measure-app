@@ -34,14 +34,20 @@ class FieldMateApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        CrashNotes.install(this)
         database = AppDatabase.create(this)
         settings = SettingsStore(this)
         photos = PhotoStore(this)
         transfer = FileTransfer(this, database.dao(), settings, photos)
         fx = FxRates(this)
+        com.fieldmate.app.i18n.I18n.init(this, settings.settings.value.language)
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             runCatching { photos.cleanUp(database.dao()) }
             runCatching { fx.refresh() }
+        }
+        // Language changes in Settings apply at once.
+        CoroutineScope(SupervisorJob() + Dispatchers.Main).launch {
+            settings.settings.collect { com.fieldmate.app.i18n.I18n.apply(it.language) }
         }
     }
 }

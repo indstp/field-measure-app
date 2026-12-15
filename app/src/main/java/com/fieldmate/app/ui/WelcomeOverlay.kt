@@ -1,5 +1,7 @@
 package com.fieldmate.app.ui
 
+import com.fieldmate.app.i18n.tr
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -119,21 +121,21 @@ fun WelcomeOverlay() {
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    "FieldMate", color = Color.White, fontSize = 40.sp, fontWeight = FontWeight.ExtraBold,
+                    tr("FieldMate"), color = Color.White, fontSize = 40.sp, fontWeight = FontWeight.ExtraBold,
                     modifier = Modifier.graphicsLayer { alpha = title.value; translationY = (1f - title.value) * 40f },
                 )
                 Text(
-                    "Your field companion", color = Color(0xFFE8F5E9), fontSize = 20.sp, fontWeight = FontWeight.Medium,
+                    tr("Your field companion"), color = Color(0xFFE8F5E9), fontSize = 20.sp, fontWeight = FontWeight.Medium,
                     modifier = Modifier.graphicsLayer { alpha = tagline.value; translationY = (1f - tagline.value) * 30f },
                 )
                 Spacer(Modifier.height(14.dp))
                 Text(
-                    "Measure land  •  Mark corners  •  Manage KML", color = Color(0xB3FFFFFF), fontSize = 13.sp,
+                    tr("Measure land  •  Mark corners  •  Manage KML"), color = Color(0xB3FFFFFF), fontSize = 13.sp,
                     modifier = Modifier.graphicsLayer { alpha = sub.value },
                 )
             }
             Text(
-                "Version ${BuildConfig.VERSION_NAME}",
+                (tr("Version") + " ${BuildConfig.VERSION_NAME}"),
                 color = Color(0x80FFFFFF),
                 fontSize = 12.sp,
                 modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 48.dp).graphicsLayer { alpha = sub.value },

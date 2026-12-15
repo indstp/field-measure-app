@@ -2,6 +2,8 @@
 
 package com.fieldmate.app.ui.settings
 
+import com.fieldmate.app.i18n.tr
+
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -35,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fieldmate.app.BuildConfig
 import com.fieldmate.app.FieldMateApp
+import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
 import androidx.compose.foundation.clickable
@@ -57,7 +60,7 @@ fun SettingsScreen() {
     val app = LocalContext.current.applicationContext as FieldMateApp
     val settings by app.settings.settings.collectAsStateWithLifecycle()
 
-    Scaffold(topBar = { TopAppBar(title = { Text("Settings") }) }) { padding ->
+    Scaffold(topBar = { TopAppBar(title = { Text(tr("Settings")) }) }) { padding ->
         Column(
             Modifier
                 .padding(padding)
@@ -65,9 +68,49 @@ fun SettingsScreen() {
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp)
         ) {
-            Section("Area unit")
+            Section(tr("Language"))
+            var pickLang by remember { mutableStateOf(false) }
+            ListItem(
+                headlineContent = {
+                    Text(
+                        if (settings.language.isBlank()) tr("Same as phone") + " · " + (com.fieldmate.app.i18n.I18n.LANGUAGES.firstOrNull { it.first == com.fieldmate.app.i18n.I18n.lang }?.second ?: "English")
+                        else com.fieldmate.app.i18n.I18n.LANGUAGES.firstOrNull { it.first == settings.language }?.second ?: settings.language
+                    )
+                },
+                leadingContent = { Icon(Icons.Filled.Translate, contentDescription = null) },
+                trailingContent = { Icon(Icons.Filled.ArrowDropDown, contentDescription = null) },
+                modifier = Modifier.clickable { pickLang = true },
+            )
+            if (pickLang) {
+                AlertDialog(
+                    onDismissRequest = { pickLang = false },
+                    title = { Text(tr("Language")) },
+                    text = {
+                        Column(Modifier.verticalScroll(rememberScrollState())) {
+                            Choice(tr("Same as phone"), settings.language.isBlank()) {
+                                app.settings.update { it.copy(language = "") }; pickLang = false
+                            }
+                            com.fieldmate.app.i18n.I18n.LANGUAGES.forEach { (code, name) ->
+                                Choice(name, settings.language == code) {
+                                    app.settings.update { it.copy(language = code) }; pickLang = false
+                                }
+                            }
+                        }
+                    },
+                    confirmButton = { TextButton(onClick = { pickLang = false }) { Text(tr("Close")) } },
+                )
+            }
+            HorizontalDivider(Modifier.padding(vertical = 12.dp))
+
+            Section(tr("Appearance"))
+            com.fieldmate.app.data.ThemeMode.entries.forEach { m ->
+                Choice(tr(m.label), settings.theme == m) { app.settings.update { it.copy(theme = m) } }
+            }
+            HorizontalDivider(Modifier.padding(vertical = 12.dp))
+
+            Section(tr("Area unit"))
             Text(
-                "Units from around the world. Tap to change.",
+                tr("Units from around the world. Tap to change."),
                 style = MaterialTheme.typography.bodySmall,
             )
             var pickArea by remember { mutableStateOf(false) }
@@ -84,16 +127,16 @@ fun SettingsScreen() {
             )
             HorizontalDivider(Modifier.padding(vertical = 12.dp))
 
-            Section("Distance unit")
+            Section(tr("Distance unit"))
             DistanceUnit.entries.forEach { u ->
                 Choice(u.label, settings.distanceUnit == u) { app.settings.update { it.copy(distanceUnit = u) } }
             }
             HorizontalDivider(Modifier.padding(vertical = 12.dp))
 
             if (settings.areaUnit == AreaUnit.BIGHA) {
-            Section("Bigha size")
+            Section(tr("Bigha size"))
             Text(
-                "A bigha is a different size in each region. Pick yours, or type the size in square feet.",
+                tr("A bigha is a different size in each region. Pick yours, or type the size in square feet."),
                 style = MaterialTheme.typography.bodySmall,
             )
             BighaPreset.entries.forEach { p ->
@@ -106,7 +149,7 @@ fun SettingsScreen() {
                     custom = text.filter { it.isDigit() || it == '.' }
                     custom.toDoubleOrNull()?.takeIf { it > 0 }?.let { v -> app.settings.update { it.copy(bighaSqFt = v) } }
                 },
-                label = { Text("Custom: 1 bigha = ? sq ft") },
+                label = { Text(tr("Custom: 1 bigha = ? sq ft")) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
@@ -114,9 +157,9 @@ fun SettingsScreen() {
             HorizontalDivider(Modifier.padding(vertical = 12.dp))
             }
 
-            Section("Land value")
+            Section(tr("Land value"))
             Text(
-                "Type a price to see an estimated value for every field (shown on the field card and in PDF reports). Leave 0 to hide it.",
+                tr("Type a price to see an estimated value for every field (shown on the field card and in PDF reports). Leave 0 to hide it."),
                 style = MaterialTheme.typography.bodySmall,
             )
             var rateText by remember { mutableStateOf(if (settings.rate > 0) settings.rate.toBigDecimal().stripTrailingZeros().toPlainString() else "") }
@@ -125,7 +168,7 @@ fun SettingsScreen() {
                 var pickCurrency by remember { mutableStateOf(false) }
                 OutlinedButton(onClick = { pickCurrency = true }, modifier = Modifier.width(110.dp)) {
                     Text(settings.currency, maxLines = 1)
-                    Icon(Icons.Filled.ArrowDropDown, contentDescription = "Change currency")
+                    Icon(Icons.Filled.ArrowDropDown, contentDescription = tr("Change currency"))
                 }
                 if (pickCurrency) CurrencyPicker(
                     onDismiss = { pickCurrency = false },
@@ -145,12 +188,12 @@ fun SettingsScreen() {
                         rateText = t.filter { it.isDigit() || it == '.' }
                         app.settings.update { it.copy(rate = rateText.toDoubleOrNull() ?: 0.0) }
                     },
-                    label = { Text("Price per ${settings.rateUnit.short}") }, singleLine = true,
+                    label = { Text((tr("Price per") + " ${settings.rateUnit.short}")) }, singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     modifier = Modifier.weight(1f),
                 )
             }
-            TextButton(onClick = { pickRateUnit = true }) { Text("Price unit: ${settings.rateUnit.label}") }
+            TextButton(onClick = { pickRateUnit = true }) { Text((tr("Price unit") + ": ${settings.rateUnit.label}")) }
             if (pickRateUnit) AreaUnitPicker(
                 current = settings.rateUnit,
                 onDismiss = { pickRateUnit = false },
@@ -158,7 +201,7 @@ fun SettingsScreen() {
             )
             HorizontalDivider(Modifier.padding(vertical = 12.dp))
 
-            Section("Tools")
+            Section(tr("Tools"))
             var showConverter by remember { mutableStateOf(false) }
             val scope = androidx.compose.runtime.rememberCoroutineScope()
             val ctx = LocalContext.current
@@ -167,7 +210,7 @@ fun SettingsScreen() {
                 androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/zip")
             ) { uri ->
                 if (uri != null) scope.launch {
-                    val msg = runCatching { "Backed up ${backup.write(uri)} item(s)" }.getOrElse { "Backup failed: ${it.message}" }
+                    val msg = runCatching { (tr("Backed up") + " ${backup.write(uri)} item(s)") }.getOrElse { (tr("Backup failed") + ": ${it.message}") }
                     android.widget.Toast.makeText(ctx, msg, android.widget.Toast.LENGTH_LONG).show()
                 }
             }
@@ -177,30 +220,30 @@ fun SettingsScreen() {
                 if (uri != null) scope.launch {
                     val msg = runCatching {
                         val r = backup.restore(uri)
-                        "Restored ${r.fields} item(s) and ${r.photos} photo(s)" + if (r.skipped > 0) ", ${r.skipped} already here" else ""
-                    }.getOrElse { "Restore failed: ${it.message}" }
+                        (tr("Restored") + " ${r.fields} item(s) and ${r.photos} photo(s)") + if (r.skipped > 0) ", ${r.skipped} already here" else ""
+                    }.getOrElse { (tr("Restore failed") + ": ${it.message}") }
                     android.widget.Toast.makeText(ctx, msg, android.widget.Toast.LENGTH_LONG).show()
                 }
             }
             ListItem(
-                headlineContent = { Text("Area converter") },
-                supportingContent = { Text("Convert between all 48 area units") },
+                headlineContent = { Text(tr("Area converter")) },
+                supportingContent = { Text(tr("Convert between all 48 area units")) },
                 modifier = Modifier.clickable { showConverter = true },
             )
             ListItem(
-                headlineContent = { Text("Back up everything") },
-                supportingContent = { Text("Fields, folders, placemarks and photos in one file. Keep it on Drive or send it to a new phone.") },
+                headlineContent = { Text(tr("Back up everything")) },
+                supportingContent = { Text(tr("Fields, folders, placemarks and photos in one file. Keep it on Drive or send it to a new phone.")) },
                 modifier = Modifier.clickable { backupLauncher.launch(backup.suggestedName()) },
             )
             ListItem(
-                headlineContent = { Text("Restore from backup") },
-                supportingContent = { Text("Adds the backup's fields to this phone. Fields already here are skipped.") },
+                headlineContent = { Text(tr("Restore from backup")) },
+                supportingContent = { Text(tr("Adds the backup's fields to this phone. Fields already here are skipped.")) },
                 modifier = Modifier.clickable { restoreLauncher.launch(arrayOf("application/zip", "application/octet-stream", "*/*")) },
             )
             if (showConverter) UnitConverterDialog(settings.areaUnit, settings.bighaSqFt, onDismiss = { showConverter = false })
             HorizontalDivider(Modifier.padding(vertical = 12.dp))
 
-            Section("Placemarks")
+            Section(tr("Placemarks"))
             Row(
                 Modifier.fillMaxWidth().clickable {
                     app.settings.update { it.copy(autoCornerNumbers = !it.autoCornerNumbers) }
@@ -208,9 +251,9 @@ fun SettingsScreen() {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text("Number corners automatically")
+                    Text(tr("Number corners automatically"))
                     Text(
-                        "When you save a field, put placemarks 1, 2, 3… on its corners. Exports also offer numbered corners.",
+                        tr("When you save a field, put placemarks 1, 2, 3… on its corners. Exports also offer numbered corners."),
                         style = MaterialTheme.typography.bodySmall,
                     )
                 }
@@ -221,39 +264,39 @@ fun SettingsScreen() {
             }
             HorizontalDivider(Modifier.padding(vertical = 12.dp))
 
-            Section("About")
+            Section(tr("About"))
             Text(
-                "FieldMate – your field companion. It measures land on the map and keeps your KML files organised. " +
-                    "Everything is stored on this phone. Maps by Google.",
+                tr("FieldMate – your field companion. It measures land on the map and keeps your KML files organised. ") +
+                    tr("Everything is stored on this phone. Maps by Google."),
                 style = MaterialTheme.typography.bodyMedium,
             )
             Text(
-                "Version ${BuildConfig.VERSION_NAME} (build ${BuildConfig.VERSION_CODE})",
+                (tr("Version") + " ${BuildConfig.VERSION_NAME} (build ${BuildConfig.VERSION_CODE})"),
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.padding(top = 6.dp),
             )
             var showChanges by remember { mutableStateOf(false) }
             val context = LocalContext.current
             Row(Modifier.padding(top = 4.dp)) {
-                TextButton(onClick = { showChanges = true }) { Text("What's new") }
+                TextButton(onClick = { showChanges = true }) { Text(tr("What's new")) }
                 TextButton(onClick = {
                     context.startActivity(
                         android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(PRIVACY_URL))
                     )
-                }) { Text("Privacy policy") }
+                }) { Text(tr("Privacy policy")) }
             }
             if (showChanges) {
                 val text = remember {
                     runCatching { context.assets.open("CHANGELOG.md").bufferedReader().readText() }
-                        .getOrDefault("No changelog found.")
+                        .getOrDefault(tr("No changelog found."))
                         .lines().filterNot { it.startsWith("# ") }.joinToString("\n")
                         .replace("## ", "").replace("### ", "").trim()
                 }
                 AlertDialog(
                     onDismissRequest = { showChanges = false },
-                    title = { Text("What's new") },
+                    title = { Text(tr("What's new")) },
                     text = { Text(text, modifier = Modifier.verticalScroll(rememberScrollState())) },
-                    confirmButton = { TextButton(onClick = { showChanges = false }) { Text("Close") } },
+                    confirmButton = { TextButton(onClick = { showChanges = false }) { Text(tr("Close")) } },
                 )
             }
         }
@@ -266,12 +309,12 @@ fun AreaUnitPicker(current: AreaUnit, onDismiss: () -> Unit, onPick: (AreaUnit) 
     val groups = AreaUnit.entries.filter { it.matches(query) }.groupBy { it.region }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Area unit") },
+        title = { Text(tr("Area unit")) },
         text = {
             Column {
                 OutlinedTextField(
                     value = query, onValueChange = { query = it },
-                    placeholder = { Text("Search, e.g. kanal, rai, Brazil") },
+                    placeholder = { Text(tr("Search, e.g. kanal, rai, Brazil")) },
                     singleLine = true, modifier = Modifier.fillMaxWidth(),
                 )
                 LazyColumn(Modifier.heightIn(max = 440.dp).padding(top = 8.dp)) {
@@ -290,7 +333,7 @@ fun AreaUnitPicker(current: AreaUnit, onDismiss: () -> Unit, onPick: (AreaUnit) 
             }
         },
         confirmButton = {},
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Close") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Close")) } },
     )
 }
 
@@ -320,12 +363,12 @@ fun CurrencyPicker(onDismiss: () -> Unit, onPick: (symbol: String, code: String)
     }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Currency") },
+        title = { Text(tr("Currency")) },
         text = {
             Column {
                 OutlinedTextField(
                     value = query, onValueChange = { query = it }, singleLine = true,
-                    placeholder = { Text("Search, e.g. dollar, EUR, naira") }, modifier = Modifier.fillMaxWidth(),
+                    placeholder = { Text(tr("Search, e.g. dollar, EUR, naira")) }, modifier = Modifier.fillMaxWidth(),
                 )
                 LazyColumn(Modifier.heightIn(max = 420.dp).padding(top = 8.dp)) {
                     items(shown, key = { it.currencyCode }) { c ->
@@ -340,7 +383,7 @@ fun CurrencyPicker(onDismiss: () -> Unit, onPick: (symbol: String, code: String)
             }
         },
         confirmButton = {},
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Close") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Close")) } },
     )
 }
 

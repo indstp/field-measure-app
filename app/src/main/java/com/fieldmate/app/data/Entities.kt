@@ -31,7 +31,12 @@ data class ShapeEntity(
     val lengthM: Double = 0.0,
     val createdAt: Long = System.currentTimeMillis(),
     val updatedAt: Long = System.currentTimeMillis(),
+    /** Field details: owner's name, crop grown, and survey / khasra / parcel number. */
+    @androidx.room.ColumnInfo(defaultValue = "") val owner: String = "",
+    @androidx.room.ColumnInfo(defaultValue = "") val crop: String = "",
+    @androidx.room.ColumnInfo(defaultValue = "") val surveyNo: String = "",
 ) {
+    val hasDetails: Boolean get() = owner.isNotBlank() || crop.isNotBlank() || surveyNo.isNotBlank()
     val shapeType: ShapeType get() = runCatching { ShapeType.valueOf(type) }.getOrDefault(ShapeType.AREA)
     val latLngs: List<LatLng> get() = PointCodec.decode(points)
     val tagList: List<String> get() = Tags.parse(tags)

@@ -1,5 +1,7 @@
 package com.fieldmate.app.ui.settings
 
+import com.fieldmate.app.i18n.tr
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -44,13 +46,13 @@ fun UnitConverterDialog(start: AreaUnit, bighaSqFt: Double, startSqM: Double? = 
     val sqM = value?.let { v -> from.sqM?.let { v * it } ?: (v * bighaSqFt / 10.763910417) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Area converter") },
+        title = { Text(tr("Area converter")) },
         text = {
             Column {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     OutlinedTextField(
                         value = text, onValueChange = { t -> text = t.filter { it.isDigit() || it == '.' || it == ',' } },
-                        label = { Text("Amount") }, singleLine = true,
+                        label = { Text(tr("Amount")) }, singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         modifier = Modifier.weight(1f),
                     )
@@ -60,10 +62,10 @@ fun UnitConverterDialog(start: AreaUnit, bighaSqFt: Double, startSqM: Double? = 
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(from.label, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-                    Icon(Icons.Filled.ArrowDropDown, contentDescription = "Change unit")
+                    Icon(Icons.Filled.ArrowDropDown, contentDescription = tr("Change unit"))
                 }
                 HorizontalDivider()
-                if (sqM == null) Text("Type a number.", modifier = Modifier.padding(top = 8.dp))
+                if (sqM == null) Text(tr("Type a number."), modifier = Modifier.padding(top = 8.dp))
                 else LazyColumn(Modifier.heightIn(max = 380.dp)) {
                     items(AreaUnit.entries.filter { it != from }) { u ->
                         Row(Modifier.fillMaxWidth().padding(vertical = 5.dp)) {
@@ -77,7 +79,7 @@ fun UnitConverterDialog(start: AreaUnit, bighaSqFt: Double, startSqM: Double? = 
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(tr("Close")) } },
     )
     if (picking) AreaUnitPicker(current = from, onDismiss = { picking = false }, onPick = { u ->
         // Keep the same land area when the unit changes.

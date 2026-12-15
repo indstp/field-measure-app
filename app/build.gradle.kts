@@ -19,7 +19,7 @@ fun secret(name: String): String? = localProps.getProperty(name) ?: System.geten
 val releaseKeystore: String? = secret("RELEASE_KEYSTORE_FILE")
 
 // App version: bump these for every release and add an entry to CHANGELOG.md.
-val appVersionCode = 5
+val appVersionCode = 6
 val appVersionName = "0.5.0"
 
 android {
@@ -103,6 +103,8 @@ dependencies {
     implementation("androidx.core:core-splashscreen:1.0.1")
     implementation("org.locationtech.jts:jts-core:1.19.0")
     implementation("androidx.exifinterface:exifinterface:1.3.7")
+    // Google Play in-app review prompt (free).
+    implementation("com.google.android.play:review:2.0.2")
     implementation("androidx.activity:activity-compose:1.9.3")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")

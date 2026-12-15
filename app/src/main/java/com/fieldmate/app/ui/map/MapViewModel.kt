@@ -1,5 +1,7 @@
 package com.fieldmate.app.ui.map
 
+import com.fieldmate.app.i18n.tr
+
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.fieldmate.app.data.FieldDao
@@ -40,7 +42,15 @@ data class MapState(
     val editingShape: ShapeEntity? = null,
     /** The saved shape picked on the map while browsing. */
     val selectedShapeId: Long? = null,
+    /** True while GPS adds points automatically as you walk. */
     val recording: Boolean = false,
+    /** True while the walk-to-measure panel is open (recording or paused). */
+    val gpsOn: Boolean = false,
+    /** Walk mode where you press a button at each corner instead of tracking the whole path. */
+    val gpsCornersOnly: Boolean = false,
+    val gpsFix: LatLng? = null,
+    /** Accuracy of the last GPS fix in metres, or null before the first fix. */
+    val gpsAccuracy: Float? = null,
     /** Increases each time the map should zoom to [fitPoints]. */
     val fitRequest: Int = 0,
     val fitPoints: List<LatLng> = emptyList(),
@@ -140,7 +150,7 @@ class MapViewModel(private val dao: FieldDao, private val transfer: FileTransfer
         val s = _state.value
         val others = shapes.value.filter { it.shapeType == ShapeType.AREA && it.id != s.editingShape?.id }.map { it.latLngs }
         when (val r = GeometryOps.trim(s.points, others)) {
-            is GeometryOps.Result.One -> { change(r.points, -1); _state.update { it.copy(message = "Overlaps removed") } }
+            is GeometryOps.Result.One -> { change(r.points, -1); _state.update { it.copy(message = tr("Overlaps removed")) } }
             is GeometryOps.Result.Many -> {
                 change(r.pieces[0], -1)
                 _state.update { it.copy(message = "Overlaps removed. The field was cut into ${r.pieces.size} parts; kept the largest.") }
@@ -191,7 +201,7 @@ class MapViewModel(private val dao: FieldDao, private val transfer: FileTransfer
                     dao.updateShape(entity(r.pieces[0], 1, true))
                     r.pieces.drop(1).forEachIndexed { i, pts -> dao.insertShape(entity(pts, i + 2, false)) }
                     _state.update {
-                        it.copy(tool = MapTool.NONE, splitLine = emptyList(), message = "Split into ${r.pieces.size} fields")
+                        it.copy(tool = MapTool.NONE, splitLine = emptyList(), message = (tr("Split into") + " ${r.pieces.size} fields"))
                     }
                 }
                 is GeometryOps.Result.Failed -> _state.update { it.copy(message = r.reason) }
@@ -243,7 +253,7 @@ class MapViewModel(private val dao: FieldDao, private val transfer: FileTransfer
     fun numberCornersOf(shape: ShapeEntity) = viewModelScope.launch {
         val added = addCornerPlacemarks(shape)
         _state.update {
-            it.copy(message = if (added == 0) "Every corner already has a placemark" else "Added $added corner placemarks")
+            it.copy(message = if (added == 0) tr("Every corner already has a placemark") else (tr("Added") + " $added corner placemarks"))
         }
     }
 
@@ -281,7 +291,7 @@ class MapViewModel(private val dao: FieldDao, private val transfer: FileTransfer
         val n = placemarks.value.size
         _state.update {
             it.copy(tool = MapTool.NONE, splitLine = emptyList(), placemarkShape = null,
-                message = if (n == 0) null else "Saved $n placemark(s)")
+                message = if (n == 0) null else (tr("Saved") + " $n placemark(s)"))
         }
     }
 
@@ -296,7 +306,7 @@ class MapViewModel(private val dao: FieldDao, private val transfer: FileTransfer
             try {
                 transfer.share(transfer.exportPlacemarks(shape.id, format))
             } catch (e: Exception) {
-                _state.update { it.copy(message = "Could not share: ${e.message}") }
+                _state.update { it.copy(message = (tr("Could not share") + ": ${e.message}")) }
             }
         }
     }
@@ -402,10 +412,28 @@ class MapViewModel(private val dao: FieldDao, private val transfer: FileTransfer
         setRecording(false)
     }
 
-    fun setRecording(on: Boolean) = _state.update { it.copy(recording = on) }
+    /** Starts (true) or ends (false) walking with GPS. */
+    fun setRecording(on: Boolean) = _state.update {
+        if (on) it.copy(recording = !it.gpsCornersOnly, gpsOn = true)
+        else it.copy(recording = false, gpsOn = false, gpsFix = null, gpsAccuracy = null)
+    }
+
+    /** Pauses or resumes automatic tracking without closing the walk panel. */
+    fun pauseRecording(paused: Boolean) = _state.update { it.copy(recording = !paused && !it.gpsCornersOnly) }
+
+    fun setCornersOnly(on: Boolean) = _state.update { it.copy(gpsCornersOnly = on, recording = !on && it.gpsOn) }
+
+    /** Adds the current GPS position as a corner (corner-by-corner walking). */
+    fun addGpsCorner() {
+        val s = _state.value
+        val p = s.gpsFix ?: return
+        if ((s.gpsAccuracy ?: 99f) > 25f) return
+        addPoint(p)
+    }
 
     /** Adds a GPS fix while walking, skipping jitter closer than 2 m to the last point. */
     fun onGpsFix(p: LatLng, accuracyM: Float) {
+        _state.update { it.copy(gpsFix = p, gpsAccuracy = accuracyM) }
         val s = _state.value
         if (!s.recording || !s.editing || accuracyM > 25f) return
         val last = s.points.lastOrNull()
@@ -419,13 +447,20 @@ class MapViewModel(private val dao: FieldDao, private val transfer: FileTransfer
         try {
             transfer.share(transfer.export(listOf(shapeId), format, false, placemarks))
         } catch (e: Exception) {
-            _state.update { it.copy(message = "Could not share: ${e.message}") }
+            _state.update { it.copy(message = (tr("Could not share") + ": ${e.message}")) }
         }
+    }
+
+    /** Saves owner, crop, survey number and notes of a field. */
+    fun updateDetails(shapeId: Long, owner: String, crop: String, surveyNo: String, notes: String) = viewModelScope.launch {
+        val s = dao.getShape(shapeId) ?: return@launch
+        dao.updateShape(s.copy(owner = owner.trim(), crop = crop.trim(), surveyNo = surveyNo.trim(), notes = notes.trim(), updatedAt = System.currentTimeMillis()))
+        _state.update { it.copy(message = tr("Details saved")) }
     }
 
     fun delete(shapeId: Long) = viewModelScope.launch {
         dao.deleteShapes(listOf(shapeId))
-        _state.update { it.copy(selectedShapeId = null, message = "Deleted") }
+        _state.update { it.copy(selectedShapeId = null, message = tr("Deleted")) }
     }
 
     fun save(name: String, folderId: Long?, newFolderName: String?, tags: String, notes: String, color: Int, asCopy: Boolean) {
@@ -439,7 +474,7 @@ class MapViewModel(private val dao: FieldDao, private val transfer: FileTransfer
             val base = s.editingShape
             val entity = ShapeEntity(
                 id = if (base != null && !asCopy) base.id else 0,
-                name = name.trim().ifEmpty { "Untitled" },
+                name = name.trim().ifEmpty { tr("Untitled") },
                 notes = notes.trim(),
                 type = s.mode.name,
                 points = PointCodec.encode(s.points),
@@ -450,6 +485,9 @@ class MapViewModel(private val dao: FieldDao, private val transfer: FileTransfer
                 lengthM = s.length,
                 createdAt = if (base != null && !asCopy) base.createdAt else now,
                 updatedAt = now,
+                owner = base?.owner ?: "",
+                crop = base?.crop ?: "",
+                surveyNo = base?.surveyNo ?: "",
             )
             val id = if (entity.id == 0L) dao.insertShape(entity) else { dao.updateShape(entity); entity.id }
             if (base != null && !asCopy) {

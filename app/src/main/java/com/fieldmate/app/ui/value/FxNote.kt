@@ -1,5 +1,7 @@
 package com.fieldmate.app.ui.value
 
+import com.fieldmate.app.i18n.tr
+
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.clickable
@@ -21,7 +23,7 @@ fun FxNote(rates: Rates, currencyCode: String) {
     val context = LocalContext.current
     val known = rates.perUsd.containsKey(currencyCode)
     val text = if (known) {
-        "Prices in other currencies are converted to $currencyCode at rates of ${shortDate(rates.updatedAt)}. ${FxRates.ATTRIBUTION}"
+        (tr("Prices in other currencies are converted to") + " $currencyCode at rates of ${shortDate(rates.updatedAt)}. ${FxRates.ATTRIBUTION}")
     } else {
         "Some prices are in another currency. Go online once to convert them to $currencyCode; until then they show as saved."
     }

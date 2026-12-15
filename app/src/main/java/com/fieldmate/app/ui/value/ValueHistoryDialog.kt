@@ -2,6 +2,8 @@
 
 package com.fieldmate.app.ui.value
 
+import com.fieldmate.app.i18n.tr
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -94,11 +96,11 @@ fun ValueHistoryDialog(field: ShapeEntity, onDismiss: () -> Unit) {
             topBar = {
                 TopAppBar(
                     title = { Text("Land value · ${field.name}", maxLines = 1) },
-                    navigationIcon = { IconButton(onClick = onDismiss) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
+                    navigationIcon = { IconButton(onClick = onDismiss) { Icon(Icons.AutoMirrored.Filled.ArrowBack, tr("Back")) } },
                 )
             },
             floatingActionButton = {
-                ExtendedFloatingActionButton(onClick = { adding = true }, icon = { Icon(Icons.Filled.Add, null) }, text = { Text("Add value") })
+                ExtendedFloatingActionButton(onClick = { adding = true }, icon = { Icon(Icons.Filled.Add, null) }, text = { Text(tr("Add value")) })
             },
         ) { padding ->
             Column(
@@ -106,7 +108,7 @@ fun ValueHistoryDialog(field: ShapeEntity, onDismiss: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Text(
-                    "Area " + Units.formatArea(field.areaSqM, settings.areaUnit, settings.bighaSqFt) +
+                    tr("Area ") + Units.formatArea(field.areaSqM, settings.areaUnit, settings.bighaSqFt) +
                         " · created " + shortDate(field.createdAt),
                     style = MaterialTheme.typography.bodyMedium,
                 )
@@ -114,53 +116,53 @@ fun ValueHistoryDialog(field: ShapeEntity, onDismiss: () -> Unit) {
                 if (summary == null) {
                     Card {
                         Column(Modifier.padding(16.dp)) {
-                            Text("Follow this field's value over time", style = MaterialTheme.typography.titleMedium)
+                            Text(tr("Follow this field's value over time"), style = MaterialTheme.typography.titleMedium)
                             Spacer(Modifier.height(6.dp))
                             Text(
-                                "Add what you paid, today's market price, the government (circle) rate or an offer. " +
-                                    "Add new prices whenever they change and FieldMate shows how much the land has gained, " +
+                                tr("Add what you paid, today's market price, the government (circle) rate or an offer. ") +
+                                    tr("Add new prices whenever they change and FieldMate shows how much the land has gained, ") +
                                     "its yearly growth and charts of the change.",
                                 style = MaterialTheme.typography.bodyMedium,
                             )
                             Spacer(Modifier.height(10.dp))
-                            Button(onClick = { adding = true }) { Text("Add the first value") }
+                            Button(onClick = { adding = true }) { Text(tr("Add the first value")) }
                         }
                     }
                 } else {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Stat("Current value", money(summary.latest))
+                        Stat(tr("Current value"), money(summary.latest))
                         if (entries.size > 1) {
                             Stat(
-                                "Change", (if (summary.change >= 0) "+" else "−") + money(kotlin.math.abs(summary.change)) +
+                                tr("Change"), (if (summary.change >= 0) "+" else "−") + money(kotlin.math.abs(summary.change)) +
                                     (summary.changePct?.let { "  " + ValueMath.percent(it) } ?: ""),
                                 if (summary.change >= 0) Up else Down,
                             )
-                            summary.perYear?.let { Stat("Growth per year", ValueMath.percent(it), if (it >= 0) Up else Down) }
+                            summary.perYear?.let { Stat(tr("Growth per year"), ValueMath.percent(it), if (it >= 0) Up else Down) }
                         }
                         val latest = entries.last()
-                        Stat("Price", money(rateOf(latest)) + " / " + ValueMath.unitOf(latest).short)
+                        Stat(tr("Price"), money(rateOf(latest)) + " / " + ValueMath.unitOf(latest).short)
                     }
                     val series = entries.map { it.date to ValueMath.total(it, field.areaSqM, settings.bighaSqFt, rateOf) }
                     if (entries.size > 1) {
-                        Text("Value over time", style = MaterialTheme.typography.titleSmall)
+                        Text(tr("Value over time"), style = MaterialTheme.typography.titleSmall)
                         ValueLineChart(series, compact)
-                        Text("Change between entries", style = MaterialTheme.typography.titleSmall)
+                        Text(tr("Change between entries"), style = MaterialTheme.typography.titleSmall)
                         ChangeBarChart(series, compact)
                     }
                     if (fx.needsConversion(entries, settings.currencyCode)) FxNote(fx, settings.currencyCode)
-                    Text("History", style = MaterialTheme.typography.titleSmall)
+                    Text(tr("History"), style = MaterialTheme.typography.titleSmall)
                     entries.reversed().forEach { e ->
                         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().clickable { editing = e }) {
                             Column(Modifier.weight(1f).padding(vertical = 6.dp)) {
                                 Text(money(ValueMath.total(e, field.areaSqM, settings.bighaSqFt, rateOf)), fontWeight = FontWeight.SemiBold)
                                 Text(
-                                    shortDate(e.date) + " · " + e.valueKind.label + " · " + money(rateOf(e)) + " / " + ValueMath.unitOf(e).short,
+                                    shortDate(e.date) + " · " + tr(e.valueKind.label) + " · " + money(rateOf(e)) + " / " + ValueMath.unitOf(e).short,
                                     style = MaterialTheme.typography.bodySmall,
                                 )
                                 if (e.note.isNotBlank()) Text(e.note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
-                            IconButton(onClick = { editing = e }) { Icon(Icons.Filled.Edit, "Edit") }
-                            IconButton(onClick = { scope.launch { dao.deleteValue(e.id) } }) { Icon(Icons.Filled.Delete, "Delete") }
+                            IconButton(onClick = { editing = e }) { Icon(Icons.Filled.Edit, tr("Edit")) }
+                            IconButton(onClick = { scope.launch { dao.deleteValue(e.id) } }) { Icon(Icons.Filled.Delete, tr("Delete")) }
                         }
                         HorizontalDivider()
                     }
@@ -216,22 +218,22 @@ fun ValueEntryDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (existing == null) "Add value" else "Edit value") },
+        title = { Text(if (existing == null) tr("Add value") else tr("Edit value")) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = { pickDate = true }) { Text("Date: " + shortDate(date)) }
+                OutlinedButton(onClick = { pickDate = true }) { Text(tr("Date: ") + shortDate(date)) }
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    ValueKind.entries.forEach { k -> FilterChip(selected = k == kind, onClick = { kind = k }, label = { Text(k.label) }) }
+                    ValueKind.entries.forEach { k -> FilterChip(selected = k == kind, onClick = { kind = k }, label = { Text(tr(k.label)) }) }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     FilterChip(selected = perUnit, onClick = {
                         if (!perUnit && value != null && unitsInField > 0) amount = trim(value / unitsInField)
                         perUnit = true
-                    }, label = { Text("Price per unit") })
+                    }, label = { Text(tr("Price per unit")) })
                     FilterChip(selected = !perUnit, onClick = {
                         if (perUnit && value != null) amount = trim(value * unitsInField)
                         perUnit = false
-                    }, label = { Text("Total price") })
+                    }, label = { Text(tr("Total price")) })
                 }
                 OutlinedTextField(
                     value = amount, onValueChange = { t -> amount = t.filter { it.isDigit() || it == '.' || it == ',' } },
@@ -239,15 +241,15 @@ fun ValueEntryDialog(
                     singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     modifier = Modifier.fillMaxWidth(),
                 )
-                TextButton(onClick = { pickUnit = true }) { Text("Unit: ${unit.label}") }
+                TextButton(onClick = { pickUnit = true }) { Text((tr("Unit") + ": ${unit.label}")) }
                 if (rate != null) {
                     Text(
-                        "Field value: " + Money.format(rate * unitsInField, settings.currency) +
+                        tr("Field value: ") + Money.format(rate * unitsInField, settings.currency) +
                             "  (" + Money.format(rate, settings.currency) + " / " + unit.short + ")",
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary,
                     )
                 }
-                OutlinedTextField(value = note, onValueChange = { note = it }, label = { Text("Note (optional)") }, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = note, onValueChange = { note = it }, label = { Text(tr("Note (optional)")) }, modifier = Modifier.fillMaxWidth())
             }
         },
         confirmButton = {
@@ -258,9 +260,9 @@ fun ValueEntryDialog(
                         rateUnit = unit.name, currency = settings.currencyCode, kind = kind.name, note = note.trim(),
                     )
                 )
-            }) { Text("Save") }
+            }) { Text(tr("Save")) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Cancel")) } },
     )
 
     if (pickDate) {
@@ -268,7 +270,7 @@ fun ValueEntryDialog(
         DatePickerDialog(
             onDismissRequest = { pickDate = false },
             confirmButton = { TextButton(onClick = { state.selectedDateMillis?.let { date = it }; pickDate = false }) { Text("OK") } },
-            dismissButton = { TextButton(onClick = { pickDate = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { pickDate = false }) { Text(tr("Cancel")) } },
         ) { DatePicker(state) }
     }
     if (pickUnit) AreaUnitPicker(current = unit, onDismiss = { pickUnit = false }, onPick = { unit = it; pickUnit = false })
