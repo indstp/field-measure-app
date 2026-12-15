@@ -5,6 +5,13 @@ Versions follow MAJOR.MINOR.PATCH. Every release bumps `appVersionCode` and `app
 
 ## 0.5.0 — 2026-12-15
 ### Added
+- Languages: Hindi, Nepali, Bengali, Spanish, Portuguese and French, chosen in Settings or on the first screen. The app follows the phone's language when it has it.
+- First-run tutorial: three short screens on measuring, refining and sharing, with a language choice.
+- Walk to measure: a GPS panel with live accuracy (Excellent, Good, Fair, Weak), pause and resume, and a Corners only mode where you press Add corner at each corner. Weak fixes are never added.
+- Field details: survey / khasra / parcel number, owner, crop and notes, shown on the field card and added to PDF reports, KML, GeoJSON and spreadsheet exports, and backups.
+- Appearance: choose Same as phone, Light or Dark.
+- Crash notes: if the app ever closes unexpectedly, the next start offers to share a short technical note (nothing is sent automatically).
+- A one-time Play Store rating prompt after a few fields have been saved.
 - Map type picker shows a picture of each type (Normal, Satellite, Terrain, Hybrid) with its icon: a live preview of the place you are looking at, with a drawn preview while offline.
 - Search suggests places as you type: your own fields and placemarks first, then towns, villages and addresses near where the map is looking, then the rest of the world. Recent searches show when the box is empty. It all uses the phone's built-in search, so it costs nothing however many people use it.
 - The app opens on the Hybrid map (satellite with roads and place names) and flies to your location, shown with the blue dot.
