@@ -84,3 +84,30 @@ data class PhotoEntity(
 )
 
 data class PhotoCount(val shapeId: Long, val count: Int)
+
+/** What a value entry is based on. */
+enum class ValueKind(val label: String) {
+    PURCHASE("Bought for"),
+    MARKET("Market price"),
+    GOVERNMENT("Government / circle rate"),
+    OFFER("Offer received"),
+    SOLD("Sold for"),
+    ESTIMATE("My estimate"),
+}
+
+/** The land price of a field on one date, kept so the value can be followed over time. */
+@Entity(tableName = "land_values", indices = [Index("shapeId")])
+data class LandValueEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val shapeId: Long,
+    /** Day the price applies to, in milliseconds. */
+    val date: Long,
+    /** Price per [rateUnit] (an AreaUnit name). */
+    val rate: Double,
+    val rateUnit: String,
+    val currency: String,
+    val kind: String = ValueKind.MARKET.name,
+    val note: String = "",
+) {
+    val valueKind get() = runCatching { ValueKind.valueOf(kind) }.getOrDefault(ValueKind.MARKET)
+}

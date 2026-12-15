@@ -55,6 +55,7 @@ import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material.icons.filled.Pentagon
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.PhotoCamera
+import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import com.fieldmate.app.geo.AreaUnit
 import com.fieldmate.app.geo.Money
 import androidx.compose.material.icons.filled.Remove
@@ -162,6 +163,9 @@ fun MapScreen(shapeId: Long?) {
     var convertOf by remember { mutableStateOf<com.fieldmate.app.data.ShapeEntity?>(null) }
     val photoCountList by remember { app.database.dao().observePhotoCounts() }
         .collectAsStateWithLifecycle(initialValue = emptyList())
+    var valueOf by remember { mutableStateOf<com.fieldmate.app.data.ShapeEntity?>(null) }
+    val allValues by remember { app.database.dao().observeAllValues() }.collectAsStateWithLifecycle(initialValue = emptyList())
+    val valuesByShape = remember(allValues) { allValues.groupBy { it.shapeId } }
     val photoCounts = remember(photoCountList) { photoCountList.associate { it.shapeId to it.count } }
     var confirmDelete by remember { mutableStateOf<com.fieldmate.app.data.ShapeEntity?>(null) }
     val placemarks by vm.placemarks.collectAsStateWithLifecycle()
@@ -470,12 +474,23 @@ fun MapScreen(shapeId: Long?) {
                                     modifier = Modifier.clickable { convertOf = selected },
                                 )
                                 Text("Perimeter  ${lengthText(selected.lengthM)}", style = MaterialTheme.typography.bodyMedium)
-                                if (settings.rate > 0) {
+                                val history = valuesByShape[selected.id].orEmpty()
+                                val sum = com.fieldmate.app.geo.ValueMath.summary(history, selected.areaSqM, settings.bighaSqFt)
+                                if (sum != null) {
+                                    Text(
+                                        "Value ${Money.format(sum.latest, settings.currency)}" +
+                                            (sum.changePct?.takeIf { history.size > 1 }?.let { "  " + com.fieldmate.app.geo.ValueMath.percent(it) } ?: ""),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.clickable { valueOf = selected },
+                                    )
+                                } else if (settings.rate > 0) {
                                     val v = Money.value(selected.areaSqM, settings.rate, settings.rateUnit, settings.bighaSqFt)
                                     Text(
                                         "Value ≈ ${Money.format(v, settings.currency)}  (${Money.format(settings.rate, settings.currency)} / ${settings.rateUnit.short})",
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.clickable { valueOf = selected },
                                     )
                                 }
                             }
@@ -487,6 +502,13 @@ fun MapScreen(shapeId: Long?) {
                         if (selected.notes.isNotBlank()) {
                             Text(selected.notes, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         }
+                        val place = rememberPlaceName(selected.latLngs)
+                        Text(
+                            "Created " + com.fieldmate.app.ui.value.shortDate(selected.createdAt) + (place?.let { " · $it" } ?: ""),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        )
                         Spacer(Modifier.height(8.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Button(onClick = { vm.startEdit(selected.id) }) {
@@ -507,6 +529,11 @@ fun MapScreen(shapeId: Long?) {
                             OutlinedButton(onClick = { photosOf = selected }) {
                                 Icon(Icons.Filled.PhotoCamera, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp))
                                 Text(if (nPhotos > 0) "Photos ($nPhotos)" else "Photos")
+                            }
+                            if (selected.shapeType == ShapeType.AREA) {
+                                OutlinedButton(onClick = { valueOf = selected }) {
+                                    Icon(Icons.AutoMirrored.Filled.TrendingUp, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Value")
+                                }
                             }
                             OutlinedButton(onClick = { cornersOf = selected }) { Text("Coordinates") }
                             var more by remember { mutableStateOf(false) }
@@ -542,6 +569,7 @@ fun MapScreen(shapeId: Long?) {
         }
     }
 
+    valueOf?.let { f -> com.fieldmate.app.ui.value.ValueHistoryDialog(field = f, onDismiss = { valueOf = null }) }
     photosOf?.let { f -> com.fieldmate.app.ui.photos.PhotosDialog(field = f, onDismiss = { photosOf = null }) }
     convertOf?.let { f ->
         com.fieldmate.app.ui.settings.UnitConverterDialog(

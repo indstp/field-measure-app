@@ -289,3 +289,27 @@ fun PlaceSearchDialog(onDismiss: () -> Unit, onPick: (PlaceResult) -> Unit) {
         dismissButton = { TextButton(onClick = onDismiss) { Text("Close") } },
     )
 }
+
+private val placeCache = HashMap<String, String?>()
+
+/** Town or area name near the middle of a shape, found once with the phone's geocoder. */
+@Composable
+fun rememberPlaceName(points: List<LatLng>): String? {
+    val context = LocalContext.current
+    if (points.isEmpty()) return null
+    val c = LatLng(points.sumOf { it.lat } / points.size, points.sumOf { it.lng } / points.size)
+    val key = String.format(Locale.US, "%.3f,%.3f", c.lat, c.lng)
+    val state = androidx.compose.runtime.produceState(placeCache[key], key) {
+        if (placeCache.containsKey(key)) { value = placeCache[key]; return@produceState }
+        value = withContext(Dispatchers.IO) {
+            runCatching {
+                if (!Geocoder.isPresent()) return@runCatching null
+                @Suppress("DEPRECATION")
+                val a = Geocoder(context, Locale.getDefault()).getFromLocation(c.lat, c.lng, 1)?.firstOrNull() ?: return@runCatching null
+                listOfNotNull(a.subLocality ?: a.locality ?: a.subAdminArea, a.adminArea).distinct().joinToString(", ").ifBlank { null }
+            }.getOrNull()
+        }
+        placeCache[key] = value
+    }
+    return state.value
+}

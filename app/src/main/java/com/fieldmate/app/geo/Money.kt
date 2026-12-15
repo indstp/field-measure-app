@@ -19,4 +19,20 @@ object Money {
         val nf = NumberFormat.getNumberInstance(locale).apply { maximumFractionDigits = if (amount < 100) 2 else 0 }
         return symbol + nf.format(amount)
     }
+
+    /** Short form for chart labels: ₹12.5 L, ₹1.2 Cr in India, 12.5K / 1.2M elsewhere. */
+    fun compact(amount: Double, symbol: String): String {
+        val a = kotlin.math.abs(amount)
+        val indian = symbol == "₹" || symbol == "Rs" || symbol == "रु"
+        val (v, suffix) = when {
+            indian && a >= 1e7 -> a / 1e7 to " Cr"
+            indian && a >= 1e5 -> a / 1e5 to " L"
+            !indian && a >= 1e9 -> a / 1e9 to "B"
+            !indian && a >= 1e6 -> a / 1e6 to "M"
+            a >= 1e3 -> a / 1e3 to "K"
+            else -> a to ""
+        }
+        val num = if (v >= 100 || suffix.isEmpty()) String.format(Locale.US, "%.0f", v) else String.format(Locale.US, "%.1f", v)
+        return (if (amount < 0) "-" else "") + symbol + num + suffix
+    }
 }

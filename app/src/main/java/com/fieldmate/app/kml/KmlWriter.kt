@@ -61,6 +61,8 @@ object KmlWriter {
         data(sb, "area_sq_m", String.format(Locale.US, "%.2f", shape.areaSqM))
         data(sb, "length_m", String.format(Locale.US, "%.2f", shape.lengthM))
         if (shape.tags.isNotBlank()) data(sb, "tags", shape.tags)
+        if (shape.createdAt > 0) data(sb, "created", iso(shape.createdAt))
+        if (shape.updatedAt > 0) data(sb, "updated", iso(shape.updatedAt))
         sb.append("</ExtendedData>\n")
 
         val coords = points.joinToString(" ") { String.format(Locale.US, "%.8f,%.8f,0", it.lng, it.lat) }
@@ -114,4 +116,7 @@ object KmlWriter {
             else -> append(c)
         }
     }
+
+    private fun iso(ms: Long): String =
+        java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssXXX", Locale.US).format(java.util.Date(ms))
 }

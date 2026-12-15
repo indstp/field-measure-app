@@ -11,6 +11,9 @@ Versions follow MAJOR.MINOR.PATCH. Every release bumps `appVersionCode` and `app
 - Scale bar that follows the zoom (metric or imperial to match your distance unit).
 - New floating map controls grouped in white rounded panels, and 3D buildings where Google has them.
 - Field photos: add pictures from the gallery or camera to any field, view them full screen, share or delete. They go into KMZ and PDF exports.
+- Land value history: record what you paid, market prices, government (circle) rates, offers or a sale for each field, by date, as a price per unit or a total. The Value screen shows the current value, the change and the growth per year, with a line chart over time and a bar chart of each change.
+- My land value (chart button in My files): total value of all your fields, how it changed over time, and each field's share.
+- The field card shows when the field was created and the nearest town. Exports (KML/KMZ) now carry created and updated dates, and backups include value history.
 - Land value: set a price per unit (any of the 48 units, any currency) to see an estimated value on each field and in PDF reports.
 - Area converter: convert any amount between all 48 units, from Settings or a field's menu. The field card also shows the area in other common units.
 - Back up everything (fields, folders, placemarks, photos) to one file and restore it on any phone.

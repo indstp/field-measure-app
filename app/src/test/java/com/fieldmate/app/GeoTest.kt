@@ -73,4 +73,20 @@ class GeoTest {
         val pms = com.fieldmate.app.formats.cornerPlacemarks(shape, taken)
         assertEquals(listOf("2", "3"), pms.map { it.name })
     }
+
+    @Test
+    fun valueGrowth() {
+        val day = 24L * 3600 * 1000
+        fun e(id: Long, shape: Long, d: Long, rate: Double) = com.fieldmate.app.data.LandValueEntity(
+            id = id, shapeId = shape, date = d * day, rate = rate, rateUnit = "HECTARE", currency = "₹",
+        )
+        val list = listOf(e(1, 1, 0, 100.0), e(2, 1, 730, 121.0))
+        val s = com.fieldmate.app.geo.ValueMath.summary(list, 20000.0, 27000.0)!!
+        assertEquals(200.0, s.first, 1e-9)
+        assertEquals(242.0, s.latest, 1e-9)
+        assertEquals(0.21, s.changePct!!, 1e-9)
+        assertEquals(0.10, s.perYear!!, 0.001)
+        val p = com.fieldmate.app.geo.ValueMath.portfolio(list + e(3, 2, 365, 50.0), { 10000.0 }, 27000.0)
+        assertEquals(listOf(100.0, 150.0, 171.0), p.map { it.second })
+    }
 }

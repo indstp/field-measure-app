@@ -33,6 +33,7 @@ class Backup(private val context: Context, private val dao: FieldDao, private va
         val ids = shapes.map { it.id }
         val pms = if (ids.isEmpty()) emptyList() else dao.getPlacemarks(ids)
         val pics = dao.getAllPhotos()
+        val values = if (ids.isEmpty()) emptyList() else dao.getValues(ids)
         val json = JSONObject()
             .put("app", "FieldMate").put("backupVersion", 1).put("createdAt", System.currentTimeMillis())
             .put("folders", JSONArray(folders.map { JSONObject().put("id", it.id).put("name", it.name).put("createdAt", it.createdAt) }))
@@ -45,6 +46,10 @@ class Backup(private val context: Context, private val dao: FieldDao, private va
             .put("placemarks", JSONArray(pms.map { p ->
                 JSONObject().put("shapeId", p.shapeId).put("name", p.name).put("lat", p.lat).put("lng", p.lng)
                     .put("sortOrder", p.sortOrder).put("cornerIndex", p.cornerIndex ?: JSONObject.NULL).put("notes", p.notes)
+            }))
+            .put("values", JSONArray(values.map { v ->
+                JSONObject().put("shapeId", v.shapeId).put("date", v.date).put("rate", v.rate).put("rateUnit", v.rateUnit)
+                    .put("currency", v.currency).put("kind", v.kind).put("note", v.note)
             }))
             .put("photos", JSONArray(pics.map { p ->
                 JSONObject().put("shapeId", p.shapeId).put("fileName", p.fileName).put("caption", p.caption).put("createdAt", p.createdAt)
@@ -123,6 +128,18 @@ class Backup(private val context: Context, private val dao: FieldDao, private va
                 )
             }
             if (items.isNotEmpty()) dao.insertPlacemarks(items)
+        }
+
+        root.optJSONArray("values")?.let { arr ->
+            val items = (0 until arr.length()).mapNotNull { i ->
+                val o = arr.getJSONObject(i)
+                val sid = shapeMap[o.getLong("shapeId")] ?: return@mapNotNull null
+                LandValueEntity(
+                    shapeId = sid, date = o.getLong("date"), rate = o.getDouble("rate"), rateUnit = o.getString("rateUnit"),
+                    currency = o.optString("currency"), kind = o.optString("kind", ValueKind.MARKET.name), note = o.optString("note"),
+                )
+            }
+            if (items.isNotEmpty()) dao.insertValues(items)
         }
 
         var photoCount = 0

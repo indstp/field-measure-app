@@ -26,6 +26,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.CreateNewFolder
@@ -109,6 +110,8 @@ fun LibraryScreen(onOpenShape: (Long) -> Unit) {
 
     var dialog by remember { mutableStateOf<LibDialog?>(null) }
     var showFilter by remember { mutableStateOf(false) }
+    var showPortfolio by remember { mutableStateOf(false) }
+    if (showPortfolio) com.fieldmate.app.ui.value.PortfolioDialog(onDismiss = { showPortfolio = false })
     var pendingSaveIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
     var pendingSaveFormat by remember { mutableStateOf(ExportFormat.KML) }
     var pendingSaveOptions by remember { mutableStateOf(com.fieldmate.app.formats.PlacemarkOptions()) }
@@ -146,6 +149,9 @@ fun LibraryScreen(onOpenShape: (Long) -> Unit) {
                 TopAppBar(
                     title = { Text("My files (${state.totalCount})") },
                     actions = {
+                        IconButton(onClick = { showPortfolio = true }) {
+                            Icon(Icons.AutoMirrored.Filled.TrendingUp, contentDescription = "My land value")
+                        }
                         IconButton(onClick = { importLauncher.launch(arrayOf("*/*")) }) {
                             Icon(Icons.Filled.FileOpen, contentDescription = "Import KML or KMZ")
                         }
