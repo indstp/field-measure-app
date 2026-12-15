@@ -5,7 +5,7 @@ Versions follow MAJOR.MINOR.PATCH. Every release bumps `appVersionCode` and `app
 
 ## 0.5.0 — 2026-12-15
 ### Added
-- Languages: Hindi, Nepali, Bengali, Spanish, Portuguese and French, chosen in Settings or on the first screen. The app follows the phone's language when it has it.
+- 18 languages, chosen in Settings or on the first screen: English, Hindi, Punjabi, Marathi, Gujarati, Bengali, Odia, Telugu, Tamil, Kannada, Urdu (right to left), Nepali, Spanish, Portuguese, French, Indonesian, Vietnamese and Swahili. The app follows the phone's language when it has it.
 - First-run tutorial: three short screens on measuring, refining and sharing, with a language choice.
 - Walk to measure: a GPS panel with live accuracy (Excellent, Good, Fair, Weak), pause and resume, and a Corners only mode where you press Add corner at each corner. Weak fixes are never added.
 - Field details: survey / khasra / parcel number, owner, crop and notes, shown on the field card and added to PDF reports, KML, GeoJSON and spreadsheet exports, and backups.

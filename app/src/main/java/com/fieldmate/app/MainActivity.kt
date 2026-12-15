@@ -52,6 +52,9 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) handleIncoming(intent)
         setContent {
             val appSettings by (application as FieldMateApp).settings.settings.collectAsStateWithLifecycle()
+            val direction = if (com.fieldmate.app.i18n.I18n.isRtl) androidx.compose.ui.unit.LayoutDirection.Rtl
+                else androidx.compose.ui.unit.LayoutDirection.Ltr
+            androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides direction) {
             FieldMateTheme(appSettings.theme) {
                 Box {
                     AppRoot()
@@ -78,6 +81,7 @@ class MainActivity : ComponentActivity() {
                     }
                     if (savedInstanceState == null) WelcomeOverlay()
                 }
+            }
             }
         }
     }

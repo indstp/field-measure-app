@@ -10,7 +10,7 @@ class TranslationsTest {
     fun translationFilesAreComplete() {
         val dir = listOf(File("src/main/assets/i18n"), File("app/src/main/assets/i18n")).first { it.isDirectory }
         val files = dir.listFiles { f -> f.name.endsWith(".tsv") }!!.toList()
-        assertTrue("expected 6 languages", files.size >= 6)
+        assertTrue("expected 17 translations", files.size >= 17)
         files.forEach { f ->
             val pairs = f.readLines().filter { it.isNotBlank() && !it.startsWith("#") }
             pairs.forEach { line ->

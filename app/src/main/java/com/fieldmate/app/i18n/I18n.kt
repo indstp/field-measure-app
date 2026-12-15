@@ -16,12 +16,29 @@ object I18n {
     val LANGUAGES = listOf(
         "en" to "English",
         "hi" to "हिन्दी (Hindi)",
-        "ne" to "नेपाली (Nepali)",
+        "pa" to "ਪੰਜਾਬੀ (Punjabi)",
+        "mr" to "मराठी (Marathi)",
+        "gu" to "ગુજરાતી (Gujarati)",
         "bn" to "বাংলা (Bengali)",
+        "or" to "ଓଡ଼ିଆ (Odia)",
+        "te" to "తెలుగు (Telugu)",
+        "ta" to "தமிழ் (Tamil)",
+        "kn" to "ಕನ್ನಡ (Kannada)",
+        "ur" to "اردو (Urdu)",
+        "ne" to "नेपाली (Nepali)",
         "es" to "Español (Spanish)",
         "pt" to "Português (Portuguese)",
         "fr" to "Français (French)",
+        "id" to "Bahasa Indonesia (Indonesian)",
+        "vi" to "Tiếng Việt (Vietnamese)",
+        "sw" to "Kiswahili (Swahili)",
     )
+
+    /** Languages written right to left. */
+    private val RTL = setOf("ur")
+
+    /** True when the chosen language is written right to left (screens are mirrored). */
+    val isRtl: Boolean get() = lang in RTL
 
     var lang by mutableStateOf("en")
         private set
@@ -35,7 +52,7 @@ object I18n {
 
     /** Switches language; "" follows the phone's language when FieldMate has it, otherwise English. */
     fun apply(chosen: String) {
-        val code = chosen.ifBlank { Locale.getDefault().language }.let { c -> if (LANGUAGES.any { it.first == c }) c else "en" }
+        val code = chosen.ifBlank { Locale.getDefault().language.let { if (it == "in") "id" else it } }.let { c -> if (LANGUAGES.any { it.first == c }) c else "en" }
         if (code != "en") table(code)
         lang = code
     }
