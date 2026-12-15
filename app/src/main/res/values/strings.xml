@@ -1,3 +1,6 @@
 <resources>
     <string name="app_name">FieldMate</string>
+    <!-- Name under the launcher icon. Short enough to fit on two lines. -->
+    <string name="launcher_name">FieldMate Area Measure</string>
+    <string name="tagline">Your field companion</string>
 </resources>

@@ -51,4 +51,26 @@ class GeoTest {
         assertTrue(kml.contains("<Polygon>"))
         assertEquals(0xFF2E7D32.toInt(), KmlWriter.parseKmlColor("ff327d2e"))
     }
+
+    @Test
+    fun worldUnitsConvert() {
+        assertEquals(1.0, Units.convertArea(1600.0, AreaUnit.RAI, 27000.0), 1e-9)
+        assertEquals(1.0, Units.convertArea(10000.0, AreaUnit.HECTARE, 27000.0), 1e-9)
+        assertEquals(20.0, Units.convertArea(AreaUnit.KANAL.sqM!!, AreaUnit.MARLA, 27000.0), 1e-6)
+        assertEquals(1.0, Units.convertArea(AreaUnit.GUNTHA.sqM!! * 40, AreaUnit.ACRE, 27000.0), 1e-6)
+        assertEquals(AreaUnit.HECTARE, Units.defaultAreaUnit("DE"))
+        assertEquals(AreaUnit.ACRE, Units.defaultAreaUnit("in"))
+    }
+
+    @Test
+    fun cornerPlacemarksSkipTakenCorners() {
+        val shape = com.fieldmate.app.data.ShapeEntity(
+            id = 7, name = "F", notes = "", type = "AREA",
+            points = "77.0,28.0 77.001,28.0 77.001,28.001", color = 0, folderId = null,
+            createdAt = 0, updatedAt = 0,
+        )
+        val taken = listOf(com.fieldmate.app.data.PlacemarkEntity(id = 1, shapeId = 7, name = "A", lat = 28.0, lng = 77.0, sortOrder = 1, cornerIndex = 0))
+        val pms = com.fieldmate.app.formats.cornerPlacemarks(shape, taken)
+        assertEquals(listOf("2", "3"), pms.map { it.name })
+    }
 }

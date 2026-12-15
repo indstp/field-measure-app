@@ -34,6 +34,15 @@ import com.fieldmate.app.BuildConfig
 import com.fieldmate.app.FieldMateApp
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.Switch
 import com.fieldmate.app.geo.AreaUnit
 import com.fieldmate.app.geo.BighaPreset
 import com.fieldmate.app.geo.DistanceUnit
@@ -54,9 +63,22 @@ fun SettingsScreen() {
                 .padding(16.dp)
         ) {
             Section("Area unit")
-            AreaUnit.entries.forEach { u ->
-                Choice(u.label, settings.areaUnit == u) { app.settings.update { it.copy(areaUnit = u) } }
-            }
+            Text(
+                "Units from around the world. Tap to change.",
+                style = MaterialTheme.typography.bodySmall,
+            )
+            var pickArea by remember { mutableStateOf(false) }
+            ListItem(
+                headlineContent = { Text(settings.areaUnit.label) },
+                supportingContent = { Text(settings.areaUnit.region.label) },
+                trailingContent = { Icon(Icons.Filled.ArrowDropDown, contentDescription = null) },
+                modifier = Modifier.clickable { pickArea = true },
+            )
+            if (pickArea) AreaUnitPicker(
+                current = settings.areaUnit,
+                onDismiss = { pickArea = false },
+                onPick = { u -> app.settings.update { it.copy(areaUnit = u) }; pickArea = false },
+            )
             HorizontalDivider(Modifier.padding(vertical = 12.dp))
 
             Section("Distance unit")
@@ -65,6 +87,7 @@ fun SettingsScreen() {
             }
             HorizontalDivider(Modifier.padding(vertical = 12.dp))
 
+            if (settings.areaUnit == AreaUnit.BIGHA) {
             Section("Bigha size")
             Text(
                 "A bigha is a different size in each region. Pick yours, or type the size in square feet.",
@@ -86,10 +109,32 @@ fun SettingsScreen() {
                 modifier = Modifier.fillMaxWidth(),
             )
             HorizontalDivider(Modifier.padding(vertical = 12.dp))
+            }
+
+            Section("Placemarks")
+            Row(
+                Modifier.fillMaxWidth().clickable {
+                    app.settings.update { it.copy(autoCornerNumbers = !it.autoCornerNumbers) }
+                },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text("Number corners automatically")
+                    Text(
+                        "When you save a field, put placemarks 1, 2, 3… on its corners. Exports also offer numbered corners.",
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+                Switch(
+                    checked = settings.autoCornerNumbers,
+                    onCheckedChange = { v -> app.settings.update { it.copy(autoCornerNumbers = v) } },
+                )
+            }
+            HorizontalDivider(Modifier.padding(vertical = 12.dp))
 
             Section("About")
             Text(
-                "FieldMate measures land on the map and keeps your KML files organised. " +
+                "FieldMate – your field companion. It measures land on the map and keeps your KML files organised. " +
                     "Everything is stored on this phone. Maps by Google.",
                 style = MaterialTheme.typography.bodyMedium,
             )
@@ -124,6 +169,40 @@ fun SettingsScreen() {
             }
         }
     }
+}
+
+@Composable
+private fun AreaUnitPicker(current: AreaUnit, onDismiss: () -> Unit, onPick: (AreaUnit) -> Unit) {
+    var query by remember { mutableStateOf("") }
+    val groups = AreaUnit.entries.filter { it.matches(query) }.groupBy { it.region }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Area unit") },
+        text = {
+            Column {
+                OutlinedTextField(
+                    value = query, onValueChange = { query = it },
+                    placeholder = { Text("Search, e.g. kanal, rai, Brazil") },
+                    singleLine = true, modifier = Modifier.fillMaxWidth(),
+                )
+                LazyColumn(Modifier.heightIn(max = 440.dp).padding(top = 8.dp)) {
+                    groups.forEach { (region, units) ->
+                        item(key = "h" + region.name) {
+                            Text(
+                                region.label, style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.padding(top = 10.dp, bottom = 2.dp),
+                            )
+                        }
+                        items(units, key = { it.name }) { u -> Choice(u.label, u == current) { onPick(u) } }
+                    }
+                    if (groups.isEmpty()) item { Text("No unit matches \"$query\".") }
+                }
+            }
+        },
+        confirmButton = {},
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Close") } },
+    )
 }
 
 @Composable

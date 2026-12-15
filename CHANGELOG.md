@@ -3,6 +3,18 @@
 All notable changes to FieldMate are listed here. Newest first.
 Versions follow MAJOR.MINOR.PATCH. Every release bumps `appVersionCode` and `appVersionName` in `app/build.gradle.kts`.
 
+## 0.4.0 — 2026-12-15
+### Added
+- 48 area units from around the world (South Asia, East & Southeast Asia, Middle East & Africa, Europe, Americas) with a searchable picker, plus yards, chains and nautical miles for distance. New installs start in acres or hectares depending on the phone's country.
+- "Number corners automatically" setting: saving a field puts placemarks 1, 2, 3… on its corners.
+- "Number all corners" in the field's More menu.
+- Export or save with a numbered placemark on every corner, from the share dialog or the field's Coordinates list.
+- Tagline "Your field companion" on the welcome screen. The launcher name is now "FieldMate Area Measure".
+### Fixed
+- My files sometimes stayed on the map after opening a field from it.
+### Changed
+- Bigha size settings only show when Bigha is the chosen unit.
+
 ## 0.3.0 — 2026-12-15
 ### Added
 - Splash screen, new logo (with themed icon support) and brand colours.

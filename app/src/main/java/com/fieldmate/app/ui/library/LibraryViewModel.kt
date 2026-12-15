@@ -9,6 +9,7 @@ import com.fieldmate.app.data.ShapeEntity
 import com.fieldmate.app.data.ShapeType
 import com.fieldmate.app.data.Tags
 import com.fieldmate.app.formats.ExportFormat
+import com.fieldmate.app.formats.PlacemarkOptions
 import com.fieldmate.app.formats.FileTransfer
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -236,17 +237,17 @@ class LibraryViewModel(private val dao: FieldDao, private val transfer: FileTran
         if (filters.value.filter == FolderFilter.In(id)) setFilter(FolderFilter.All)
     }
 
-    fun share(ids: Collection<Long>, format: ExportFormat, separate: Boolean, includePlacemarks: Boolean = true) = viewModelScope.launch {
+    fun share(ids: Collection<Long>, format: ExportFormat, separate: Boolean, placemarks: PlacemarkOptions = PlacemarkOptions()) = viewModelScope.launch {
         try {
-            transfer.share(transfer.export(ids.toList(), format, separate, includePlacemarks))
+            transfer.share(transfer.export(ids.toList(), format, separate, placemarks))
         } catch (e: Exception) {
             _message.value = "Could not share: ${e.message}"
         }
     }
 
-    fun saveToDevice(uri: Uri, ids: Collection<Long>, format: ExportFormat) = viewModelScope.launch {
+    fun saveToDevice(uri: Uri, ids: Collection<Long>, format: ExportFormat, placemarks: PlacemarkOptions = PlacemarkOptions()) = viewModelScope.launch {
         try {
-            transfer.saveTo(uri, ids.toList(), format)
+            transfer.saveTo(uri, ids.toList(), format, placemarks)
             _message.value = "Saved ${ids.size} item(s) to file"
         } catch (e: Exception) {
             _message.value = "Could not save: ${e.message}"

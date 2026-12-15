@@ -67,7 +67,8 @@ fun WelcomeOverlay() {
                 AnimatedVisibility(showText, enter = fadeIn(tween(500)) + scaleIn(tween(500), initialScale = 0.9f)) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text("FieldMate", color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.Bold)
-                        Text("Measure land · Manage KML", color = Color(0xCCFFFFFF), fontSize = 16.sp)
+                        Text("Your field companion", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Medium)
+                        Text("Measure land · Mark corners · Manage KML", color = Color(0xB3FFFFFF), fontSize = 13.sp)
                     }
                 }
             }
