@@ -154,6 +154,7 @@ fun MapScreen(shapeId: Long?) {
     var showMerge by remember { mutableStateOf(false) }
     var editingPm by remember { mutableStateOf<com.fieldmate.app.data.PlacemarkEntity?>(null) }
     var sharePlacemarks by remember { mutableStateOf(false) }
+    var confirmClearPm by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf<com.fieldmate.app.data.ShapeEntity?>(null) }
     val placemarks by vm.placemarks.collectAsStateWithLifecycle()
 
@@ -240,6 +241,9 @@ fun MapScreen(shapeId: Long?) {
         if (state.points.isEmpty()) vm.cancelEdit() else confirmDiscard = true
     }
     BackHandler(enabled = !state.editing && state.selectedShapeId != null) { vm.selectShape(null) }
+    // Back leaves a tool (placemarks, split) before anything else.
+    BackHandler(enabled = state.tool == MapTool.PLACEMARKS) { vm.finishPlacemarks() }
+    BackHandler(enabled = state.tool == MapTool.SPLIT) { vm.cancelTool() }
 
     val areaText: (Double) -> String = { Units.formatArea(it, settings.areaUnit, settings.bighaSqFt) }
     val lengthText: (Double) -> String = { Units.formatDistance(it, settings.distanceUnit) }
@@ -367,7 +371,9 @@ fun MapScreen(shapeId: Long?) {
             onFitAll = if (state.editing) null else ({ vm.fitAll() }),
             onZoomIn = { holder.zoomIn() },
             onZoomOut = { holder.zoomOut() },
-            modifier = Modifier.align(Alignment.CenterEnd),
+            // Tool panels sit at the bottom, so the buttons move to the top to stay clear of them.
+            modifier = if (state.tool == MapTool.PLACEMARKS) Modifier.align(Alignment.TopEnd).statusBarsPadding()
+            else Modifier.align(Alignment.CenterEnd),
         )
 
         if (state.editing) {
@@ -406,11 +412,13 @@ fun MapScreen(shapeId: Long?) {
                 onAddByTap = vm::setPlacemarkAddByTap,
                 onNumberCorners = vm::numberCorners,
                 onRenumber = { vm.renumberPlacemarks() },
-                onClear = vm::clearPlacemarks,
+                onClear = { confirmClearPm = true },
+                onUndo = { vm.undoPlacemark() },
+                onFocus = { pm -> holder.goTo(LatLng(pm.lat, pm.lng), 19f) },
                 onEdit = { editingPm = it },
                 onDelete = { vm.deletePlacemark(it) },
                 onShare = { sharePlacemarks = true },
-                onDone = vm::cancelTool,
+                onDone = vm::finishPlacemarks,
                 modifier = Modifier.align(Alignment.BottomCenter),
             )
         } else if (state.inspect != null) {
@@ -500,6 +508,16 @@ fun MapScreen(shapeId: Long?) {
                 )
             }
         }
+    }
+
+    if (confirmClearPm) {
+        AlertDialog(
+            onDismissRequest = { confirmClearPm = false },
+            title = { Text("Clear all placemarks?") },
+            text = { Text("All ${placemarks.size} placemarks of this field will be removed.") },
+            confirmButton = { TextButton(onClick = { vm.clearPlacemarks(); confirmClearPm = false }) { Text("Clear all") } },
+            dismissButton = { TextButton(onClick = { confirmClearPm = false }) { Text("Cancel") } },
+        )
     }
 
     if (showSearch) {

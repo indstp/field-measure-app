@@ -10,6 +10,7 @@ Versions follow MAJOR.MINOR.PATCH. Every release bumps `appVersionCode` and `app
 - Search bar on the map: find a village, town or address, or type coordinates, and fly there with a pin.
 - Scale bar that follows the zoom (metric or imperial to match your distance unit).
 - New floating map controls grouped in white rounded panels, and 3D buildings where Google has them.
+- Placemarks panel: "All corners" numbers every corner, then each tap on the map adds the next number. Undo, Clear all (with a check), a list you can show or hide, tap a list item to fly to it, Save to finish, and the phone's Back button leaves the panel. Map buttons move to the top so they don't cover it.
 
 ## 0.4.0 — 2026-12-15
 ### Added

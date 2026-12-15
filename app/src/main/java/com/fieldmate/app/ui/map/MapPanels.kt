@@ -29,6 +29,10 @@ import androidx.compose.material.icons.filled.ContentCut
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.FormatListNumbered
+import androidx.compose.material.icons.filled.DeleteSweep
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Place
@@ -284,6 +288,7 @@ fun SplitPanel(fieldName: String, points: Int, onUndo: () -> Unit, onCancel: () 
 }
 
 /** Bottom panel for adding, naming and sharing placemarks of a field. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun PlacemarkPanel(
     field: ShapeEntity,
@@ -293,6 +298,8 @@ fun PlacemarkPanel(
     onNumberCorners: () -> Unit,
     onRenumber: () -> Unit,
     onClear: () -> Unit,
+    onUndo: () -> Unit,
+    onFocus: (PlacemarkEntity) -> Unit,
     onEdit: (PlacemarkEntity) -> Unit,
     onDelete: (Long) -> Unit,
     onShare: () -> Unit,
@@ -300,42 +307,60 @@ fun PlacemarkPanel(
     modifier: Modifier = Modifier,
 ) {
     var menu by remember { mutableStateOf(false) }
+    var showList by remember { mutableStateOf(false) }
+    val nextNumber = (placemarks.mapNotNull { it.name.trim().toIntOrNull() }.maxOrNull() ?: 0) + 1
     Card(modifier.padding(10.dp).fillMaxWidth()) {
         Column(Modifier.padding(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("Placemarks", style = MaterialTheme.typography.titleMedium)
-                    Text("${field.name} · ${placemarks.size}", style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text("Placemarks · ${placemarks.size}", style = MaterialTheme.typography.titleMedium)
+                    Text(field.name, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 IconButton(onClick = onShare, enabled = placemarks.isNotEmpty()) { Icon(Icons.Filled.Share, "Share placemarks") }
                 androidx.compose.foundation.layout.Box {
                     IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, "More") }
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                         DropdownMenuItem(text = { Text("Renumber 1, 2, 3…") }, onClick = { menu = false; onRenumber() })
-                        DropdownMenuItem(text = { Text("Delete all placemarks") }, onClick = { menu = false; onClear() })
                     }
                 }
-                Button(onClick = onDone) { Text("Done") }
+                Button(onClick = onDone) { Text("Save") }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(vertical = 6.dp)) {
+            androidx.compose.foundation.layout.FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.padding(vertical = 4.dp),
+            ) {
                 if (field.shapeType != ShapeType.POINT) {
                     OutlinedButton(onClick = onNumberCorners) {
-                        Icon(Icons.Filled.FormatListNumbered, null, Modifier.size(18.dp)); Spacer(Modifier.width(4.dp)); Text("Number corners")
+                        Icon(Icons.Filled.FormatListNumbered, null, Modifier.size(18.dp)); Spacer(Modifier.width(4.dp)); Text("All corners")
                     }
                 }
                 FilterChip(
                     selected = addByTap, onClick = { onAddByTap(!addByTap) },
-                    label = { Text("Tap map to add") },
+                    label = { Text(if (addByTap) "Tap map: adds $nextNumber" else "Tap map to add") },
                     leadingIcon = { Icon(Icons.Filled.TouchApp, null, Modifier.size(18.dp)) },
                 )
+                OutlinedButton(onClick = onUndo, enabled = placemarks.isNotEmpty()) {
+                    Icon(Icons.AutoMirrored.Filled.Undo, null, Modifier.size(18.dp)); Spacer(Modifier.width(4.dp)); Text("Undo")
+                }
+                OutlinedButton(onClick = onClear, enabled = placemarks.isNotEmpty()) {
+                    Icon(Icons.Filled.DeleteSweep, null, Modifier.size(18.dp)); Spacer(Modifier.width(4.dp)); Text("Clear all")
+                }
             }
             if (placemarks.isEmpty()) {
-                Text("Number every corner, or tap the map to drop a placemark. Long-press a pin to drag it.",
-                    style = MaterialTheme.typography.bodySmall)
+                Text(
+                    "Tap \"All corners\" to number every corner, then tap the map to add more points. " +
+                        "Numbers carry on from the last one. Long-press a pin to drag it.",
+                    style = MaterialTheme.typography.bodySmall,
+                )
             } else {
-                LazyColumn(Modifier.heightIn(max = 170.dp)) {
+                TextButton(onClick = { showList = !showList }) {
+                    Icon(if (showList) Icons.Filled.ExpandMore else Icons.Filled.ExpandLess, null, Modifier.size(18.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text(if (showList) "Hide list" else "Show list (${placemarks.size})")
+                }
+                if (showList) LazyColumn(Modifier.heightIn(max = 200.dp)) {
                     itemsIndexed(placemarks, key = { _, pm -> pm.id }) { _, pm ->
-                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable { onEdit(pm) }) {
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable { onFocus(pm) }) {
                             Column(Modifier.weight(1f).padding(vertical = 4.dp)) {
                                 Text(pm.name, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 Text(CoordFormat.decimal(LatLng(pm.lat, pm.lng)), style = MaterialTheme.typography.bodySmall,

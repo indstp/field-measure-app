@@ -208,6 +208,7 @@ class MapViewModel(private val dao: FieldDao, private val transfer: FileTransfer
             _state.update {
                 MapState(
                     tool = MapTool.PLACEMARKS, placemarkShape = shape, selectedShapeId = shape.id,
+                    placemarkAddByTap = true,
                     fitRequest = it.fitRequest + 1, fitPoints = shape.latLngs,
                 )
             }
@@ -268,6 +269,20 @@ class MapViewModel(private val dao: FieldDao, private val transfer: FileTransfer
     fun clearPlacemarks() {
         val shape = _state.value.placemarkShape ?: return
         viewModelScope.launch { dao.deletePlacemarksForShapes(listOf(shape.id)) }
+    }
+
+    /** Removes the most recently added placemark. */
+    fun undoPlacemark() = viewModelScope.launch {
+        placemarks.value.maxByOrNull { it.id }?.let { dao.deletePlacemark(it.id) }
+    }
+
+    /** Leaves placemark mode. Placemarks are stored as soon as they are added, so this just confirms it. */
+    fun finishPlacemarks() {
+        val n = placemarks.value.size
+        _state.update {
+            it.copy(tool = MapTool.NONE, splitLine = emptyList(), placemarkShape = null,
+                message = if (n == 0) null else "Saved $n placemark(s)")
+        }
     }
 
     /** Numbers placemarks 1, 2, 3… in their current order. */
