@@ -23,5 +23,9 @@
 2. In Play Console, create the app, complete the store listing (suggested title "FieldMate: Area Measure & KML", short description "Your field companion: measure land, mark corners and manage KML files."), content rating, data safety form (location is used on device only, no data collected by the developer) and the privacy policy link (`PRIVACY.md` on GitHub).
 3. Upload the `.aab` to the **Internal testing** track first, then Closed testing, then Production. New personal developer accounts must run a closed test with at least 12 testers for 14 days before production.
 
+## Platform requirements
+- New apps and updates must target the Android API level Google Play requires (API 36 from 31 August 2026). `compileSdk`/`targetSdk` are 36.
+- New personal developer accounts need a closed test with at least 12 testers opted in for 14 days in a row before production.
+
 ## Ads (later)
 AdMob is not added yet. When it is: add the AdMob app ID to the manifest from a secret (like the Maps key), use test ad units in debug builds, show the Google consent form (UMP) for users in the EEA/UK, update `PRIVACY.md`, and update the Play data safety form.

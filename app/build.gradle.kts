@@ -24,12 +24,12 @@ val appVersionName = "0.5.0"
 
 android {
     namespace = "com.fieldmate.app"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.fieldmate.app"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         versionCode = appVersionCode
         versionName = appVersionName
         manifestPlaceholders["MAPS_API_KEY"] = mapsApiKey
