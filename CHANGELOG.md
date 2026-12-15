@@ -17,6 +17,7 @@ Versions follow MAJOR.MINOR.PATCH. Every release bumps `appVersionCode` and `app
 - My land value (chart button in My files): total value of all your fields, how it changed over time, and each field's share.
 - The field card shows when the field was created and the nearest town. Exports (KML/KMZ) now carry created and updated dates, and backups include value history.
 - Land value: the currency starts as your phone's region's currency, and you can pick any world currency from a searchable list. Numbers are grouped the local way.
+- Land value: when the phone is online, FieldMate downloads today's exchange rates (free, once or twice a day) and converts prices saved in another currency into the one you chose. The last rates are kept for offline use, and the value screen shows their date. Rates by ExchangeRate-API.
 - Land value: set a price per unit (any of the 48 units, any currency) to see an estimated value on each field and in PDF reports.
 - Area converter: convert any amount between all 48 units, from Settings or a field's menu. The field card also shows the area in other common units.
 - Back up everything (fields, folders, placemarks, photos) to one file and restore it on any phone.

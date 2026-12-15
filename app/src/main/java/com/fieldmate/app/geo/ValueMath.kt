@@ -10,8 +10,9 @@ object ValueMath {
     fun unitOf(e: LandValueEntity): AreaUnit = runCatching { AreaUnit.valueOf(e.rateUnit) }.getOrDefault(AreaUnit.ACRE)
 
     /** Value of the whole field for one entry. */
-    fun total(e: LandValueEntity, areaSqM: Double, bighaSqFt: Double): Double =
-        Money.value(areaSqM, e.rate, unitOf(e), bighaSqFt)
+    /** [rateOf] lets callers convert the stored price, for example into another currency. */
+    fun total(e: LandValueEntity, areaSqM: Double, bighaSqFt: Double, rateOf: (LandValueEntity) -> Double = { it.rate }): Double =
+        Money.value(areaSqM, rateOf(e), unitOf(e), bighaSqFt)
 
     data class Summary(
         val first: Double,
@@ -24,11 +25,16 @@ object ValueMath {
         val years: Double,
     )
 
-    fun summary(entries: List<LandValueEntity>, areaSqM: Double, bighaSqFt: Double): Summary? {
+    fun summary(
+        entries: List<LandValueEntity>,
+        areaSqM: Double,
+        bighaSqFt: Double,
+        rateOf: (LandValueEntity) -> Double = { it.rate },
+    ): Summary? {
         if (entries.isEmpty()) return null
         val sorted = entries.sortedWith(compareBy({ it.date }, { it.id }))
-        val first = total(sorted.first(), areaSqM, bighaSqFt)
-        val latest = total(sorted.last(), areaSqM, bighaSqFt)
+        val first = total(sorted.first(), areaSqM, bighaSqFt, rateOf)
+        val latest = total(sorted.last(), areaSqM, bighaSqFt, rateOf)
         val years = (sorted.last().date - sorted.first().date) / YEAR_MS
         val pct = if (first > 0) (latest - first) / first else null
         val perYear = if (first > 0 && latest > 0 && years >= 0.08) (latest / first).pow(1 / years) - 1 else null
@@ -43,13 +49,14 @@ object ValueMath {
         entries: List<LandValueEntity>,
         areaOf: (Long) -> Double?,
         bighaSqFt: Double,
+        rateOf: (LandValueEntity) -> Double = { it.rate },
     ): List<Pair<Long, Double>> {
         val sorted = entries.sortedWith(compareBy({ it.date }, { it.id }))
         val latestByField = HashMap<Long, Double>()
         val out = ArrayList<Pair<Long, Double>>()
         for (e in sorted) {
             val area = areaOf(e.shapeId) ?: continue
-            latestByField[e.shapeId] = total(e, area, bighaSqFt)
+            latestByField[e.shapeId] = total(e, area, bighaSqFt, rateOf)
             val sum = latestByField.values.sum()
             if (out.isNotEmpty() && out.last().first == e.date) out[out.size - 1] = e.date to sum else out += e.date to sum
         }

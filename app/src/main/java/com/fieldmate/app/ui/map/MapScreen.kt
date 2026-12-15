@@ -166,6 +166,7 @@ fun MapScreen(shapeId: Long?) {
     var valueOf by remember { mutableStateOf<com.fieldmate.app.data.ShapeEntity?>(null) }
     val allValues by remember { app.database.dao().observeAllValues() }.collectAsStateWithLifecycle(initialValue = emptyList())
     val valuesByShape = remember(allValues) { allValues.groupBy { it.shapeId } }
+    val fxRates by app.fx.rates.collectAsStateWithLifecycle()
     val photoCounts = remember(photoCountList) { photoCountList.associate { it.shapeId to it.count } }
     var confirmDelete by remember { mutableStateOf<com.fieldmate.app.data.ShapeEntity?>(null) }
     val placemarks by vm.placemarks.collectAsStateWithLifecycle()
@@ -476,7 +477,7 @@ fun MapScreen(shapeId: Long?) {
                                 )
                                 Text("Perimeter  ${lengthText(selected.lengthM)}", style = MaterialTheme.typography.bodyMedium)
                                 val history = valuesByShape[selected.id].orEmpty()
-                                val sum = com.fieldmate.app.geo.ValueMath.summary(history, selected.areaSqM, settings.bighaSqFt)
+                                val sum = com.fieldmate.app.geo.ValueMath.summary(history, selected.areaSqM, settings.bighaSqFt, fxRates.rateIn(settings.currencyCode))
                                 if (sum != null) {
                                     Text(
                                         "Value ${Money.format(sum.latest, settings.currency)}" +

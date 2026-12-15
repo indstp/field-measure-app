@@ -129,7 +129,14 @@ fun SettingsScreen() {
                 }
                 if (pickCurrency) CurrencyPicker(
                     onDismiss = { pickCurrency = false },
-                    onPick = { sym -> app.settings.update { it.copy(currency = sym) }; pickCurrency = false },
+                    onPick = { sym, code ->
+                        // Keep the default price meaningful: convert it too when today's rates are known.
+                        val fx = app.fx.rates.value
+                        val r = if (settings.rate > 0) fx.convert(settings.rate, settings.currencyCode, code) ?: settings.rate else settings.rate
+                        app.settings.update { it.copy(currency = sym, currencyCode = code, rate = r) }
+                        if (r > 0) rateText = java.math.BigDecimal(r).setScale(2, java.math.RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
+                        pickCurrency = false
+                    },
                 )
                 androidx.compose.foundation.layout.Spacer(Modifier.width(8.dp))
                 OutlinedTextField(
@@ -289,7 +296,7 @@ fun AreaUnitPicker(current: AreaUnit, onDismiss: () -> Unit, onPick: (AreaUnit) 
 
 /** Every world currency, searchable by name, code or country; your own region's comes first. */
 @Composable
-fun CurrencyPicker(onDismiss: () -> Unit, onPick: (String) -> Unit) {
+fun CurrencyPicker(onDismiss: () -> Unit, onPick: (symbol: String, code: String) -> Unit) {
     var query by remember { mutableStateOf("") }
     val locale = java.util.Locale.getDefault()
     val all = remember {
@@ -326,7 +333,7 @@ fun CurrencyPicker(onDismiss: () -> Unit, onPick: (String) -> Unit) {
                             headlineContent = { Text(c.getDisplayName(locale)) },
                             supportingContent = { Text(c.currencyCode) },
                             trailingContent = { Text(symbolOf(c).trim()) },
-                            modifier = Modifier.clickable { onPick(symbolOf(c)) },
+                            modifier = Modifier.clickable { onPick(symbolOf(c), c.currencyCode) },
                         )
                     }
                 }

@@ -21,6 +21,8 @@ data class UserSettings(
     val rate: Double = 0.0,
     val rateUnit: AreaUnit = AreaUnit.ACRE,
     val currency: String = Money.defaultSymbol(),
+    /** ISO code of [currency], used to convert values recorded in other currencies. */
+    val currencyCode: String = Money.defaultCode(),
 )
 
 class SettingsStore(context: Context) {
@@ -41,6 +43,8 @@ class SettingsStore(context: Context) {
         rate = prefs.getFloat("rate", 0f).toDouble(),
         rateUnit = runCatching { AreaUnit.valueOf(prefs.getString("rateUnit", null)!!) }.getOrDefault(AreaUnit.ACRE),
         currency = prefs.getString("currency", null) ?: Money.defaultSymbol(),
+        currencyCode = prefs.getString("currencyCode", null)
+            ?: prefs.getString("currency", null)?.let { Money.codeFor(it) } ?: Money.defaultCode(),
     )
 
     fun update(transform: (UserSettings) -> UserSettings) {
@@ -54,6 +58,7 @@ class SettingsStore(context: Context) {
             .putFloat("rate", next.rate.toFloat())
             .putString("rateUnit", next.rateUnit.name)
             .putString("currency", next.currency)
+            .putString("currencyCode", next.currencyCode)
             .apply()
         _settings.value = next
     }

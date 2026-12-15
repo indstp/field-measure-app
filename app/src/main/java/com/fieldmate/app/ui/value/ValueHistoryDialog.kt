@@ -83,6 +83,9 @@ fun ValueHistoryDialog(field: ShapeEntity, onDismiss: () -> Unit) {
     var editing by remember { mutableStateOf<LandValueEntity?>(null) }
     var adding by remember { mutableStateOf(false) }
     val cur = settings.currency
+    val fx by app.fx.rates.collectAsStateWithLifecycle()
+    val rateOf = fx.rateIn(settings.currencyCode)
+    androidx.compose.runtime.LaunchedEffect(Unit) { app.fx.refresh() }
     val money = { v: Double -> Money.format(v, cur) }
     val compact = { v: Double -> Money.compact(v, cur) }
 
@@ -107,7 +110,7 @@ fun ValueHistoryDialog(field: ShapeEntity, onDismiss: () -> Unit) {
                         " · created " + shortDate(field.createdAt),
                     style = MaterialTheme.typography.bodyMedium,
                 )
-                val summary = ValueMath.summary(entries, field.areaSqM, settings.bighaSqFt)
+                val summary = ValueMath.summary(entries, field.areaSqM, settings.bighaSqFt, rateOf)
                 if (summary == null) {
                     Card {
                         Column(Modifier.padding(16.dp)) {
@@ -135,22 +138,23 @@ fun ValueHistoryDialog(field: ShapeEntity, onDismiss: () -> Unit) {
                             summary.perYear?.let { Stat("Growth per year", ValueMath.percent(it), if (it >= 0) Up else Down) }
                         }
                         val latest = entries.last()
-                        Stat("Price", money(latest.rate) + " / " + ValueMath.unitOf(latest).short)
+                        Stat("Price", money(rateOf(latest)) + " / " + ValueMath.unitOf(latest).short)
                     }
-                    val series = entries.map { it.date to ValueMath.total(it, field.areaSqM, settings.bighaSqFt) }
+                    val series = entries.map { it.date to ValueMath.total(it, field.areaSqM, settings.bighaSqFt, rateOf) }
                     if (entries.size > 1) {
                         Text("Value over time", style = MaterialTheme.typography.titleSmall)
                         ValueLineChart(series, compact)
                         Text("Change between entries", style = MaterialTheme.typography.titleSmall)
                         ChangeBarChart(series, compact)
                     }
+                    if (fx.needsConversion(entries, settings.currencyCode)) FxNote(fx, settings.currencyCode)
                     Text("History", style = MaterialTheme.typography.titleSmall)
                     entries.reversed().forEach { e ->
                         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().clickable { editing = e }) {
                             Column(Modifier.weight(1f).padding(vertical = 6.dp)) {
-                                Text(money(ValueMath.total(e, field.areaSqM, settings.bighaSqFt)), fontWeight = FontWeight.SemiBold)
+                                Text(money(ValueMath.total(e, field.areaSqM, settings.bighaSqFt, rateOf)), fontWeight = FontWeight.SemiBold)
                                 Text(
-                                    shortDate(e.date) + " · " + e.valueKind.label + " · " + money(e.rate) + " / " + ValueMath.unitOf(e).short,
+                                    shortDate(e.date) + " · " + e.valueKind.label + " · " + money(rateOf(e)) + " / " + ValueMath.unitOf(e).short,
                                     style = MaterialTheme.typography.bodySmall,
                                 )
                                 if (e.note.isNotBlank()) Text(e.note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -168,7 +172,7 @@ fun ValueHistoryDialog(field: ShapeEntity, onDismiss: () -> Unit) {
 
     if (adding || editing != null) {
         ValueEntryDialog(
-            field = field, settings = settings, existing = editing,
+            field = field, settings = settings, existing = editing, rateOf = rateOf,
             onDismiss = { adding = false; editing = null },
             onSave = { e ->
                 scope.launch { if (e.id == 0L) dao.insertValues(listOf(e)) else dao.updateValue(e) }
@@ -194,6 +198,7 @@ fun ValueEntryDialog(
     field: ShapeEntity,
     settings: UserSettings,
     existing: LandValueEntity?,
+    rateOf: (LandValueEntity) -> Double = { it.rate },
     onDismiss: () -> Unit,
     onSave: (LandValueEntity) -> Unit,
 ) {
@@ -201,7 +206,7 @@ fun ValueEntryDialog(
     var kind by remember { mutableStateOf(existing?.valueKind ?: ValueKind.MARKET) }
     var unit by remember { mutableStateOf(existing?.let { ValueMath.unitOf(it) } ?: settings.rateUnit) }
     var perUnit by remember { mutableStateOf(true) }
-    var amount by remember { mutableStateOf(existing?.rate?.toBigDecimal()?.stripTrailingZeros()?.toPlainString() ?: "") }
+    var amount by remember { mutableStateOf(existing?.let(rateOf)?.toBigDecimal()?.stripTrailingZeros()?.toPlainString() ?: "") }
     var note by remember { mutableStateOf(existing?.note ?: "") }
     var pickDate by remember { mutableStateOf(false) }
     var pickUnit by remember { mutableStateOf(false) }
@@ -250,7 +255,7 @@ fun ValueEntryDialog(
                 onSave(
                     LandValueEntity(
                         id = existing?.id ?: 0, shapeId = field.id, date = date, rate = rate ?: 0.0,
-                        rateUnit = unit.name, currency = settings.currency, kind = kind.name, note = note.trim(),
+                        rateUnit = unit.name, currency = settings.currencyCode, kind = kind.name, note = note.trim(),
                     )
                 )
             }) { Text("Save") }

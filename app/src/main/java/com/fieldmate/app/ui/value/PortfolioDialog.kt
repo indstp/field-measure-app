@@ -56,11 +56,14 @@ fun PortfolioDialog(onDismiss: () -> Unit) {
     var open by remember { mutableStateOf<ShapeEntity?>(null) }
     val byId = shapes.associateBy { it.id }
     val cur = settings.currency
+    val fx by app.fx.rates.collectAsStateWithLifecycle()
+    val rateOf = fx.rateIn(settings.currencyCode)
+    androidx.compose.runtime.LaunchedEffect(Unit) { app.fx.refresh() }
     val valued = values.groupBy { it.shapeId }.mapNotNull { (id, list) ->
         val s = byId[id] ?: return@mapNotNull null
-        s to ValueMath.summary(list, s.areaSqM, settings.bighaSqFt)!!
+        s to ValueMath.summary(list, s.areaSqM, settings.bighaSqFt, rateOf)!!
     }.sortedByDescending { it.second.latest }
-    val series = ValueMath.portfolio(values, { byId[it]?.areaSqM }, settings.bighaSqFt)
+    val series = ValueMath.portfolio(values, { byId[it]?.areaSqM }, settings.bighaSqFt, rateOf)
     val total = valued.sumOf { it.second.latest }
     val totalFirst = valued.sumOf { it.second.first }
     val totalArea = valued.sumOf { it.first.areaSqM }
@@ -116,6 +119,7 @@ fun PortfolioDialog(onDismiss: () -> Unit) {
                     }
                     HorizontalDivider()
                 }
+                if (fx.needsConversion(values, settings.currencyCode)) FxNote(fx, settings.currencyCode)
                 if (unvalued > 0) Text("$unvalued field(s) have no value yet.", style = MaterialTheme.typography.bodySmall)
             }
         }

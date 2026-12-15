@@ -13,6 +13,20 @@ object Money {
         return if (sym.isNotBlank() && sym != c.currencyCode) sym else c.currencyCode + " "
     }
 
+    fun defaultCode(locale: Locale = Locale.getDefault()): String =
+        runCatching { Currency.getInstance(locale).currencyCode }.getOrNull() ?: "USD"
+
+    /** The ISO code for a stored symbol or code ("₹" → INR, "€" → EUR); falls back to the phone's currency. */
+    fun codeFor(symbolOrCode: String): String {
+        val t = symbolOrCode.trim()
+        if (t.length == 3 && t.all { it.isUpperCase() } && runCatching { Currency.getInstance(t) }.isSuccess) return t
+        when (t) { "₹", "Rs", "Rs." -> return "INR"; "रु" -> return "NPR"; "€" -> return "EUR"; "£" -> return "GBP"; "¥" -> return "JPY" }
+        val home = runCatching { Currency.getInstance(Locale.getDefault()) }.getOrNull()
+        if (home != null && home.getSymbol(Locale.getDefault()) == t) return home.currencyCode
+        if (t == "$" || t == "US$") return "USD"
+        return Currency.getAvailableCurrencies().firstOrNull { it.getSymbol(Locale.getDefault()) == t }?.currencyCode ?: defaultCode()
+    }
+
     /** Value of [areaSqM] at [rate] per [rateUnit]. */
     fun value(areaSqM: Double, rate: Double, rateUnit: AreaUnit, bighaSqFt: Double): Double =
         Units.convertArea(areaSqM, rateUnit, bighaSqFt) * rate

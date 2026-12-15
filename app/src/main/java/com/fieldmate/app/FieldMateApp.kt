@@ -2,6 +2,7 @@ package com.fieldmate.app
 
 import android.app.Application
 import com.fieldmate.app.data.AppDatabase
+import com.fieldmate.app.data.FxRates
 import com.fieldmate.app.data.PhotoStore
 import com.fieldmate.app.data.SettingsStore
 import kotlinx.coroutines.CoroutineScope
@@ -21,6 +22,8 @@ class FieldMateApp : Application() {
         private set
     lateinit var photos: PhotoStore
         private set
+    lateinit var fx: FxRates
+        private set
 
     /** Files waiting to be previewed on the import screen. */
     val pendingImport = MutableStateFlow<List<Uri>>(emptyList())
@@ -35,6 +38,10 @@ class FieldMateApp : Application() {
         settings = SettingsStore(this)
         photos = PhotoStore(this)
         transfer = FileTransfer(this, database.dao(), settings, photos)
-        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch { runCatching { photos.cleanUp(database.dao()) } }
+        fx = FxRates(this)
+        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+            runCatching { photos.cleanUp(database.dao()) }
+            runCatching { fx.refresh() }
+        }
     }
 }

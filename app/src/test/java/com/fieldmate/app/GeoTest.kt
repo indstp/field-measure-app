@@ -89,4 +89,21 @@ class GeoTest {
         val p = com.fieldmate.app.geo.ValueMath.portfolio(list + e(3, 2, 365, 50.0), { 10000.0 }, 27000.0)
         assertEquals(listOf(100.0, 150.0, 171.0), p.map { it.second })
     }
+
+    @Test
+    fun currencyConversion() {
+        val rates = com.fieldmate.app.data.Rates(mapOf("USD" to 1.0, "INR" to 80.0, "EUR" to 0.5), 0L)
+        assertEquals(1.0, rates.convert(80.0, "INR", "USD")!!, 1e-9)
+        assertEquals(50.0, rates.convert(8000.0, "INR", "EUR")!!, 1e-9)
+        assertEquals(null, rates.convert(1.0, "XYZ", "USD"))
+        val e = com.fieldmate.app.data.LandValueEntity(
+            id = 1, shapeId = 1, date = 0, rate = 8000.0, rateUnit = "HECTARE", currency = "₹",
+            kind = "MARKET", note = "",
+        )
+        assertEquals("INR", com.fieldmate.app.geo.Money.codeFor("₹"))
+        assertEquals(100.0, rates.rateIn("USD")(e), 1e-9)
+        assertTrue(rates.needsConversion(listOf(e), "USD"))
+        // One hectare at 8000 INR/ha = 100 USD
+        assertEquals(100.0, com.fieldmate.app.geo.ValueMath.total(e, 10_000.0, 27_225.0, rates.rateIn("USD")), 1e-6)
+    }
 }
