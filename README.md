@@ -48,3 +48,8 @@ Tech: Kotlin, Jetpack Compose, Room, Google Maps SDK, JTS (geometry).
 The map needs a Google Maps API key. It is never stored in the code:
 - GitHub Actions reads it from the `MAPS_API_KEY` repository secret.
 - On your own computer, add a line `MAPS_API_KEY=your-key` to `local.properties`.
+
+The key is restricted to Android apps with package `com.fieldmate.app`. Add each signing key's SHA-1 to it in Google Cloud, or the map stays blank:
+- Test builds (the `latest-build` APK), signed with `app/debug.keystore`: `63:45:19:98:4E:3B:C0:1B:2B:31:8E:72:B7:E8:45:6E:2E:61:0B:6A`
+- Play upload key: `27:0E:1B:C7:9B:0D:D6:7F:90:B9:E8:4C:17:E8:09:56:8E:AD:49:D6`
+- Play app signing key: copy it from Play Console → Setup → App integrity.
