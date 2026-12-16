@@ -3,6 +3,10 @@
 All notable changes to FieldMate are listed here. Newest first.
 Versions follow MAJOR.MINOR.PATCH. Every release bumps `appVersionCode` and `appVersionName` in `app/build.gradle.kts`.
 
+## Unreleased
+### Changed
+- Google Maps now uses the key from the new Google Cloud project (set in the `MAPS_API_KEY` secret; no code change).
+
 ## 0.5.0 — 2026-12-15
 ### Added
 - 18 languages, chosen in Settings or on the first screen: English, Hindi, Punjabi, Marathi, Gujarati, Bengali, Odia, Telugu, Tamil, Kannada, Urdu (right to left), Nepali, Spanish, Portuguese, French, Indonesian, Vietnamese and Swahili. The app follows the phone's language when it has it.
