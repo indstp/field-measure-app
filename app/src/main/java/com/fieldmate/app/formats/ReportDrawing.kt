@@ -145,13 +145,22 @@ object ReportDrawing {
                 lines += String.format(Locale.US, "Location: %.7f, %.7f", p.lat, p.lng)
             }
         }
+        if (s.type == ShapeType.AREA && settings.rate > 0) {
+            val v = com.fieldmate.app.geo.Money.value(sh.areaSqM, settings.rate, settings.rateUnit, settings.bighaSqFt)
+            lines += "Estimated value: " + com.fieldmate.app.geo.Money.format(v, settings.currency) +
+                " (at " + com.fieldmate.app.geo.Money.format(settings.rate, settings.currency) + " per " + settings.rateUnit.short + ")"
+        }
+        if (sh.surveyNo.isNotBlank()) lines += "Survey / khasra no.: ${sh.surveyNo}"
+        if (sh.owner.isNotBlank()) lines += "Owner: ${sh.owner}"
+        if (sh.crop.isNotBlank()) lines += "Crop: ${sh.crop}"
+        if (sh.notes.isNotBlank()) lines += "Notes: " + sh.notes.replace('\n', ' ').let { if (it.length > 110) it.take(107) + "..." else it }
         s.folder?.let { lines += "Folder: $it" }
         if (sh.tags.isNotBlank()) lines += "Tags: ${sh.tags}"
         return lines
     }
 
     /** Multi-page A4 PDF: a summary page (for several shapes) and one page per shape. */
-    fun pdf(shapes: List<ExportShape>, settings: UserSettings, out: OutputStream) {
+    fun pdf(shapes: List<ExportShape>, settings: UserSettings, out: OutputStream, photos: Map<Long, List<java.io.File>> = emptyMap()) {
         val doc = PdfDocument()
         val pageW = 595; val pageH = 842
         var pageNo = 1
@@ -162,6 +171,27 @@ object ReportDrawing {
 
         fun footer(c: Canvas) {
             c.drawText("FieldMate · $date · page $pageNo", 40f, pageH - 24f, small)
+        }
+
+        /** Photos of a field, four to a page. */
+        fun photoPages(s: ExportShape) {
+            val files = photos[s.shape.id].orEmpty()
+            files.chunked(4).forEachIndexed { pi, chunk ->
+                val page = doc.startPage(PdfDocument.PageInfo.Builder(pageW, pageH, pageNo).create())
+                val c = page.canvas
+                c.drawText("${s.name.take(50)} – photos" + if (files.size > 4) " (${pi + 1})" else "", 40f, 60f, title)
+                val cellW = (pageW - 100f) / 2; val cellH = (pageH - 150f) / 2
+                chunk.forEachIndexed { i, f ->
+                    val opts = android.graphics.BitmapFactory.Options().apply { inSampleSize = 2 }
+                    val bmp = android.graphics.BitmapFactory.decodeFile(f.path, opts) ?: return@forEachIndexed
+                    val x0 = 40f + (i % 2) * (cellW + 20f); val y0 = 80f + (i / 2) * (cellH + 10f)
+                    val k = minOf(cellW / bmp.width, cellH / bmp.height)
+                    val w = bmp.width * k; val h = bmp.height * k
+                    c.drawBitmap(bmp, null, RectF(x0, y0, x0 + w, y0 + h), null)
+                    bmp.recycle()
+                }
+                footer(c); doc.finishPage(page); pageNo++
+            }
         }
 
         if (shapes.size > 1) {
@@ -227,11 +257,13 @@ object ReportDrawing {
                 footer(pc)
                 doc.finishPage(pmPage)
                 pageNo++
+                photoPages(s)
                 continue
             }
             footer(c)
             doc.finishPage(page)
             pageNo++
+            photoPages(s)
         }
         doc.writeTo(out)
         doc.close()

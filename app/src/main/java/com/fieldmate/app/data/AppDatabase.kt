@@ -7,7 +7,7 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
-@Database(entities = [FolderEntity::class, ShapeEntity::class, PlacemarkEntity::class], version = 2, exportSchema = true)
+@Database(entities = [FolderEntity::class, ShapeEntity::class, PlacemarkEntity::class, PhotoEntity::class, LandValueEntity::class], version = 5, exportSchema = true)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun dao(): FieldDao
 
@@ -24,9 +24,40 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        /** 0.5.0: adds field photos. */
+        private val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `photos` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`shapeId` INTEGER NOT NULL, `fileName` TEXT NOT NULL, `caption` TEXT NOT NULL, `createdAt` INTEGER NOT NULL)"
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_photos_shapeId` ON `photos` (`shapeId`)")
+            }
+        }
+
+        /** 0.5.0: adds land value history. */
+        private val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `land_values` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`shapeId` INTEGER NOT NULL, `date` INTEGER NOT NULL, `rate` REAL NOT NULL, `rateUnit` TEXT NOT NULL, " +
+                        "`currency` TEXT NOT NULL, `kind` TEXT NOT NULL, `note` TEXT NOT NULL)"
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_land_values_shapeId` ON `land_values` (`shapeId`)")
+            }
+        }
+
+        private val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `shapes` ADD COLUMN `owner` TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE `shapes` ADD COLUMN `crop` TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE `shapes` ADD COLUMN `surveyNo` TEXT NOT NULL DEFAULT ''")
+            }
+        }
+
         fun create(context: Context): AppDatabase =
             Room.databaseBuilder(context, AppDatabase::class.java, "fieldmate.db")
-                .addMigrations(MIGRATION_1_2)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
                 .build()
     }
 }

@@ -31,7 +31,12 @@ data class ShapeEntity(
     val lengthM: Double = 0.0,
     val createdAt: Long = System.currentTimeMillis(),
     val updatedAt: Long = System.currentTimeMillis(),
+    /** Field details: owner's name, crop grown, and survey / khasra / parcel number. */
+    @androidx.room.ColumnInfo(defaultValue = "") val owner: String = "",
+    @androidx.room.ColumnInfo(defaultValue = "") val crop: String = "",
+    @androidx.room.ColumnInfo(defaultValue = "") val surveyNo: String = "",
 ) {
+    val hasDetails: Boolean get() = owner.isNotBlank() || crop.isNotBlank() || surveyNo.isNotBlank()
     val shapeType: ShapeType get() = runCatching { ShapeType.valueOf(type) }.getOrDefault(ShapeType.AREA)
     val latLngs: List<LatLng> get() = PointCodec.decode(points)
     val tagList: List<String> get() = Tags.parse(tags)
@@ -72,3 +77,42 @@ data class PlacemarkEntity(
 )
 
 data class PlacemarkCount(val shapeId: Long, val count: Int)
+
+/** A photo attached to a field. [fileName] is inside the app's private "photos" folder. */
+@Entity(tableName = "photos", indices = [Index("shapeId")])
+data class PhotoEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val shapeId: Long,
+    val fileName: String,
+    val caption: String = "",
+    val createdAt: Long = System.currentTimeMillis(),
+)
+
+data class PhotoCount(val shapeId: Long, val count: Int)
+
+/** What a value entry is based on. */
+enum class ValueKind(val label: String) {
+    PURCHASE("Bought for"),
+    MARKET("Market price"),
+    GOVERNMENT("Government / circle rate"),
+    OFFER("Offer received"),
+    SOLD("Sold for"),
+    ESTIMATE("My estimate"),
+}
+
+/** The land price of a field on one date, kept so the value can be followed over time. */
+@Entity(tableName = "land_values", indices = [Index("shapeId")])
+data class LandValueEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val shapeId: Long,
+    /** Day the price applies to, in milliseconds. */
+    val date: Long,
+    /** Price per [rateUnit] (an AreaUnit name). */
+    val rate: Double,
+    val rateUnit: String,
+    val currency: String,
+    val kind: String = ValueKind.MARKET.name,
+    val note: String = "",
+) {
+    val valueKind get() = runCatching { ValueKind.valueOf(kind) }.getOrDefault(ValueKind.MARKET)
+}

@@ -18,6 +18,7 @@ import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.GoogleMapOptions
 import com.google.android.gms.maps.MapView
+import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLngBounds
 import com.google.android.gms.maps.model.Marker
 import com.google.android.gms.maps.model.MarkerOptions
@@ -37,7 +38,14 @@ private fun GLatLng.f() = LatLng(latitude, longitude)
 object LastCamera {
     var center: GLatLng = GLatLng(22.5, 79.0)
     var zoom: Float = 4.5f
+    var tilt: Float = 0f
+    var bearing: Float = 0f
+    /** True once the map has jumped to the user's location after the app started. */
+    var located = false
 }
+
+/** Where the camera is, for the scale bar and compass. */
+data class CameraInfo(val lat: Double = 0.0, val zoom: Float = 4.5f, val tilt: Float = 0f, val bearing: Float = 0f)
 
 /**
  * A FrameLayout around the Google map that can take over a touch gesture before the map sees it.
@@ -109,12 +117,46 @@ class MapController(private val context: Context) {
         context,
         GoogleMapOptions()
             .mapToolbarEnabled(false)
-            .compassEnabled(true)
-            .rotateGesturesEnabled(false)
-            .tiltGesturesEnabled(false)
-            .mapType(GoogleMap.MAP_TYPE_SATELLITE),
+            .compassEnabled(false)
+            .rotateGesturesEnabled(true)
+            .tiltGesturesEnabled(true)
+            .mapType(GoogleMap.MAP_TYPE_HYBRID),
     )
     val view = TouchFrame(context).apply { addView(mapView) }
+
+    // ---- Magnifier: a zoomed copy of the map around the corner being dragged ----
+    private val magMap = MapView(
+        context,
+        GoogleMapOptions()
+            .mapToolbarEnabled(false).compassEnabled(false).zoomControlsEnabled(false)
+            .scrollGesturesEnabled(false).zoomGesturesEnabled(false).rotateGesturesEnabled(false).tiltGesturesEnabled(false)
+            // Its own surface must draw above the main map's surface.
+            .zOrderOnTop(true).mapType(GoogleMap.MAP_TYPE_HYBRID),
+    )
+    private var mag: GoogleMap? = null
+    private var magLine: Polyline? = null
+    private var magCross: Marker? = null
+    private val magText = android.widget.TextView(context).apply {
+        setTextColor(android.graphics.Color.WHITE)
+        textSize = 11f
+        setBackgroundColor(0xB3000000.toInt())
+        setPadding(dp(6f).toInt(), dp(3f).toInt(), dp(6f).toInt(), dp(3f).toInt())
+        typeface = android.graphics.Typeface.MONOSPACE
+    }
+    /** The magnifier box (map, crosshair and coordinates). Shown only while a corner is dragged. */
+    val magnifierView = android.widget.LinearLayout(context).apply {
+        orientation = android.widget.LinearLayout.VERTICAL
+        setBackgroundColor(android.graphics.Color.WHITE)
+        val b = dp(3f).toInt()
+        setPadding(b, b, b, b)
+        addView(magMap, android.widget.LinearLayout.LayoutParams(dp(150f).toInt(), dp(150f).toInt()))
+        addView(magText, android.widget.LinearLayout.LayoutParams(dp(150f).toInt(), android.widget.LinearLayout.LayoutParams.WRAP_CONTENT))
+        visibility = android.view.View.INVISIBLE
+    }
+    /** Tells the screen to show the magnifier on the left (true), right (false) or hide it (null). */
+    var onMagnifier: (Boolean?) -> Unit = {}
+    private var magShownLeft: Boolean? = null
+    private var dragOrigin: LatLng? = null
 
     private var map: GoogleMap? = null
     private var whenReady = mutableListOf<(GoogleMap) -> Unit>()
@@ -122,6 +164,7 @@ class MapController(private val context: Context) {
     var onTap: (LatLng, Long?) -> Unit = { _, _ -> }
     var onLongPress: (LatLng) -> Unit = {}
     var onPlacemarkTap: (Long) -> Unit = {}
+    var onCamera: (CameraInfo) -> Unit = {}
     var onPlacemarkMoved: (Long, LatLng) -> Unit = { _, _ -> }
     var editListener: EditListener? = null
     /** When true, dragging anywhere moves the whole shape being edited. */
@@ -129,7 +172,7 @@ class MapController(private val context: Context) {
 
     private var edit = EditRender()
     private var saved = SavedRender()
-    private var layer: MapLayer = MapLayer.SATELLITE
+    private var layer: MapLayer = MapLayer.HYBRID
     private var locationEnabled = false
 
     init {
@@ -138,8 +181,16 @@ class MapController(private val context: Context) {
             m.uiSettings.isZoomControlsEnabled = false
             m.uiSettings.isMyLocationButtonEnabled = false
             m.uiSettings.isMapToolbarEnabled = false
+            m.uiSettings.isCompassEnabled = false
+            m.isBuildingsEnabled = true
             m.mapType = layer.googleType
-            m.moveCamera(CameraUpdateFactory.newLatLngZoom(LastCamera.center, LastCamera.zoom))
+            m.moveCamera(
+                CameraUpdateFactory.newCameraPosition(
+                    CameraPosition(LastCamera.center, LastCamera.zoom, LastCamera.tilt, LastCamera.bearing)
+                )
+            )
+            reportCamera(m)
+            m.setOnCameraMoveListener { reportCamera(m) }
             m.setOnMapClickListener { p -> onTap(p.f(), hitSaved(p)) }
             m.setOnMarkerClickListener { mk ->
                 val tag = mk.tag
@@ -160,12 +211,18 @@ class MapController(private val context: Context) {
                     tag.removePrefix("pm:").toLongOrNull()?.let { onPlacemarkMoved(it, mk.position.f()) }
                 }
             })
-            m.setOnCameraIdleListener { drawSaved(); drawEdit() }
+            m.setOnCameraIdleListener { reportCamera(m); drawSaved(); drawEdit() }
             drawOverlays()
             if (locationEnabled) enableLocation()
             whenReady.forEach { it(m) }
             whenReady.clear()
             drawSaved(); drawEdit()
+        }
+        magMap.getMapAsync { g ->
+            mag = g
+            g.uiSettings.setAllGesturesEnabled(false)
+            g.uiSettings.isMapToolbarEnabled = false
+            g.mapType = layer.googleType
         }
         view.onDown = ::onTouchDown
         view.onDrag = ::onTouchDrag
@@ -177,24 +234,52 @@ class MapController(private val context: Context) {
     }
 
     // ---- Lifecycle passthrough ----
-    fun onCreate() = mapView.onCreate(Bundle())
-    fun onStart() = mapView.onStart()
-    fun onResume() = mapView.onResume()
-    fun onPause() = mapView.onPause()
-    fun onStop() = mapView.onStop()
+    fun onCreate() { mapView.onCreate(Bundle()); magMap.onCreate(Bundle()) }
+    fun onStart() { mapView.onStart(); magMap.onStart() }
+    fun onResume() { mapView.onResume(); magMap.onResume() }
+    fun onPause() { mapView.onPause(); magMap.onPause() }
+    fun onStop() { mapView.onStop(); magMap.onStop() }
     fun onDestroy() {
         rememberCamera()
         mapView.onDestroy()
+        magMap.onDestroy()
     }
 
     fun rememberCamera() {
-        map?.cameraPosition?.let { LastCamera.center = it.target; LastCamera.zoom = it.zoom }
+        map?.cameraPosition?.let {
+            LastCamera.center = it.target; LastCamera.zoom = it.zoom
+            LastCamera.tilt = it.tilt; LastCamera.bearing = it.bearing
+        }
+    }
+
+    private fun reportCamera(m: GoogleMap) {
+        val c = m.cameraPosition
+        onCamera(CameraInfo(c.target.latitude, c.zoom, c.tilt, c.bearing))
+    }
+
+    /** Switches between a flat top-down map and a tilted 3D view. */
+    fun toggle3D() = withMap { m ->
+        val c = m.cameraPosition
+        val next = if (c.tilt > 5f) CameraPosition(c.target, c.zoom, 0f, c.bearing)
+        else CameraPosition(c.target, maxOf(c.zoom, 16.5f), 60f, c.bearing)
+        m.animateCamera(CameraUpdateFactory.newCameraPosition(next), 700, null)
+    }
+
+    /** Turns the map back to north-up and flat. */
+    fun resetNorth() = withMap { m ->
+        val c = m.cameraPosition
+        m.animateCamera(CameraUpdateFactory.newCameraPosition(CameraPosition(c.target, c.zoom, 0f, 0f)), 500, null)
+    }
+
+    fun goTo(p: LatLng, zoom: Float = 17f) = withMap { m ->
+        m.animateCamera(CameraUpdateFactory.newLatLngZoom(p.g(), zoom), 900, null)
     }
 
     // ---- Camera and layers ----
     fun setLayer(newLayer: MapLayer) {
         layer = newLayer
         map?.mapType = newLayer.googleType
+        mag?.mapType = newLayer.googleType
     }
 
     fun zoomIn() = withMap { it.animateCamera(CameraUpdateFactory.zoomIn()) }
@@ -637,9 +722,68 @@ class MapController(private val context: Context) {
                 val off = if (dragViaHandle) icons.handleOffset else 0f
                 val p = m.projection.fromScreenLocation(Point((e.x - off).toInt(), (e.y - off).toInt()))
                 editListener?.onDrag(dragIndex, p.f())
+                updateMagnifier(m, dragIndex, p.f(), e.x)
             }
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> dragIndex = -1
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> { dragIndex = -1; hideMagnifier() }
         }
+    }
+
+    private fun updateMagnifier(m: GoogleMap, index: Int, p: LatLng, fingerX: Float) {
+        val g = mag ?: return
+        if (dragOrigin == null) dragOrigin = edit.points.getOrNull(index) ?: p
+        val left = fingerX > view.width / 2f
+        if (magShownLeft != left) { magShownLeft = left; onMagnifier(left) }
+        magnifierView.visibility = android.view.View.VISIBLE
+        val cam = m.cameraPosition
+        g.moveCamera(
+            CameraUpdateFactory.newCameraPosition(
+                CameraPosition(p.g(), minOf(cam.zoom + 2.5f, 21f), 0f, cam.bearing)
+            )
+        )
+        val pts = edit.points.toMutableList().also { if (index in it.indices) it[index] = p }
+        val ring = if (edit.type == ShapeType.AREA && pts.size > 2) pts + pts.first() else pts
+        val line = magLine
+        if (line == null) {
+            magLine = g.addPolyline(PolylineOptions().addAll(ring.map { it.g() }).color(edit.color or 0xFF000000.toInt()).width(dp(3f)))
+        } else {
+            line.points = ring.map { it.g() }
+            line.color = edit.color or 0xFF000000.toInt()
+        }
+        val cross = magCross
+        if (cross == null) {
+            magCross = g.addMarker(
+                MarkerOptions().position(p.g()).anchor(0.5f, 0.5f).zIndex(10f)
+                    .icon(com.google.android.gms.maps.model.BitmapDescriptorFactory.fromBitmap(crosshairBitmap()))
+            )
+        } else cross.position = p.g()
+        val moved = dragOrigin?.let { Geo.distance(it, p) } ?: 0.0
+        magText.text = String.format(java.util.Locale.US, "%.6f, %.6f\nmoved %.1f m", p.lat, p.lng, moved)
+    }
+
+    private fun crosshairBitmap(): android.graphics.Bitmap {
+        val size = dp(44f).toInt()
+        val bmp = android.graphics.Bitmap.createBitmap(size, size, android.graphics.Bitmap.Config.ARGB_8888)
+        val c = android.graphics.Canvas(bmp)
+        val half = size / 2f
+        val gap = dp(5f)
+        val outline = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            color = android.graphics.Color.BLACK; strokeWidth = dp(4f); alpha = 140
+        }
+        val line = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            color = android.graphics.Color.WHITE; strokeWidth = dp(2f)
+        }
+        listOf(outline, line).forEach { pt ->
+            c.drawLine(half, 0f, half, half - gap, pt); c.drawLine(half, half + gap, half, size.toFloat(), pt)
+            c.drawLine(0f, half, half - gap, half, pt); c.drawLine(half + gap, half, size.toFloat(), half, pt)
+        }
+        c.drawCircle(half, half, dp(2f), android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFF3D00.toInt() })
+        return bmp
+    }
+
+    private fun hideMagnifier() {
+        dragOrigin = null
+        if (magShownLeft != null) { magShownLeft = null; onMagnifier(null) }
+        magnifierView.visibility = android.view.View.INVISIBLE
     }
 
     private fun pointInPolygon(x: Float, y: Float, p: List<Point>): Boolean {

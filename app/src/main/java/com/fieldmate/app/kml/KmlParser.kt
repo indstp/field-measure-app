@@ -27,6 +27,7 @@ object KmlParser {
         var pmDesc = ""
         var pmColor: Int? = null
         var pmTags = ""
+        val pmData = HashMap<String, String>()
         var dataName: String? = null
         val geometries = mutableListOf<Pair<ShapeType, List<LatLng>>>()
 
@@ -40,7 +41,7 @@ object KmlParser {
                         "Folder" -> folderNames.add(null)
                         "Placemark" -> {
                             inPlacemark = true
-                            pmName = ""; pmDesc = ""; pmColor = null; pmTags = ""
+                            pmName = ""; pmDesc = ""; pmColor = null; pmTags = ""; pmData.clear()
                             geometries.clear()
                         }
                         "Data" -> dataName = parser.getAttributeValue(null, "name")
@@ -58,6 +59,8 @@ object KmlParser {
                         tag == "color" && inPlacemark && parent == "LineStyle" ->
                             pmColor = KmlWriter.parseKmlColor(text) ?: pmColor
                         tag == "value" && parent == "Data" && dataName == "tags" -> pmTags += text
+                        tag == "value" && parent == "Data" && dataName in listOf("owner", "crop", "survey_no") ->
+                            pmData[dataName!!] = (pmData[dataName!!] ?: "") + text
                         tag == "coordinates" && inPlacemark -> {
                             val pts = PointCodec.decode(text)
                             val type = when {
@@ -93,6 +96,9 @@ object KmlParser {
                                         folderName = folder,
                                         color = pmColor,
                                         tags = pmTags.trim(),
+                                        owner = pmData["owner"]?.trim().orEmpty(),
+                                        crop = pmData["crop"]?.trim().orEmpty(),
+                                        surveyNo = pmData["survey_no"]?.trim().orEmpty(),
                                     )
                                 )
                             }

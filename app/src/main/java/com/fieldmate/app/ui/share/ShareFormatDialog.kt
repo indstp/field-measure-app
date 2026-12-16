@@ -1,5 +1,7 @@
 package com.fieldmate.app.ui.share
 
+import com.fieldmate.app.i18n.tr
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -37,7 +39,7 @@ fun ShareFormatDialog(
     /** Placemarks in the selection: >0 shows a count, -1 means "may have some", 0 hides the option. */
     placemarkCount: Int = 0,
     title: String? = null,
-    /** Shows "Number every corner"; the value is whether it starts ticked. Null hides it. */
+    /** Shows tr("Number every corner"); the value is whether it starts ticked. Null hides it. */
     cornerOption: Boolean? = null,
     onDismiss: () -> Unit,
     onPick: (format: ExportFormat, separate: Boolean, placemarks: PlacemarkOptions) -> Unit,
@@ -51,19 +53,19 @@ fun ShareFormatDialog(
     if (current == null) {
         AlertDialog(
             onDismissRequest = onDismiss,
-            title = { Text(title ?: if (saving) "Save $count item(s) as" else "Share $count item(s) as") },
+            title = { Text(title ?: if (saving) (tr("Save") + " $count item(s) as") else (tr("Share") + " $count item(s) as")) },
             text = {
               Column {
                 if (placemarkCount != 0) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(checked = withSaved, onCheckedChange = { withSaved = it })
-                        Text(if (placemarkCount > 0) "Include placemarks ($placemarkCount)" else "Include placemarks, if any")
+                        Text(if (placemarkCount > 0) "Include placemarks ($placemarkCount)" else tr("Include placemarks, if any"))
                     }
                 }
                 if (cornerOption != null) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(checked = withCorners, onCheckedChange = { withCorners = it })
-                        Text("Add a numbered placemark on every corner")
+                        Text(tr("Add a numbered placemark on every corner"))
                     }
                 }
                 LazyColumn(Modifier.heightIn(max = 480.dp)) {
@@ -80,7 +82,7 @@ fun ShareFormatDialog(
               }
             },
             confirmButton = {},
-            dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Cancel")) } },
         )
     } else {
         AlertDialog(
@@ -91,19 +93,19 @@ fun ShareFormatDialog(
                     ListItem(
                         modifier = Modifier.clickable { onPick(current, false, withPlacemarks) },
                         leadingContent = { Icon(Icons.Filled.Layers, null) },
-                        headlineContent = { Text("One file with all $count") },
-                        supportingContent = { Text("Easiest to open on a computer") },
+                        headlineContent = { Text((tr("One file with all") + " $count")) },
+                        supportingContent = { Text(tr("Easiest to open on a computer")) },
                     )
                     ListItem(
                         modifier = Modifier.clickable { onPick(current, true, withPlacemarks) },
                         leadingContent = { Icon(Icons.Filled.FilterNone, null) },
                         headlineContent = { Text("$count separate files") },
-                        supportingContent = { Text("One file for each field") },
+                        supportingContent = { Text(tr("One file for each field")) },
                     )
                 }
             },
             confirmButton = {},
-            dismissButton = { TextButton(onClick = { chosen = null }) { Text("Back") } },
+            dismissButton = { TextButton(onClick = { chosen = null }) { Text(tr("Back")) } },
         )
     }
 }

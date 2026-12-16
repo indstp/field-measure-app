@@ -70,6 +70,9 @@ object TextWriters {
                 "description" to jsonString(sh.notes),
                 "folder" to jsonString(s.folder ?: ""),
                 "tags" to jsonString(sh.tags),
+                "owner" to jsonString(sh.owner),
+                "crop" to jsonString(sh.crop),
+                "survey_no" to jsonString(sh.surveyNo),
                 "area_sq_m" to f(sh.areaSqM, 2),
                 "area_hectare" to f(sh.areaSqM / 10000, 4),
                 "area_acre" to f(sh.areaSqM / 4046.8564224, 4),
@@ -87,6 +90,7 @@ object TextWriters {
     val summaryHeader = listOf(
         "name", "type", "folder", "tags", "notes", "area_sq_m", "area_hectare", "area_acre",
         "perimeter_or_length_m", "center_lat", "center_lng", "points", "wkt",
+        "owner", "crop", "survey_no",
     )
 
     fun summaryRow(s: ExportShape): List<Any> {
@@ -96,6 +100,7 @@ object TextWriters {
             sh.name, typeName(s.type), s.folder ?: "", sh.tags, sh.notes,
             sh.areaSqM, sh.areaSqM / 10000, sh.areaSqM / 4046.8564224, sh.lengthM,
             c.lat, c.lng, s.points.size, wkt(s),
+            sh.owner, sh.crop, sh.surveyNo,
         )
     }
 

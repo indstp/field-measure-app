@@ -3,6 +3,36 @@
 All notable changes to FieldMate are listed here. Newest first.
 Versions follow MAJOR.MINOR.PATCH. Every release bumps `appVersionCode` and `appVersionName` in `app/build.gradle.kts`.
 
+## 0.5.0 — 2026-12-15
+### Added
+- 18 languages, chosen in Settings or on the first screen: English, Hindi, Punjabi, Marathi, Gujarati, Bengali, Odia, Telugu, Tamil, Kannada, Urdu (right to left), Nepali, Spanish, Portuguese, French, Indonesian, Vietnamese and Swahili. The app follows the phone's language when it has it.
+- First-run tutorial: three short screens on measuring, refining and sharing, with a language choice.
+- Walk to measure: a GPS panel with live accuracy (Excellent, Good, Fair, Weak), pause and resume, and a Corners only mode where you press Add corner at each corner. Weak fixes are never added.
+- Field details: survey / khasra / parcel number, owner, crop and notes, shown on the field card and added to PDF reports, KML, GeoJSON and spreadsheet exports, and backups.
+- Appearance: choose Same as phone, Light or Dark.
+- Crash notes: if the app ever closes unexpectedly, the next start offers to share a short technical note (nothing is sent automatically).
+- A one-time Play Store rating prompt after a few fields have been saved.
+- Map type picker shows a picture of each type (Normal, Satellite, Terrain, Hybrid) with its icon: a live preview of the place you are looking at, with a drawn preview while offline.
+- Search suggests places as you type: your own fields and placemarks first, then towns, villages and addresses near where the map is looking, then the rest of the world. Recent searches show when the box is empty. It all uses the phone's built-in search, so it costs nothing however many people use it.
+- The app opens on the Hybrid map (satellite with roads and place names) and flies to your location, shown with the blue dot.
+- 3D view: tilt and rotate the map with two fingers, or tap the 3D button. A compass appears when the map is turned; tap it to go back to north-up.
+- Search bar on the map: find a village, town or address, or type coordinates, and fly there with a pin.
+- Scale bar that follows the zoom (metric or imperial to match your distance unit).
+- New floating map controls grouped in white rounded panels, and 3D buildings where Google has them.
+- Field photos: add pictures from the gallery or camera to any field, view them full screen, share or delete. They go into KMZ and PDF exports.
+- New animated welcome screen: a field boundary is traced with its corners, the pin drops in, then "FieldMate" and "Your field companion" rise in. It stays about a second longer (tap to skip).
+- Magnifier: while you drag a corner, a zoomed map with a crosshair appears on the side away from your finger, with the live coordinates and how far the corner has moved. Roads and place names from the Hybrid map help you line it up.
+- Land value history: record what you paid, market prices, government (circle) rates, offers or a sale for each field, by date, as a price per unit or a total. The Value screen shows the current value, the change and the growth per year, with a line chart over time and a bar chart of each change.
+- My land value (chart button in My files): total value of all your fields, how it changed over time, and each field's share.
+- The field card shows when the field was created and the nearest town. Exports (KML/KMZ) now carry created and updated dates, and backups include value history.
+- Land value: the currency starts as your phone's region's currency, and you can pick any world currency from a searchable list. Numbers are grouped the local way.
+- Land value: when the phone is online, FieldMate downloads today's exchange rates (free, once or twice a day) and converts prices saved in another currency into the one you chose. The last rates are kept for offline use, and the value screen shows their date. Rates by ExchangeRate-API.
+- Land value: set a price per unit (any of the 48 units, any currency) to see an estimated value on each field and in PDF reports.
+- Area converter: convert any amount between all 48 units, from Settings or a field's menu. The field card also shows the area in other common units.
+- Back up everything (fields, folders, placemarks, photos) to one file and restore it on any phone.
+- Targets Android 16 (API 36), as Google Play requires for new apps. Store icon and feature graphic in `docs/store`.
+- Placemarks panel: "All corners" numbers every corner, then each tap on the map adds the next number. Undo, Clear all (with a check), a list you can show or hide, tap a list item to fly to it, Save to finish, and the phone's Back button leaves the panel. Map buttons move to the top so they don't cover it.
+
 ## 0.4.0 — 2026-12-15
 ### Added
 - 48 area units from around the world (South Asia, East & Southeast Asia, Middle East & Africa, Europe, Americas) with a searchable picker, plus yards, chains and nautical miles for distance. New installs start in acres or hectares depending on the phone's country.

@@ -2,6 +2,8 @@
 
 package com.fieldmate.app.ui.importer
 
+import com.fieldmate.app.i18n.tr
+
 import android.widget.Toast
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -102,7 +104,7 @@ fun ImportScreen(onClose: () -> Unit, onDone: () -> Unit) {
     }
     LaunchedEffect(state.doneCount) {
         state.doneCount?.let {
-            Toast.makeText(context, "Imported $it item(s)", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, (tr("Imported") + " $it item(s)"), Toast.LENGTH_SHORT).show()
             onDone()
         }
     }
@@ -115,17 +117,17 @@ fun ImportScreen(onClose: () -> Unit, onDone: () -> Unit) {
             TopAppBar(
                 title = {
                     Column {
-                        Text("Import")
+                        Text(tr("Import"))
                         if (!state.loading) Text(
                             "${state.selected.size} of ${state.items.size} selected",
                             style = MaterialTheme.typography.bodySmall,
                         )
                     }
                 },
-                navigationIcon = { IconButton(onClick = onClose) { Icon(Icons.Filled.Close, "Cancel") } },
+                navigationIcon = { IconButton(onClick = onClose) { Icon(Icons.Filled.Close, tr("Cancel")) } },
                 actions = {
                     IconButton(onClick = vm::toggleAllVisible, enabled = state.visible.isNotEmpty()) {
-                        Icon(Icons.Filled.SelectAll, "Select all or none")
+                        Icon(Icons.Filled.SelectAll, tr("Select all or none"))
                     }
                 },
             )
@@ -151,7 +153,7 @@ fun ImportScreen(onClose: () -> Unit, onDone: () -> Unit) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         CircularProgressIndicator()
                         Spacer(Modifier.size(12.dp))
-                        Text("Reading files…")
+                        Text(tr("Reading files…"))
                     }
                 }
                 return@Column
@@ -175,7 +177,7 @@ fun ImportScreen(onClose: () -> Unit, onDone: () -> Unit) {
             }
             if (state.items.isEmpty()) {
                 Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
-                    Text("Nothing to import. FieldMate reads KML, KMZ, GeoJSON, GPX, zipped Shapefiles, CSV and WKT files.")
+                    Text(tr("Nothing to import. FieldMate reads KML, KMZ, GeoJSON, GPX, zipped Shapefiles, CSV and WKT files."))
                 }
                 return@Column
             }
@@ -192,7 +194,7 @@ fun ImportScreen(onClose: () -> Unit, onDone: () -> Unit) {
                 value = state.query,
                 onValueChange = vm::setQuery,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
-                placeholder = { Text("Search names, files, folders") },
+                placeholder = { Text(tr("Search names, files, folders")) },
                 leadingIcon = { Icon(Icons.Filled.Search, null) },
                 singleLine = true,
             )
@@ -201,13 +203,13 @@ fun ImportScreen(onClose: () -> Unit, onDone: () -> Unit) {
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 val counts = state.items.groupingBy { it.shape.type }.eachCount()
-                item { FilterChip(selected = state.type == null, onClick = { vm.setType(null) }, label = { Text("All ${state.items.size}") }) }
-                listOf(ShapeType.AREA to "Fields", ShapeType.DISTANCE to "Distances", ShapeType.POINT to "Markers").forEach { (t, label) ->
+                item { FilterChip(selected = state.type == null, onClick = { vm.setType(null) }, label = { Text((tr("All") + " ${state.items.size}")) }) }
+                listOf(ShapeType.AREA to tr("Fields"), ShapeType.DISTANCE to tr("Distances"), ShapeType.POINT to tr("Markers")).forEach { (t, label) ->
                     val n = counts[t] ?: 0
                     if (n > 0) item { FilterChip(selected = state.type == t, onClick = { vm.setType(if (state.type == t) null else t) }, label = { Text("$label $n") }) }
                 }
                 if (state.items.any { it.duplicate }) item {
-                    FilterChip(selected = state.hideDuplicates, onClick = { vm.setHideDuplicates(!state.hideDuplicates) }, label = { Text("Hide already saved") })
+                    FilterChip(selected = state.hideDuplicates, onClick = { vm.setHideDuplicates(!state.hideDuplicates) }, label = { Text(tr("Hide already saved")) })
                 }
             }
 
@@ -233,7 +235,7 @@ fun ImportScreen(onClose: () -> Unit, onDone: () -> Unit) {
                                         ShapeType.AREA -> Units.formatArea(item.area, settings.areaUnit, settings.bighaSqFt) +
                                             " · " + Units.formatDistance(item.length, settings.distanceUnit)
                                         ShapeType.DISTANCE -> Units.formatDistance(item.length, settings.distanceUnit)
-                                        ShapeType.POINT -> "Marker"
+                                        ShapeType.POINT -> tr("Marker")
                                     }
                                 )
                                 Text(
@@ -243,14 +245,14 @@ fun ImportScreen(onClose: () -> Unit, onDone: () -> Unit) {
                                     maxLines = 1, overflow = TextOverflow.Ellipsis,
                                 )
                                 if (item.duplicate) Text(
-                                    "Already in My files",
+                                    tr("Already in My files"),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.error,
                                 )
                             }
                         },
                         trailingContent = {
-                            IconButton(onClick = { renaming = item }) { Icon(Icons.Filled.Edit, "Rename before importing") }
+                            IconButton(onClick = { renaming = item }) { Icon(Icons.Filled.Edit, tr("Rename before importing")) }
                         },
                     )
                     HorizontalDivider()
@@ -263,10 +265,10 @@ fun ImportScreen(onClose: () -> Unit, onDone: () -> Unit) {
         var text by remember(item.key) { mutableStateOf(item.shape.name) }
         AlertDialog(
             onDismissRequest = { renaming = null },
-            title = { Text("Rename") },
+            title = { Text(tr("Rename")) },
             text = { OutlinedTextField(value = text, onValueChange = { text = it }, singleLine = true) },
             confirmButton = { TextButton(onClick = { vm.rename(item.key, text); renaming = null }) { Text("OK") } },
-            dismissButton = { TextButton(onClick = { renaming = null }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { renaming = null }) { Text(tr("Cancel")) } },
         )
     }
 
@@ -353,12 +355,12 @@ private fun AssignFolderDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Put $count item(s) in") },
+        title = { Text((tr("Put") + " $count item(s) in")) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 OutlinedTextField(
                     value = search, onValueChange = { search = it },
-                    placeholder = { Text("Search folders") },
+                    placeholder = { Text(tr("Search folders")) },
                     leadingIcon = { Icon(Icons.Filled.Search, null) },
                     singleLine = true, modifier = Modifier.fillMaxWidth(),
                 )
@@ -366,13 +368,13 @@ private fun AssignFolderDialog(
                     if (fileFolders.isNotEmpty() && search.isBlank()) item {
                         option(
                             choice == FolderChoice.KeepFromFile && !creating, Icons.Filled.SnippetFolder,
-                            "Keep folders from the file",
+                            tr("Keep folders from the file"),
                             fileFolders.take(4).joinToString(", ") + if (fileFolders.size > 4) "…" else "",
                             null,
                         ) { choice = FolderChoice.KeepFromFile; creating = false }
                     }
                     if (search.isBlank()) item {
-                        option(choice == FolderChoice.None && !creating, Icons.Filled.FolderOff, "Without folder", null, "${counts[null] ?: 0}") {
+                        option(choice == FolderChoice.None && !creating, Icons.Filled.FolderOff, tr("Without folder"), null, "${counts[null] ?: 0}") {
                             choice = FolderChoice.None; creating = false
                         }
                     }
@@ -382,7 +384,7 @@ private fun AssignFolderDialog(
                         }
                     }
                     item {
-                        option(creating, Icons.Filled.CreateNewFolder, "New folder", null, null) {
+                        option(creating, Icons.Filled.CreateNewFolder, tr("New folder"), null, null) {
                             creating = true
                             if (newName.isBlank()) newName = search
                         }
@@ -391,12 +393,12 @@ private fun AssignFolderDialog(
                 if (creating) {
                     OutlinedTextField(
                         value = newName, onValueChange = { newName = it },
-                        label = { Text("New folder name") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+                        label = { Text(tr("New folder name")) }, singleLine = true, modifier = Modifier.fillMaxWidth(),
                     )
                 }
                 OutlinedTextField(
                     value = tags, onValueChange = { tags = it },
-                    label = { Text("Add tags to all (optional)") },
+                    label = { Text(tr("Add tags to all (optional)")) },
                     placeholder = { Text("e.g. survey, 2026") },
                     singleLine = true, modifier = Modifier.fillMaxWidth(),
                 )
@@ -406,8 +408,8 @@ private fun AssignFolderDialog(
             TextButton(
                 onClick = { onImport(if (creating) FolderChoice.New(newName) else choice, tags) },
                 enabled = !creating || newName.isNotBlank(),
-            ) { Text("Import") }
+            ) { Text(tr("Import")) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Back") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Back")) } },
     )
 }

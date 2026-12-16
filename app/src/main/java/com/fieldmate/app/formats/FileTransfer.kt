@@ -8,6 +8,7 @@ import android.provider.OpenableColumns
 import androidx.core.content.FileProvider
 import com.fieldmate.app.data.FieldDao
 import com.fieldmate.app.data.FolderEntity
+import com.fieldmate.app.data.PhotoStore
 import com.fieldmate.app.data.PlacemarkEntity
 import com.fieldmate.app.data.PointCodec
 import com.fieldmate.app.data.SettingsStore
@@ -64,7 +65,12 @@ fun cornerPlacemarks(shape: ShapeEntity, saved: List<PlacemarkEntity>): List<Pla
 }
 
 /** Export, share and import in many formats. There is no limit on how many shapes are shared. */
-class FileTransfer(private val context: Context, private val dao: FieldDao, val settings: SettingsStore) {
+class FileTransfer(
+    private val context: Context,
+    private val dao: FieldDao,
+    val settings: SettingsStore,
+    private val photos: PhotoStore? = null,
+) {
 
     private fun exportDir(): File = File(context.cacheDir, "exports").apply { mkdirs() }
 
@@ -109,11 +115,12 @@ class FileTransfer(private val context: Context, private val dao: FieldDao, val 
     }
 
     /** Builds the bytes of one export file for the given shapes. */
-    private fun bytesFor(format: ExportFormat, shapes: List<ExportShape>, docName: String): ByteArray {
+    private suspend fun bytesFor(format: ExportFormat, shapes: List<ExportShape>, docName: String): ByteArray {
         val s = settings.settings.value
         return when (format) {
+            ExportFormat.KMZ -> kmzWithPhotos(docName, shapes)
+            ExportFormat.PDF -> ByteArrayOutputStream().also { ReportDrawing.pdf(shapes, s, it, photoFiles(shapes)) }.toByteArray()
             ExportFormat.KML -> KmlWriter.write(docName, shapes.map { it.shape }, folderMap(shapes)).toByteArray()
-            ExportFormat.KMZ -> zipOf("doc.kml" to KmlWriter.write(docName, shapes.map { it.shape }, folderMap(shapes)).toByteArray())
             ExportFormat.GEOJSON -> TextWriters.geoJson(shapes).toByteArray()
             ExportFormat.SHAPEFILE -> BinaryWriters.shapefileZip(shapes, safeFileName(docName).replace(' ', '_'))
             ExportFormat.CSV -> ("﻿" + TextWriters.csv(shapes)).toByteArray()
@@ -122,11 +129,27 @@ class FileTransfer(private val context: Context, private val dao: FieldDao, val 
             ExportFormat.TXT -> TextWriters.report(shapes, s).toByteArray()
             ExportFormat.GPX -> TextWriters.gpx(shapes).toByteArray()
             ExportFormat.DXF -> TextWriters.dxf(shapes).toByteArray()
-            ExportFormat.PDF -> ByteArrayOutputStream().also { ReportDrawing.pdf(shapes, s, it) }.toByteArray()
             ExportFormat.IMAGE -> ReportDrawing.png(shapes[0], s)
             ExportFormat.WKT -> TextWriters.wktFile(shapes).toByteArray()
             ExportFormat.LINK -> TextWriters.links(shapes, s).toByteArray()
         }
+    }
+
+    /** Photos of the exported fields, by field id. */
+    private suspend fun photoFiles(shapes: List<ExportShape>): Map<Long, List<File>> {
+        val store = photos ?: return emptyMap()
+        val ids = shapes.map { it.shape.id }.filter { it > 0 }
+        if (ids.isEmpty()) return emptyMap()
+        return dao.getPhotos(ids).groupBy({ it.shapeId }, { store.file(it.fileName) }).mapValues { (_, f) -> f.filter { it.exists() } }
+    }
+
+    /** KMZ = doc.kml plus the fields' photos in a photos/ folder, shown in each field's balloon. */
+    private suspend fun kmzWithPhotos(docName: String, shapes: List<ExportShape>): ByteArray {
+        val files = photoFiles(shapes)
+        val paths = files.mapValues { (_, list) -> list.map { "photos/" + it.name } }
+        val kml = KmlWriter.write(docName, shapes.map { it.shape }, folderMap(shapes), paths).toByteArray()
+        val entries = listOf("doc.kml" to kml) + files.values.flatten().map { "photos/" + it.name to it.readBytes() }
+        return zipOf(*entries.toTypedArray())
     }
 
     private fun folderMap(shapes: List<ExportShape>): Map<Long, String> =
@@ -248,6 +271,7 @@ class FileTransfer(private val context: Context, private val dao: FieldDao, val 
                 color = p.color ?: DEFAULT_COLOR,
                 folderId = folderId,
                 tags = Tags.join(tags),
+                owner = p.owner, crop = p.crop, surveyNo = p.surveyNo,
                 areaSqM = if (p.type == ShapeType.AREA) Geo.area(p.points) else 0.0,
                 lengthM = when (p.type) {
                     ShapeType.AREA -> Geo.perimeter(p.points)
