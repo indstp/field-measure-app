@@ -183,7 +183,16 @@ class GeoPhotoStore(private val context: Context) {
 
     /** Puts a copy in Pictures/FieldMate so it shows in the phone's gallery (Android 10 and newer). */
     private fun copyToGallery(f: File) {
-        if (Build.VERSION.SDK_INT < 29) return
+        if (Build.VERSION.SDK_INT < 29) {
+            // Android 8 and 9: write into Pictures/FieldMate directly, when storage permission was given.
+            if (!canSaveToGallery()) return
+            @Suppress("DEPRECATION")
+            val folder = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "FieldMate").apply { mkdirs() }
+            val target = File(folder, f.name)
+            f.copyTo(target, overwrite = true)
+            android.media.MediaScannerConnection.scanFile(context, arrayOf(target.path), arrayOf("image/jpeg"), null)
+            return
+        }
         val resolver = context.contentResolver
         val values = ContentValues().apply {
             put(MediaStore.Images.Media.DISPLAY_NAME, f.name)
@@ -197,6 +206,11 @@ class GeoPhotoStore(private val context: Context) {
             resolver.update(uri, ContentValues().apply { put(MediaStore.Images.Media.IS_PENDING, 0) }, null, null)
         }.onFailure { resolver.delete(uri, null, null) }
     }
+
+    /** True when photos can be copied to the gallery: always on Android 10+, with storage permission on 8 and 9. */
+    fun canSaveToGallery(): Boolean = Build.VERSION.SDK_INT >= 29 ||
+        androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.WRITE_EXTERNAL_STORAGE) ==
+        android.content.pm.PackageManager.PERMISSION_GRANTED
 
     /** A small version of a photo for lists and map pins. */
     fun thumbnail(name: String, side: Int = 320): Bitmap? = runCatching {

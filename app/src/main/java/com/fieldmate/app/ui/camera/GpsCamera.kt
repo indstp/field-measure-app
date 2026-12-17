@@ -23,6 +23,9 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -127,7 +130,20 @@ fun GpsCameraDialog(
     val store = app.geoPhotos
     val scope = rememberCoroutineScope()
 
-    val fix by rememberLocationFix(context)
+    // Re-check location when the screen comes back (for example from the phone's location settings).
+    var resumes by remember { mutableStateOf(0) }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    DisposableEffect(lifecycle) {
+        val obs = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_RESUME) resumes++ }
+        lifecycle.addObserver(obs)
+        onDispose { lifecycle.removeObserver(obs) }
+    }
+    val fix by rememberLocationFix(context, resumes)
+    val locationOn = remember(resumes) { isLocationOn(context) }
+    val precise = remember(resumes) { hasPrecise(context) }
+    val askPrecise = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { resumes++ }
+    var askedStorage by rememberSaveable { mutableStateOf(false) }
+    var pendingShot by remember { mutableStateOf(false) }
     var place by remember { mutableStateOf<Pair<Location, PlaceInfo>?>(null) }
     var mapThumb by remember { mutableStateOf<Bitmap?>(null) }
     var snapshotNow by remember { mutableStateOf<(suspend () -> Bitmap?)?>(null) }
@@ -173,7 +189,7 @@ fun GpsCameraDialog(
             }
         }
     }
-    val shoot: () -> Unit = {
+    val openCamera: () -> Unit = {
         val (name, uri) = store.newCameraTarget()
         rawName = name
         runCatching { camera.launch(uri) }.onFailure {
@@ -181,10 +197,20 @@ fun GpsCameraDialog(
             Toast.makeText(context, tr("No camera app found"), Toast.LENGTH_SHORT).show()
         }
     }
+    // Android 8 and 9 need storage permission to put a copy in the gallery. Asked once; the photo is taken either way.
+    val askStorage = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        if (pendingShot) { pendingShot = false; openCamera() }
+    }
+    val shoot: () -> Unit = {
+        if (!store.canSaveToGallery() && !askedStorage) {
+            askedStorage = true; pendingShot = true
+            askStorage.launch(android.Manifest.permission.WRITE_EXTERNAL_STORAGE)
+        } else openCamera()
+    }
 
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         Surface(Modifier.fillMaxSize(), color = Color(0xFF101418), contentColor = Color.White) {
-            Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+            Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
                 Row(Modifier.fillMaxWidth().padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = onDismiss) { Icon(Icons.Filled.Close, tr("Close"), tint = Color.White) }
                     Text(tr("GPS camera"), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
@@ -203,13 +229,32 @@ fun GpsCameraDialog(
                         onAnother = { stage = Stage.Ready; shoot() },
                         modifier = Modifier.weight(1f),
                     )
-                    else -> Column(Modifier.weight(1f).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    else -> Column(Modifier.weight(1f).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                      // Scrolls on small screens, so the Take photo button below always stays on screen.
+                      Column(
+                        Modifier.weight(1f).verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(14.dp),
+                      ) {
                         GpsChip(fix)
+                        if (!locationOn) {
+                            Notice(
+                                tr("Location is switched off on this phone. Turn it on to stamp photos."),
+                                tr("Turn on location"),
+                            ) {
+                                runCatching { context.startActivity(Intent(android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS)) }
+                            }
+                        } else if (!precise) {
+                            Notice(
+                                tr("Only approximate location is allowed, so the position can be off by more than a kilometre."),
+                                tr("Allow precise location"),
+                            ) {
+                                askPrecise.launch(arrayOf(android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION))
+                            }
+                        }
                         Text(
                             tr("Every photo gets this stamp: a small map, the address, latitude and longitude, date and time. The GPS position is also saved inside the photo file."),
                             style = MaterialTheme.typography.bodyMedium, color = Color(0xFFB0BEC5),
                         )
-                        Spacer(Modifier.weight(1f))
                         StampPreview(
                             fix = fix,
                             place = place?.second,
@@ -229,6 +274,7 @@ fun GpsCameraDialog(
                                 focusedLabelColor = Color.White, unfocusedLabelColor = Color(0xFFB0BEC5),
                             ),
                         )
+                      }
                         if (stage is Stage.Working) {
                             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().height(56.dp)) {
                                 CircularProgressIndicator(Modifier.size(28.dp), color = Color.White)
@@ -253,6 +299,31 @@ fun GpsCameraDialog(
         }
     }
 }
+
+@Composable
+private fun Notice(text: String, action: String, onAction: () -> Unit) {
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color(0xFF3E2723)).padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(text, color = Color(0xFFFFCCBC), style = MaterialTheme.typography.bodyMedium)
+        Button(onClick = onAction, colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFF7043), contentColor = Color.White)) {
+            Text(action)
+        }
+    }
+}
+
+private fun isLocationOn(context: Context): Boolean {
+    val lm = context.getSystemService(LocationManager::class.java) ?: return false
+    return runCatching {
+        if (android.os.Build.VERSION.SDK_INT >= 28) lm.isLocationEnabled
+        else lm.isProviderEnabled(LocationManager.GPS_PROVIDER) || lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER)
+    }.getOrDefault(true)
+}
+
+private fun hasPrecise(context: Context): Boolean =
+    androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.ACCESS_FINE_LOCATION) ==
+        android.content.pm.PackageManager.PERMISSION_GRANTED
 
 @Composable
 private fun GpsChip(fix: Location?) {
@@ -402,7 +473,7 @@ private fun DoneView(
                 ?: CircularProgressIndicator(color = Color.White)
         }
         Text(
-            if (android.os.Build.VERSION.SDK_INT >= 29) tr("Saved. A copy is in your phone's gallery, in Pictures › FieldMate.")
+            if (app.geoPhotos.canSaveToGallery()) tr("Saved. A copy is in your phone's gallery, in Pictures › FieldMate.")
             else tr("Saved in FieldMate. Use Share to send it or keep a copy."),
             style = MaterialTheme.typography.bodySmall, color = Color(0xFFB0BEC5),
         )
@@ -435,7 +506,7 @@ fun GeoPhotosDialog(
 ) {
     val app = LocalContext.current.applicationContext as FieldMateApp
     val photos by remember { app.database.dao().observeGeoPhotos() }.collectAsStateWithLifecycle(initialValue = emptyList())
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         Surface(Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
                 Row(Modifier.fillMaxWidth().padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -505,7 +576,7 @@ fun GeoPhotoViewer(photo: GeoPhotoEntity, onDismiss: () -> Unit, onShowOnMap: (G
     val bmp by produceState<Bitmap?>(null, photo.fileName) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { app.geoPhotos.thumbnail(photo.fileName, 1600) }
     }
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         Box(Modifier.fillMaxSize().background(Color.Black)) {
             bmp?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit) }
             Row(Modifier.fillMaxWidth().statusBarsPadding().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -555,9 +626,9 @@ private fun sharePhoto(context: Context, photo: GeoPhotoEntity) {
  */
 @SuppressLint("MissingPermission")
 @Composable
-private fun rememberLocationFix(context: Context): androidx.compose.runtime.State<Location?> {
+private fun rememberLocationFix(context: Context, key: Int): androidx.compose.runtime.State<Location?> {
     val state = remember { mutableStateOf<Location?>(null) }
-    DisposableEffect(Unit) {
+    DisposableEffect(key) {
         val lm = context.getSystemService(LocationManager::class.java)
         fun offer(loc: Location) {
             val old = state.value

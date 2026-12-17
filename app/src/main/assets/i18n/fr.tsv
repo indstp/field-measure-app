@@ -352,3 +352,7 @@ Take another	Prendre une autre
 Take photo	Prendre une photo
 The photo could not be saved	La photo n'a pas pu être enregistrée
 Weak GPS. Turn on precise location, or step outside.	GPS faible. Activez la position exacte ou sortez à l'extérieur.
+Location is switched off on this phone. Turn it on to stamp photos.	La localisation est désactivée sur ce téléphone. Activez-la pour tamponner les photos.
+Turn on location	Activer la localisation
+Only approximate location is allowed, so the position can be off by more than a kilometre.	Seule la position approximative est autorisée, la position peut donc être fausse de plus d'un kilomètre.
+Allow precise location	Autoriser la position exacte

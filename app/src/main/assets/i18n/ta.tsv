@@ -352,3 +352,7 @@ Take another	இன்னொன்று எடு
 Take photo	புகைப்படம் எடு
 The photo could not be saved	புகைப்படத்தைச் சேமிக்க முடியவில்லை
 Weak GPS. Turn on precise location, or step outside.	GPS பலவீனமாக உள்ளது. துல்லியமான இருப்பிடத்தை இயக்கவும், அல்லது வெளியே செல்லவும்.
+Location is switched off on this phone. Turn it on to stamp photos.	இந்தத் தொலைபேசியில் இருப்பிடம் அணைக்கப்பட்டுள்ளது. புகைப்படங்களில் முத்திரையிட அதை இயக்கவும்.
+Turn on location	இருப்பிடத்தை இயக்கு
+Only approximate location is allowed, so the position can be off by more than a kilometre.	தோராயமான இருப்பிடத்திற்கு மட்டுமே அனுமதி உள்ளது, எனவே நிலை ஒரு கிலோமீட்டருக்கு மேல் தவறலாம்.
+Allow precise location	துல்லியமான இருப்பிடத்தை அனுமதி
