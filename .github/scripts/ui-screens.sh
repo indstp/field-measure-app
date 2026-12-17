@@ -36,7 +36,9 @@ adb shell am force-stop $PKG
 adb shell am start -n $PKG/.MainActivity --ei demo_lesson_step 1
 sleep 14
 # Tap twice on the map near the middle: two more corners are added ("Corners: 6 / 9").
+screen_text | grep -o 'text="[^"]*"' | grep -v 'text=""' | head -30
 adb shell input tap 540 900; sleep 1; adb shell input tap 600 1000; sleep 2
+screen_text | grep -o 'text="[^"]*"' | grep -v 'text=""' | head -30
 if screen_text | grep -q "Corners: 6 / 9"; then echo "PASS taps add corners and the counter follows"; else echo "FAIL corner counter did not reach 6 / 9"; fail=1; fi
 xy=$(centre_of "Undo")
 if [ -n "$xy" ]; then
