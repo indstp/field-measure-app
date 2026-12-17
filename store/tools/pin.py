@@ -1,0 +1,11 @@
+from PIL import Image, ImageDraw
+im = Image.open('/mnt/project-files/fieldmate-play/icon-512.png').convert('RGB')
+g = im.convert('L').point(lambda v: 255 if v > 225 else 0)
+ImageDraw.floodfill(g, (2, 2), 128)
+ImageDraw.floodfill(g, (509, 2), 128)
+ImageDraw.floodfill(g, (2, 509), 128)
+ImageDraw.floodfill(g, (509, 509), 128)
+mask = g.point(lambda v: 0 if v == 128 else 255)
+pin = im.copy(); pin.putalpha(mask)
+pin = pin.crop(mask.getbbox())
+pin.save('/home/user/work/pin.png'); print(pin.size)
