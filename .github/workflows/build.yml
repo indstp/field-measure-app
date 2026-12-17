@@ -64,7 +64,7 @@ jobs:
           fi
           echo "$RELEASE_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.jks"
           export RELEASE_KEYSTORE_FILE="$RUNNER_TEMP/upload.jks"
-          ./gradlew --no-daemon bundleRelease
+          ./gradlew --no-daemon bundleRelease assembleRelease
           echo "built=true" >> "$GITHUB_OUTPUT"
 
       - name: Upload release bundle
@@ -73,3 +73,16 @@ jobs:
         with:
           name: FieldMate-release-aab
           path: app/build/outputs/bundle/release/app-release.aab
+
+      # For a version tag (v1.2.3), attach the signed Play Store bundle and a signed APK to that GitHub release.
+      - name: Attach signed builds to the release
+        if: steps.release.outputs.built == 'true' && startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          cp app/build/outputs/bundle/release/app-release.aab "FieldMate-${VERSION}.aab"
+          cp app/build/outputs/apk/release/app-release.apk "FieldMate-${VERSION}.apk"
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || \
+            gh release create "$GITHUB_REF_NAME" --verify-tag --title "FieldMate ${VERSION}" --notes "See CHANGELOG.md."
+          gh release upload "$GITHUB_REF_NAME" "FieldMate-${VERSION}.aab" "FieldMate-${VERSION}.apk" --clobber

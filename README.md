@@ -1,6 +1,8 @@
 # FieldMate
 
-An Android app to measure land on a map and manage the KML files you create.
+**Your field companion.** An Android app to measure land on a map, take GPS-stamped photos and manage
+the KML files you create, with a built-in guided tour and a hands-on practice field for new users.
+Available in 18 languages. Everything is stored on your phone.
 Current version: see `appVersionName` in `app/build.gradle.kts` and [CHANGELOG.md](CHANGELOG.md).
 
 ## Features
@@ -83,9 +85,11 @@ where it was taken, and a copy goes to your phone's gallery.
 
 ## Getting the app
 
-Every change to `main` is built by GitHub Actions. Download `FieldMate.apk` from the
-[latest build release](../../releases/tag/latest-build) on your phone and open it to install
-(allow "install unknown apps" when Android asks).
+- **Stable version**: download `FieldMate-<version>.apk` from the [latest release](../../releases/latest) on your phone
+  and open it to install (allow "install unknown apps" when Android asks). The same release has the signed
+  `.aab` bundle for the Play Store.
+- **Test build**: every change is also built by GitHub Actions as `FieldMate.apk` in the
+  [latest build](../../releases/tag/latest-build) pre-release.
 
 ## Building yourself
 
