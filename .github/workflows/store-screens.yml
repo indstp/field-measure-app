@@ -65,11 +65,15 @@ jobs:
           script: bash .github/scripts/store-screens.sh
 
       - name: Commit the screenshots
-        if: always()
+        if: success() || failure()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          rm -rf store/raw && mkdir -p store/raw && cp store-raw/* store/raw/ 2>/dev/null || true
-          git add store/raw
-          git commit -m "Store screenshots from run ${GITHUB_RUN_ID}" || exit 0
-          for i in 1 2 3; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break; sleep 5; done
+          for i in 1 2 3; do
+            git fetch origin "${GITHUB_REF_NAME}" && git checkout -f -B shots FETCH_HEAD
+            rm -rf store/raw && mkdir -p store/raw && cp store-raw/* store/raw/ 2>/dev/null || true
+            git add -A store/raw
+            git commit -m "Store screenshots from run ${GITHUB_RUN_ID}" || exit 0
+            git push origin "HEAD:${GITHUB_REF_NAME}" && break
+            sleep 5
+          done
