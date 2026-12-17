@@ -7,8 +7,9 @@ PKG=com.fieldmate.app
 S=.github/scripts
 OUT=store-raw
 mkdir -p $OUT
-LNG0=${STORE_LNG:-75.5700}; LAT0=${STORE_LAT:-30.6650}
+LNG0=${STORE_LNG:-75.6300}; LAT0=${STORE_LAT:-30.6900}
 
+$ANDROID_HOME/emulator/emulator -webcam-list || true
 adb install -r "$APK"
 for p in ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION CAMERA POST_NOTIFICATIONS; do adb shell pm grant $PKG android.permission.$p || true; done
 adb shell settings put secure location_mode 3 || true
@@ -110,19 +111,21 @@ tab "Settings"; tap "Area unit" contains; sleep 2; shot 11_area_units
 tab "My files"; tap "My land value"; sleep 3; shot 11b_portfolio
 
 # Measure by tapping corners.
-start; tap "New measurement"; sleep 1; shot 12_create_menu
+newm() { tap "New measurement" || adb shell input tap 540 2011; sleep 2; }
+start; newm; shot 12_create_menu
 tap "Field"; sleep 1; shot 13_choose_how
 tap "Tap on the map"; sleep 2
-for xy in "330 760" "760 700" "820 1180" "560 1380" "280 1150"; do adb shell input tap $xy; sleep 1.2; done
+for xy in "540 654" "734 654" "734 970" "540 960"; do adb shell input tap $xy; sleep 1.2; done
 sleep 2; shot 14_tap_measure
 
 # Walk with GPS: the emulator walks round a field.
-start; tap "New measurement"; tap "Field"; tap "Walk with GPS"; sleep 3; shot 15a_walk_start
+start; newm; tap "Field"; tap "Walk with GPS"; sleep 3; shot 15a_walk_start
 python3 - "$LAT0" "$LNG0" <<'PY' > /tmp/walk.txt
 import math, sys
 LAT0, LNG0 = float(sys.argv[1]), float(sys.argv[2])
 mlat = 111320.0; mlng = 111320.0 * math.cos(math.radians(LAT0))
-path = [(-60, 60), (60, 70), (70, -50), (-50, -60), (-60, 60)]
+px = lambda x, y: ((x - 450) * 0.2243, -(y - 886) * 0.2243)
+path = [px(135, 540), px(435, 540), px(437, 770), px(140, 770), px(135, 540)]
 out = []
 for (x1, y1), (x2, y2) in zip(path, path[1:]):
     n = max(2, int(math.hypot(x2 - x1, y2 - y1) / 6))
@@ -142,7 +145,7 @@ start; sleep 3; shot 17b_photo_pin
 
 # Guided tour.
 tab "Settings"; tap "Guided tour"; sleep 6; shot 18_tour
-adb shell input tap 540 1200; sleep 3; shot 18b_tour
+for k in 2 3 4 5 6 7 8; do tap "Next"; sleep 4; shot 18_tour_$k; done
 
 # Dark theme field card.
 adb shell am force-stop $PKG

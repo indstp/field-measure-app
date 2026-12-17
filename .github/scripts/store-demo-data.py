@@ -30,25 +30,30 @@ DAY = 86400_000
 now = int(time.time() * 1000)
 YEAR = 365 * DAY
 
+# Corners traced from the satellite map, in screen points of a 900-point-wide screenshot centred on
+# (LAT0, LNG0) at the app's starting zoom (1 point = 0.2243 m).
+def px(*xy):
+    return [((x - 450) * 0.2243, -(y - 886) * 0.2243) for x, y in xy]
+
 FIELDS = [
     # name, corners (m), colour, folder, tags, owner, crop, survey, notes, values [(years ago, rate/acre, kind)]
-    ("Home field", [(-160, 40), (-20, 55), (-10, -70), (-150, -85)], "FFC107", 1, "wheat, irrigated",
-     "Gurpreet Singh", "Wheat", "Khasra 112/3", "Tube well on the north side",
+    ("Home field", px((562, 845), (712, 850), (712, 1350), (645, 1355), (645, 1235), (562, 1235)), "FFC107", 1,
+     "wheat, irrigated", "Gurpreet Singh", "Wheat", "Khasra 112/3", "Tube well on the north side",
      [(8, 1_200_000, "PURCHASE"), (4, 1_650_000, "GOVERNMENT"), (2, 2_100_000, "MARKET"), (0, 2_600_000, "MARKET")]),
-    ("Canal side plot", [(10, 60), (150, 70), (160, -40), (90, -60), (15, -50)], "4CAF50", 1, "paddy",
-     "Gurpreet Singh", "Paddy", "Khasra 113", "Canal water on Tuesdays",
-     [(5, 1_400_000, "PURCHASE"), (0, 2_400_000, "MARKET")]),
-    ("Mango orchard", [(-150, -110), (-20, -100), (-30, -230), (-160, -220)], "FF7043", 2, "orchard, mango",
-     "Harjit Kaur", "Mango", "Khasra 98", "",
-     [(3, 1_900_000, "MARKET"), (0, 2_300_000, "OFFER")]),
-    ("New plot (for sale)", [(20, -90), (140, -80), (150, -200), (30, -210)], "29B6F6", 2, "for sale",
-     "", "Mustard", "Khasra 101", "Buyer visit next week",
+    ("Road side plot", px((143, 1142), (432, 1145), (436, 1428), (143, 1248)), "29B6F6", 1, "mustard, for sale",
+     "Gurpreet Singh", "Mustard", "Khasra 118", "Buyer visit next week",
+     [(5, 1_400_000, "PURCHASE"), (1, 2_200_000, "OFFER"), (0, 2_500_000, "MARKET")]),
+    ("Canal side plot", px((135, 540), (435, 540), (437, 770), (140, 770)), "4CAF50", 1, "paddy",
+     "Harjit Kaur", "Paddy", "Khasra 113", "Canal water on Tuesdays",
+     [(3, 1_900_000, "MARKET"), (0, 2_300_000, "MARKET")]),
+    ("Fodder plot", px((458, 315), (600, 315), (600, 522), (458, 522)), "FF7043", 2, "fodder, lease",
+     "", "Berseem", "Khasra 97", "Leased till March",
      [(1, 2_000_000, "ESTIMATE")]),
-    ("Village road", [(-200, 120), (0, 110), (200, 100)], "E91E63", None, "survey", "", "", "", "", []),
+    ("Village road", px((40, 1185), (880, 1707)), "E91E63", None, "survey", "", "", "", "", []),
 ]
 
 folders = [{"id": 1, "name": "Rampur village", "createdAt": now - 400 * DAY},
-           {"id": 2, "name": "Orchards", "createdAt": now - 300 * DAY}]
+           {"id": 2, "name": "Lease land", "createdAt": now - 300 * DAY}]
 shapes, values, pms = [], [], []
 for i, (name, corners, col, folder, tags, owner, crop, survey, notes, vals) in enumerate(FIELDS, start=1):
     pts = [pt(*c) for c in corners]

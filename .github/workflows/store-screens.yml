@@ -45,7 +45,7 @@ jobs:
           ls -la /dev/video* || true
           if [ -e /dev/video10 ]; then
             sudo chmod 666 /dev/video10
-            nohup ffmpeg -loglevel error -re -loop 1 -i store/camera-photo.jpg -vf "scale=1280:720,format=yuv420p" -r 15 -f v4l2 /dev/video10 > /tmp/ffmpeg.log 2>&1 &
+            nohup ffmpeg -loglevel error -re -loop 1 -i store/camera-photo.jpg -vf "scale=640:480" -pix_fmt yuyv422 -r 15 -f v4l2 /dev/video10 > /tmp/ffmpeg.log 2>&1 &
             sleep 3
             echo "CAMERA=webcam0" >> "$GITHUB_ENV"
           else
@@ -63,8 +63,6 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back ${{ env.CAMERA }}
           script: bash .github/scripts/store-screens.sh
-        env:
-          SCOUT: "30.6650,75.5700 30.6300,75.6400 30.6900,75.6300 30.6150,75.5500"
 
       - name: Commit the screenshots
         if: always()
