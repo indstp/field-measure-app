@@ -346,13 +346,22 @@ class MapController(private val context: Context) {
         map?.let { runCatching { it.isMyLocationEnabled = true } }
     }
 
-    /** Finds the current position (last known, or waits for a fresh fix), moves there and reports it. */
+    /**
+     * True while the camera must stay where it is (the measuring lesson's practice field is on screen):
+     * automatic moves, such as flying to the user's location when the app opens, are skipped.
+     */
+    var cameraLocked: () -> Boolean = { false }
+
+    /**
+     * Finds the current position (last known, or waits for a fresh fix), moves there and reports it.
+     * An [automatic] move (not asked for by a tap) is skipped while [cameraLocked].
+     */
     @SuppressLint("MissingPermission")
-    fun goToMyLocation(then: ((LatLng) -> Unit)? = null) {
+    fun goToMyLocation(automatic: Boolean = false, then: ((LatLng) -> Unit)? = null) {
         val lm = context.getSystemService(LocationManager::class.java) ?: return
         val go: (Location) -> Unit = { loc ->
             val p = GLatLng(loc.latitude, loc.longitude)
-            withMap { m ->
+            if (!(automatic && cameraLocked())) withMap { m ->
                 val zoom = maxOf(m.cameraPosition.zoom, 18f)
                 m.animateCamera(CameraUpdateFactory.newLatLngZoom(p, zoom))
             }

@@ -316,11 +316,16 @@ fun MapScreen(shapeId: Long?) {
     LaunchedEffect(Unit) {
         if (!LastCamera.located && shapeId == null) {
             LastCamera.located = true
-            withLocation { holder.enableLocation(); holder.goToMyLocation() }
+            withLocation { holder.enableLocation(); holder.goToMyLocation(automatic = true) }
         }
     }
+    // While the practice field is on screen, the map stays on it (no automatic jumps).
+    remember(holder) {
+        holder.cameraLocked = { com.fieldmate.app.ui.tour.MeasureLesson.active && com.fieldmate.app.ui.tour.MeasureLesson.practice }
+        true
+    }
     LaunchedEffect(settings.mapLayer) { holder.setLayer(settings.mapLayer) }
-    LaunchedEffect(state.fitRequest) { if (state.fitRequest > 0) holder.fitTo(state.fitPoints) }
+    LaunchedEffect(state.fitRequest) { if (state.fitRequest > 0 && !holder.cameraLocked()) holder.fitTo(state.fitPoints) }
     LaunchedEffect(state.message) {
         state.message?.let {
             Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
