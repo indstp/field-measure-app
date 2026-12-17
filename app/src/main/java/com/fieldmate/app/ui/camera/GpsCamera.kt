@@ -422,7 +422,7 @@ private fun LiveCamera(
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            RoundTool(Icons.AutoMirrored.Filled.Notes, tr("Note (optional)"), onNote)
+            RoundTool(Icons.AutoMirrored.Filled.Notes, tr("Note (optional)"), onClick = onNote)
             RoundTool(
                 when (flash) {
                     androidx.camera.core.ImageCapture.FLASH_MODE_ON -> Icons.Filled.FlashOn
