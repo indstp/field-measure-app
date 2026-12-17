@@ -729,14 +729,17 @@ fun MapScreen(shapeId: Long?) {
         if (!pinsOnMap) { pinsOnMap = true; camPrefs.edit().putBoolean("pins", true).apply() }
         holder.goTo(LatLng(p.lat, p.lng), 18f)
     }
-    if (showGpsCamera) {
-        com.fieldmate.app.ui.camera.GpsCameraDialog(
-            mapType = settings.mapLayer.googleType,
-            onDismiss = { showGpsCamera = false },
-            onOpenGallery = { showGeoList = true },
-            onShowOnMap = showGeoOnMap,
-        )
+    // The camera is drawn above the whole app (see GpsCameraOverlay in MainActivity).
+    LaunchedEffect(showGpsCamera) {
+        com.fieldmate.app.ui.camera.GpsCameraHost.request = if (!showGpsCamera) null else
+            com.fieldmate.app.ui.camera.GpsCameraHost.Request(
+                mapType = settings.mapLayer.googleType,
+                onDismiss = { showGpsCamera = false },
+                onOpenGallery = { showGeoList = true },
+                onShowOnMap = showGeoOnMap,
+            )
     }
+    DisposableEffect(Unit) { onDispose { com.fieldmate.app.ui.camera.GpsCameraHost.request = null } }
     if (showGeoList) {
         com.fieldmate.app.ui.camera.GeoPhotosDialog(
             pinsOnMap = pinsOnMap,

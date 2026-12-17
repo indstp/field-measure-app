@@ -96,6 +96,8 @@ class GeoPhotoStore(private val context: Context) {
         mapThumb: Bitmap?,
         takenAt: Long = System.currentTimeMillis(),
         maxSide: Int = 3000,
+        /** Width ÷ height of the camera view, so the photo is cut to what was framed. */
+        cropAspect: Float? = null,
     ): GeoPhotoEntity? = withContext(Dispatchers.IO) {
         val raw = file(rawName)
         if (!raw.exists() || raw.length() == 0L) { raw.delete(); return@withContext null }
@@ -116,6 +118,21 @@ class GeoPhotoStore(private val context: Context) {
         var bmp = if (rotation == 0) decoded else
             Bitmap.createBitmap(decoded, 0, 0, decoded.width, decoded.height, Matrix().apply { postRotate(rotation.toFloat()) }, true)
                 .also { if (it !== decoded) decoded.recycle() }
+        if (cropAspect != null && cropAspect > 0f) {
+            val current = bmp.width.toFloat() / bmp.height
+            val cropped = when {
+                current > cropAspect * 1.02f -> {
+                    val w = (bmp.height * cropAspect).toInt()
+                    Bitmap.createBitmap(bmp, (bmp.width - w) / 2, 0, w, bmp.height)
+                }
+                current < cropAspect / 1.02f -> {
+                    val h = (bmp.width / cropAspect).toInt()
+                    Bitmap.createBitmap(bmp, 0, (bmp.height - h) / 2, bmp.width, h)
+                }
+                else -> bmp
+            }
+            if (cropped !== bmp) { bmp.recycle(); bmp = cropped }
+        }
         if (!bmp.isMutable) bmp = bmp.copy(Bitmap.Config.ARGB_8888, true)
 
         val zone = TimeZone.getDefault()

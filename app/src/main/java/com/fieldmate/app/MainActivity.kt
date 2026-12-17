@@ -59,6 +59,7 @@ class MainActivity : ComponentActivity() {
             FieldMateTheme(appSettings.theme) {
                 Box {
                     AppRoot()
+                    com.fieldmate.app.ui.camera.GpsCameraOverlay()
                     val prefs = remember { getSharedPreferences("intro", MODE_PRIVATE) }
                     var showIntro by remember { mutableStateOf(!prefs.getBoolean("done", false)) }
                     // Only a brand-new install gets the tour by itself; people updating the app don't.
