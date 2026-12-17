@@ -202,7 +202,7 @@ fun GpsCameraDialog(
         }
     }
 
-    val process: (String, Long) -> Unit = { name, takenAt ->
+    val process: (String, Long, Float) -> Unit = { name, takenAt, aspect ->
         stage = Stage.Working
         scope.launch {
             val at = fix ?: withTimeoutOrNull(20_000) { snapshotFlow { fix }.filterNotNull().first() }
@@ -214,7 +214,7 @@ fun GpsCameraDialog(
             }
             val info = place?.takeIf { it.first.distanceTo(at) < 100f }?.second ?: store.lookUpPlace(at.latitude, at.longitude)
             val thumb = snapshotNow?.invoke() ?: mapThumb
-            val photo = runCatching { store.finish(name, at, info, note, thumb, takenAt) }.getOrNull()
+            val photo = runCatching { store.finish(name, at, info, note, thumb, takenAt, cropAspect = aspect) }.getOrNull()
             if (photo == null) {
                 Toast.makeText(context, tr("The photo could not be saved"), Toast.LENGTH_LONG).show()
                 stage = Stage.Ready
@@ -225,10 +225,11 @@ fun GpsCameraDialog(
         }
     }
 
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-        val bottomPad = rememberBottomBarPadding(hostView)
+    // Drawn over the whole app window (not as a dialog), so the phone reports its status and navigation bars correctly.
+    androidx.activity.compose.BackHandler(onBack = onDismiss)
+    Box(Modifier.fillMaxSize()) {
         Surface(Modifier.fillMaxSize(), color = Color.Black, contentColor = Color.White) {
-            Column(Modifier.fillMaxSize().statusBarsPadding().padding(bottom = bottomPad)) {
+            Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(bottom = 4.dp)) {
                 Row(Modifier.fillMaxWidth().padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = onDismiss) { Icon(Icons.Filled.Close, tr("Close"), tint = Color.White) }
                     Text(tr("GPS camera"), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f), maxLines = 1)
@@ -249,7 +250,6 @@ fun GpsCameraDialog(
                     )
                     else -> Column(Modifier.weight(1f)) {
                         Column(Modifier.padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            GpsChip(fix)
                             if (!locationOn) {
                                 Notice(tr("Location is switched off on this phone. Turn it on to stamp photos."), tr("Turn on location")) {
                                     runCatching { context.startActivity(Intent(android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS)) }
@@ -262,7 +262,6 @@ fun GpsCameraDialog(
                                     askPrecise.launch(arrayOf(android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION))
                                 }
                             }
-                            Spacer(Modifier.height(2.dp))
                         }
                         when {
                             !hasCameraHw -> Message(tr("This phone has no camera."), Modifier.weight(1f))
@@ -318,6 +317,24 @@ fun GpsCameraDialog(
     }
 }
 
+/** Opens the GPS camera over the whole app (above the tabs), from wherever it is asked for. */
+object GpsCameraHost {
+    class Request(
+        val mapType: Int,
+        val onDismiss: () -> Unit,
+        val onOpenGallery: () -> Unit,
+        val onShowOnMap: (GeoPhotoEntity) -> Unit,
+    )
+    var request by mutableStateOf<Request?>(null)
+}
+
+/** Put once at the top of the app's screen, above everything else. */
+@Composable
+fun GpsCameraOverlay() {
+    val r = GpsCameraHost.request ?: return
+    GpsCameraDialog(mapType = r.mapType, onDismiss = r.onDismiss, onOpenGallery = r.onOpenGallery, onShowOnMap = r.onShowOnMap)
+}
+
 private fun hasPermission(context: Context, permission: String) =
     androidx.core.content.ContextCompat.checkSelfPermission(context, permission) == android.content.pm.PackageManager.PERMISSION_GRANTED
 
@@ -356,7 +373,7 @@ private fun LiveCamera(
     onSnapshot: (Bitmap) -> Unit,
     onSnapshotProvider: ((suspend () -> Bitmap?)?) -> Unit,
     onNote: () -> Unit,
-    onCaptured: (String, Long) -> Unit,
+    onCaptured: (String, Long, Float) -> Unit,
     modifier: Modifier,
 ) {
     val context = LocalContext.current
@@ -386,11 +403,15 @@ private fun LiveCamera(
         }
     }
     var busy by remember { mutableStateOf(false) }
+    val frameAspect = remember { floatArrayOf(0.75f) } // width ÷ height of the camera view, kept without redrawing
 
     Column(modifier) {
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-            val w = minOf(maxWidth, maxHeight * 3f / 4f)
-            Box(Modifier.width(w).height(w * 4f / 3f).clip(RoundedCornerShape(4.dp))) {
+            // The view fills all the room there is; the saved photo is cut to the same shape, so it matches what you framed.
+            val w = minOf(maxWidth, maxHeight)
+            val aspect = if (maxHeight.value > 0f) maxWidth.value / maxHeight.value else 0.75f
+            frameAspect[0] = aspect
+            Box(Modifier.fillMaxSize()) {
                 AndroidView(
                     factory = { ctx ->
                         androidx.camera.view.PreviewView(ctx).apply {
@@ -405,6 +426,10 @@ private fun LiveCamera(
                     width = w, fix = fix, place = place, note = note, time = time, mapType = mapType,
                     onSnapshot = onSnapshot, onSnapshotProvider = onSnapshotProvider,
                 )
+                Box(
+                    Modifier.align(Alignment.TopStart).padding(10.dp).clip(RoundedCornerShape(16.dp))
+                        .background(Color(0x99000000)).padding(horizontal = 10.dp, vertical = 5.dp),
+                ) { GpsChip(fix) }
                 if (working || busy) {
                     Box(Modifier.fillMaxSize().background(Color(0x88000000)), contentAlignment = Alignment.Center) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -452,7 +477,7 @@ private fun LiveCamera(
                                 object : androidx.camera.core.ImageCapture.OnImageSavedCallback {
                                     override fun onImageSaved(output: androidx.camera.core.ImageCapture.OutputFileResults) {
                                         busy = false
-                                        onCaptured(name, takenAt)
+                                        onCaptured(name, takenAt, frameAspect[0])
                                     }
                                     override fun onError(exception: androidx.camera.core.ImageCaptureException) {
                                         busy = false

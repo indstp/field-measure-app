@@ -58,6 +58,7 @@ class MainActivity : ComponentActivity() {
             FieldMateTheme(appSettings.theme) {
                 Box {
                     AppRoot()
+                    com.fieldmate.app.ui.camera.GpsCameraOverlay()
                     val prefs = remember { getSharedPreferences("intro", MODE_PRIVATE) }
                     var showIntro by remember { mutableStateOf(!prefs.getBoolean("done", false)) }
                     if (showIntro) com.fieldmate.app.ui.Onboarding(onDone = {
