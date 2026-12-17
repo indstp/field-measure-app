@@ -35,15 +35,20 @@ done
 adb shell am force-stop $PKG
 adb shell am start -n $PKG/.MainActivity --ei demo_lesson_step 1
 sleep 14
-# Tap twice on the map near the middle: two more corners are added ("Corners: 6 / 9").
-screen_text | grep -o 'text="[^"]*"' | grep -v 'text=""' | head -30
-adb shell input tap 540 900; sleep 1; adb shell input tap 600 1000; sleep 2
-screen_text | grep -o 'text="[^"]*"' | grep -v 'text=""' | head -30
-if screen_text | grep -q "Corners: 6 / 9"; then echo "PASS taps add corners and the counter follows"; else echo "FAIL corner counter did not reach 6 / 9"; fail=1; fi
+# Tap the map twice: corners are added and the "Corners: n / 9" counter follows. (A tap that lands on
+# an existing corner or in-between dot selects it instead, so at least one new corner is expected.)
+corners() { screen_text | grep -o 'Corners: [0-9]*' | head -1 | grep -o '[0-9]*$'; }
+before=$(corners)
+adb shell input tap 540 900; sleep 1; adb shell input tap 300 1100; sleep 2
+after=$(corners)
+echo "corners before=$before after=$after"
+if [ -n "$after" ] && [ "$after" -gt "${before:-99}" ]; then echo "PASS taps add corners and the counter follows"; else echo "FAIL taps did not add corners"; fail=1; fi
 xy=$(centre_of "Undo")
 if [ -n "$xy" ]; then
   adb shell input tap $xy; sleep 2
-  if screen_text | grep -q "Corners: 5 / 9"; then echo "PASS Undo removes the last corner"; else echo "FAIL Undo did not remove a corner"; fail=1; fi
+  undone=$(corners)
+  echo "corners after Undo=$undone"
+  if [ -n "$undone" ] && [ "$undone" -eq $((after - 1)) ]; then echo "PASS Undo removes the last corner"; else echo "FAIL Undo did not remove a corner"; fail=1; fi
 else echo "FAIL Undo button not found"; fail=1; fi
 adb exec-out screencap -p > shots/gestures.png
 
