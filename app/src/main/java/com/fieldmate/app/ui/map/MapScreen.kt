@@ -174,6 +174,23 @@ fun MapScreen(shapeId: Long?) {
         if (lesson.active && lessonPoints.size == state.points.size && lessonPoints.isNotEmpty() && lessonPoints != state.points) lesson.onCornerDragged()
         lessonPoints = state.points
     }
+    // Undo in the practice lesson moves it on.
+    LaunchedEffect(state.redo.size) {
+        if (lesson.active && lesson.practice && lesson.step == 5 && state.redo.isNotEmpty()) lesson.next()
+    }
+    // Test builds only: jump straight to a practice step, so screenshots of every step can be taken.
+    LaunchedEffect(Unit) {
+        val k = lesson.debugStep
+        if (k < 0) return@LaunchedEffect
+        lesson.debugStep = -1
+        kotlinx.coroutines.delay(3000)
+        if (!vm.state.value.editing) vm.startNew(ShapeType.AREA)
+        val c = LastCamera.center
+        lesson.beginPractice(LatLng(c.latitude, c.longitude))
+        val n = when (k) { 0 -> 0; 1 -> 4; else -> lesson.outline.size }
+        lesson.outline.take(n).forEach { vm.addPoint(it) }
+        lesson.jumpTo(k)
+    }
     var wasEditing by remember { mutableStateOf(state.editing) }
     LaunchedEffect(state.editing) {
         if (wasEditing && !state.editing) lesson.stop()
@@ -253,7 +270,7 @@ fun MapScreen(shapeId: Long?) {
     // Frame the practice field of the measuring lesson when it appears.
     LaunchedEffect(com.fieldmate.app.ui.tour.MeasureLesson.outline) {
         val o = com.fieldmate.app.ui.tour.MeasureLesson.outline
-        if (o.isNotEmpty()) holder.fitTo(o)
+        if (o.isNotEmpty()) holder.fitAbove(o)
     }
     val camera = remember { mutableStateOf(CameraInfo()) }
     val magSide = remember { mutableStateOf<Boolean?>(null) }
@@ -390,6 +407,9 @@ fun MapScreen(shapeId: Long?) {
                 )
             },
         )
+
+        // The practice field's moving hand, over the map and under the panels.
+        if (state.editing) PracticeHand(holder, camera, state.points)
 
         if (state.editing) {
             EditTopBar(

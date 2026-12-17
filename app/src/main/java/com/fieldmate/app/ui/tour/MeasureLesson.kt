@@ -142,6 +142,9 @@ object MeasureLesson {
     /** The short lesson on the person's own field, shown the first time they measure by tapping. */
     fun begin() { practice = false; outline = emptyList(); bend = null; step = 0 }
     fun beginPractice(center: com.fieldmate.app.geo.LatLng) { makePractice(center); step = 0 }
+    /** Test builds: the practice step to open at start (see MainActivity), or -1. */
+    var debugStep = -1
+    fun jumpTo(i: Int) { step = i.coerceIn(0, currentSteps.size - 1) }
     fun next() { step = if (step + 1 < currentSteps.size) step + 1 else -1; if (step < 0) clear() }
     fun stop() { step = -1; clear() }
     private fun clear() { practice = false; outline = emptyList(); bend = null }

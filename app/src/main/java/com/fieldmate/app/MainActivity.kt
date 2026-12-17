@@ -51,6 +51,15 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         if (savedInstanceState == null) handleIncoming(intent)
+        // Test builds only: "adb shell am start ... --ei demo_lesson_step N" opens the practice field at step N,
+        // skipping the first-run screens, so an emulator script can take screenshots of every step.
+        if (BuildConfig.DEBUG && savedInstanceState == null) intent?.getIntExtra("demo_lesson_step", -1)?.takeIf { it >= 0 }?.let { n ->
+            getSharedPreferences("intro", MODE_PRIVATE).edit().putBoolean("done", true).apply()
+            getSharedPreferences("tour", MODE_PRIVATE).edit().putBoolean("seen", true).apply()
+            getSharedPreferences("whats_new", MODE_PRIVATE).edit().putInt("seenVersion", BuildConfig.VERSION_CODE).apply()
+            getSharedPreferences("measure_lesson", MODE_PRIVATE).edit().putBoolean("seen", true).apply()
+            com.fieldmate.app.ui.tour.MeasureLesson.debugStep = n
+        }
         setContent {
             val appSettings by (application as FieldMateApp).settings.settings.collectAsStateWithLifecycle()
             val direction = if (com.fieldmate.app.i18n.I18n.isRtl) androidx.compose.ui.unit.LayoutDirection.Rtl

@@ -322,6 +322,23 @@ class MapController(private val context: Context) {
         }
     }
 
+    /** Where [p] is on the map view, in pixels, or null before the map is ready. */
+    fun toScreen(p: LatLng): androidx.compose.ui.geometry.Offset? {
+        val m = map ?: return null
+        val pt = m.projection.toScreenLocation(p.g())
+        return androidx.compose.ui.geometry.Offset(pt.x.toFloat(), pt.y.toFloat())
+    }
+
+    /**
+     * Frames [points] in the top part of the map, leaving the bottom free for the lesson card
+     * and toolbar: the bounds are stretched downwards before fitting.
+     */
+    fun fitAbove(points: List<LatLng>) {
+        if (points.size < 2) return fitTo(points)
+        val minLat = points.minOf { it.lat }; val maxLat = points.maxOf { it.lat }
+        fitTo(points + LatLng(minLat - (maxLat - minLat) * 0.9, points.first().lng))
+    }
+
     // ---- Location ----
     @SuppressLint("MissingPermission")
     fun enableLocation() {
