@@ -167,7 +167,6 @@ fun MapScreen(shapeId: Long?) {
         // A sample field around the middle of the map, then frame it.
         val c = LastCamera.center
         lesson.beginPractice(LatLng(c.latitude, c.longitude))
-        holder.fitTo(lesson.outline)
     }
     LaunchedEffect(state.points.size) { if (lesson.active) lesson.onCorners(state.points.size) }
     var lessonPoints by remember { mutableStateOf(state.points) }
@@ -250,6 +249,12 @@ fun MapScreen(shapeId: Long?) {
     }
 
     val holder = remember { MapController(context) }
+
+    // Frame the practice field of the measuring lesson when it appears.
+    LaunchedEffect(com.fieldmate.app.ui.tour.MeasureLesson.outline) {
+        val o = com.fieldmate.app.ui.tour.MeasureLesson.outline
+        if (o.isNotEmpty()) holder.fitTo(o)
+    }
     val camera = remember { mutableStateOf(CameraInfo()) }
     val magSide = remember { mutableStateOf<Boolean?>(null) }
     remember(holder) { holder.onCamera = { camera.value = it }; holder.onMagnifier = { magSide.value = it }; true }
