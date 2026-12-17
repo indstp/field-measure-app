@@ -12,6 +12,17 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.material.icons.automirrored.filled.Notes
+import androidx.compose.material.icons.filled.Cameraswitch
+import androidx.compose.material.icons.filled.FlashAuto
+import androidx.compose.material.icons.filled.FlashOff
+import androidx.compose.material.icons.filled.FlashOn
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -115,8 +126,8 @@ private sealed interface Stage {
 }
 
 /**
- * The GPS camera: shows a live preview of the location stamp, opens the phone's camera, then
- * stamps the photo with a small map, the address, coordinates and time, and tags it with GPS.
+ * The GPS camera: a live camera view with the location stamp shown on top while you frame the
+ * shot. The photo gets the same stamp drawn in, and GPS tags in its EXIF.
  */
 @Composable
 fun GpsCameraDialog(
@@ -129,8 +140,9 @@ fun GpsCameraDialog(
     val app = context.applicationContext as FieldMateApp
     val store = app.geoPhotos
     val scope = rememberCoroutineScope()
+    val hostView = LocalView.current
 
-    // Re-check location when the screen comes back (for example from the phone's location settings).
+    // Re-check location and camera access when the screen comes back (for example from the phone's settings).
     var resumes by remember { mutableStateOf(0) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     DisposableEffect(lifecycle) {
@@ -143,17 +155,16 @@ fun GpsCameraDialog(
     val precise = remember(resumes) { hasPrecise(context) }
     val askPrecise = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { resumes++ }
     var askedStorage by rememberSaveable { mutableStateOf(false) }
-    var pendingShot by remember { mutableStateOf(false) }
     var place by remember { mutableStateOf<Pair<Location, PlaceInfo>?>(null) }
     var mapThumb by remember { mutableStateOf<Bitmap?>(null) }
     var snapshotNow by remember { mutableStateOf<(suspend () -> Bitmap?)?>(null) }
     var note by rememberSaveable { mutableStateOf("") }
-    var rawName by rememberSaveable { mutableStateOf<String?>(null) }
+    var editNote by remember { mutableStateOf(false) }
     var stage by remember { mutableStateOf<Stage>(Stage.Ready) }
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     val count by remember { app.database.dao().observeGeoPhotos() }.collectAsStateWithLifecycle(initialValue = emptyList())
 
-    LaunchedEffect(Unit) { while (true) { now = System.currentTimeMillis(); delay(15_000) } }
+    LaunchedEffect(Unit) { while (true) { now = System.currentTimeMillis(); delay(1_000L * (60 - (now / 1000) % 60)) } }
 
     // Look up the address again whenever the phone has moved more than about 50 m.
     LaunchedEffect(fix) {
@@ -163,13 +174,37 @@ fun GpsCameraDialog(
         store.lookUpPlace(f.latitude, f.longitude)?.let { place = f to it }
     }
 
-    val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
-        val name = rawName ?: return@rememberLauncherForActivityResult
-        rawName = null
-        if (!ok) { store.discard(name); return@rememberLauncherForActivityResult }
+    // Camera permission (asked when the screen opens).
+    val hasCameraHw = remember { context.packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_CAMERA_ANY) }
+    var cameraAllowed by remember { mutableStateOf(hasPermission(context, android.Manifest.permission.CAMERA)) }
+    LaunchedEffect(resumes) { cameraAllowed = hasPermission(context, android.Manifest.permission.CAMERA) }
+    var cameraAsks by rememberSaveable { mutableStateOf(0) }
+    val askCamera = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> cameraAllowed = ok; cameraAsks++ }
+    LaunchedEffect(Unit) { if (hasCameraHw && !cameraAllowed && cameraAsks == 0) askCamera.launch(android.Manifest.permission.CAMERA) }
+    val requestCamera: () -> Unit = {
+        if (cameraAsks >= 2) {
+            // Android stops showing the question after two refusals; the app's settings page is the way then.
+            runCatching {
+                context.startActivity(
+                    Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.fromParts("package", context.packageName, null))
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                )
+            }
+        } else askCamera.launch(android.Manifest.permission.CAMERA)
+    }
+
+    // Android 8 and 9 need storage permission to put a copy in the gallery. Asked once; photos are kept in the app either way.
+    val askStorage = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    LaunchedEffect(cameraAllowed) {
+        if (cameraAllowed && !store.canSaveToGallery() && !askedStorage) {
+            askedStorage = true
+            askStorage.launch(android.Manifest.permission.WRITE_EXTERNAL_STORAGE)
+        }
+    }
+
+    val process: (String, Long) -> Unit = { name, takenAt ->
         stage = Stage.Working
         scope.launch {
-            val takenAt = System.currentTimeMillis()
             val at = fix ?: withTimeoutOrNull(20_000) { snapshotFlow { fix }.filterNotNull().first() }
             if (at == null) {
                 store.discard(name)
@@ -189,35 +224,18 @@ fun GpsCameraDialog(
             }
         }
     }
-    val openCamera: () -> Unit = {
-        val (name, uri) = store.newCameraTarget()
-        rawName = name
-        runCatching { camera.launch(uri) }.onFailure {
-            store.discard(name); rawName = null
-            Toast.makeText(context, tr("No camera app found"), Toast.LENGTH_SHORT).show()
-        }
-    }
-    // Android 8 and 9 need storage permission to put a copy in the gallery. Asked once; the photo is taken either way.
-    val askStorage = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
-        if (pendingShot) { pendingShot = false; openCamera() }
-    }
-    val shoot: () -> Unit = {
-        if (!store.canSaveToGallery() && !askedStorage) {
-            askedStorage = true; pendingShot = true
-            askStorage.launch(android.Manifest.permission.WRITE_EXTERNAL_STORAGE)
-        } else openCamera()
-    }
 
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-        Surface(Modifier.fillMaxSize(), color = Color(0xFF101418), contentColor = Color.White) {
-            Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
+        val bottomPad = rememberBottomBarPadding(hostView)
+        Surface(Modifier.fillMaxSize(), color = Color.Black, contentColor = Color.White) {
+            Column(Modifier.fillMaxSize().statusBarsPadding().padding(bottom = bottomPad)) {
                 Row(Modifier.fillMaxWidth().padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = onDismiss) { Icon(Icons.Filled.Close, tr("Close"), tint = Color.White) }
-                    Text(tr("GPS camera"), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+                    Text(tr("GPS camera"), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f), maxLines = 1)
                     TextButton(onClick = onOpenGallery) {
                         Icon(Icons.Filled.PhotoLibrary, null, tint = Color.White, modifier = Modifier.size(20.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text(tr("My GPS photos") + if (count.isNotEmpty()) " (${count.size})" else "", color = Color.White)
+                        Text(tr("My GPS photos") + if (count.isNotEmpty()) " (${count.size})" else "", color = Color.White, maxLines = 1)
                     }
                 }
 
@@ -226,73 +244,317 @@ fun GpsCameraDialog(
                         photo = s.photo,
                         onShare = { sharePhoto(context, s.photo) },
                         onShowOnMap = { onShowOnMap(s.photo) },
-                        onAnother = { stage = Stage.Ready; shoot() },
+                        onAnother = { stage = Stage.Ready },
                         modifier = Modifier.weight(1f),
                     )
-                    else -> Column(Modifier.weight(1f).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                      // Scrolls on small screens, so the Take photo button below always stays on screen.
-                      Column(
-                        Modifier.weight(1f).verticalScroll(rememberScrollState()),
-                        verticalArrangement = Arrangement.spacedBy(14.dp),
-                      ) {
-                        GpsChip(fix)
-                        if (!locationOn) {
-                            Notice(
-                                tr("Location is switched off on this phone. Turn it on to stamp photos."),
-                                tr("Turn on location"),
-                            ) {
-                                runCatching { context.startActivity(Intent(android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS)) }
+                    else -> Column(Modifier.weight(1f)) {
+                        Column(Modifier.padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            GpsChip(fix)
+                            if (!locationOn) {
+                                Notice(tr("Location is switched off on this phone. Turn it on to stamp photos."), tr("Turn on location")) {
+                                    runCatching { context.startActivity(Intent(android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS)) }
+                                }
+                            } else if (!precise) {
+                                Notice(
+                                    tr("Only approximate location is allowed, so the position can be off by more than a kilometre."),
+                                    tr("Allow precise location"),
+                                ) {
+                                    askPrecise.launch(arrayOf(android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION))
+                                }
                             }
-                        } else if (!precise) {
-                            Notice(
-                                tr("Only approximate location is allowed, so the position can be off by more than a kilometre."),
-                                tr("Allow precise location"),
-                            ) {
-                                askPrecise.launch(arrayOf(android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION))
-                            }
+                            Spacer(Modifier.height(2.dp))
                         }
+                        when {
+                            !hasCameraHw -> Message(tr("This phone has no camera."), Modifier.weight(1f))
+                            !cameraAllowed -> Column(
+                                Modifier.weight(1f).fillMaxWidth().padding(24.dp),
+                                verticalArrangement = Arrangement.Center,
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                            ) {
+                                Icon(Icons.Filled.PhotoCamera, null, tint = Color(0xFF9E9E9E), modifier = Modifier.size(56.dp))
+                                Spacer(Modifier.height(12.dp))
+                                Text(
+                                    tr("FieldMate needs the camera to take GPS photos. Photos stay on your phone."),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                )
+                                Spacer(Modifier.height(16.dp))
+                                Button(
+                                    onClick = requestCamera,
+                                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2E7D32), contentColor = Color.White),
+                                ) { Text(tr("Allow camera")) }
+                            }
+                            else -> LiveCamera(
+                                fix = fix,
+                                place = place?.second,
+                                note = note,
+                                time = now,
+                                mapType = mapType,
+                                working = stage is Stage.Working,
+                                onSnapshot = { mapThumb = it },
+                                onSnapshotProvider = { snapshotNow = it },
+                                onNote = { editNote = true },
+                                onCaptured = process,
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if (editNote) {
+        var text by remember { mutableStateOf(note) }
+        AlertDialog(
+            onDismissRequest = { editNote = false },
+            title = { Text(tr("Note (optional)")) },
+            text = {
+                OutlinedTextField(value = text, onValueChange = { text = it.take(120) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            },
+            confirmButton = { TextButton(onClick = { note = text.trim(); editNote = false }) { Text(tr("Done")) } },
+            dismissButton = { TextButton(onClick = { editNote = false }) { Text(tr("Cancel")) } },
+        )
+    }
+}
+
+private fun hasPermission(context: Context, permission: String) =
+    androidx.core.content.ContextCompat.checkSelfPermission(context, permission) == android.content.pm.PackageManager.PERMISSION_GRANTED
+
+@Composable
+private fun Message(text: String, modifier: Modifier) {
+    Box(modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
+        Text(text, style = MaterialTheme.typography.bodyLarge, color = Color(0xFFB0BEC5))
+    }
+}
+
+/**
+ * Space to leave at the bottom for the phone's navigation bar or gesture line. Some phones don't tell a
+ * full-screen dialog about it, so the app's own window is asked too, and the larger answer is used.
+ */
+@Composable
+private fun rememberBottomBarPadding(hostView: android.view.View): androidx.compose.ui.unit.Dp {
+    val density = LocalDensity.current
+    val own = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val host = remember(hostView) {
+        androidx.core.view.ViewCompat.getRootWindowInsets(hostView)
+            ?.getInsets(androidx.core.view.WindowInsetsCompat.Type.navigationBars() or androidx.core.view.WindowInsetsCompat.Type.mandatorySystemGestures())
+            ?.bottom ?: 0
+    }
+    return maxOf(own, with(density) { host.toDp() }) + 8.dp
+}
+
+/** The live camera view, 3:4 like the photo, with the stamp drawn on top exactly where it will be in the photo. */
+@Composable
+private fun LiveCamera(
+    fix: Location?,
+    place: PlaceInfo?,
+    note: String,
+    time: Long,
+    mapType: Int,
+    working: Boolean,
+    onSnapshot: (Bitmap) -> Unit,
+    onSnapshotProvider: ((suspend () -> Bitmap?)?) -> Unit,
+    onNote: () -> Unit,
+    onCaptured: (String, Long) -> Unit,
+    modifier: Modifier,
+) {
+    val context = LocalContext.current
+    val app = context.applicationContext as FieldMateApp
+    val owner = LocalLifecycleOwner.current
+    val controller = remember {
+        val ratio = androidx.camera.core.resolutionselector.ResolutionSelector.Builder()
+            .setAspectRatioStrategy(androidx.camera.core.resolutionselector.AspectRatioStrategy.RATIO_4_3_FALLBACK_AUTO_STRATEGY)
+            .build()
+        androidx.camera.view.LifecycleCameraController(context).apply {
+            setEnabledUseCases(androidx.camera.view.CameraController.IMAGE_CAPTURE)
+            previewResolutionSelector = ratio
+            imageCaptureResolutionSelector = ratio
+        }
+    }
+    DisposableEffect(owner, controller) {
+        runCatching { controller.bindToLifecycle(owner) }
+        onDispose { runCatching { controller.unbind() } }
+    }
+    var flash by rememberSaveable { mutableStateOf(androidx.camera.core.ImageCapture.FLASH_MODE_OFF) }
+    LaunchedEffect(flash) { runCatching { controller.imageCaptureFlashMode = flash } }
+    var front by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(front) {
+        runCatching {
+            controller.cameraSelector = if (front) androidx.camera.core.CameraSelector.DEFAULT_FRONT_CAMERA
+            else androidx.camera.core.CameraSelector.DEFAULT_BACK_CAMERA
+        }
+    }
+    var busy by remember { mutableStateOf(false) }
+
+    Column(modifier) {
+        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+            val w = minOf(maxWidth, maxHeight * 3f / 4f)
+            Box(Modifier.width(w).height(w * 4f / 3f).clip(RoundedCornerShape(4.dp))) {
+                AndroidView(
+                    factory = { ctx ->
+                        androidx.camera.view.PreviewView(ctx).apply {
+                            scaleType = androidx.camera.view.PreviewView.ScaleType.FILL_CENTER
+                            implementationMode = androidx.camera.view.PreviewView.ImplementationMode.COMPATIBLE
+                            this.controller = controller
+                        }
+                    },
+                    modifier = Modifier.fillMaxSize(),
+                )
+                LiveStamp(
+                    width = w, fix = fix, place = place, note = note, time = time, mapType = mapType,
+                    onSnapshot = onSnapshot, onSnapshotProvider = onSnapshotProvider,
+                )
+                if (working || busy) {
+                    Box(Modifier.fillMaxSize().background(Color(0x88000000)), contentAlignment = Alignment.Center) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            CircularProgressIndicator(color = Color.White)
+                            Spacer(Modifier.height(10.dp))
+                            Text(tr("Adding the location stamp…"))
+                        }
+                    }
+                }
+            }
+        }
+        // Controls: note, shutter, flash and front / back camera.
+        Row(
+            Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 4.dp),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            RoundTool(Icons.AutoMirrored.Filled.Notes, tr("Note (optional)"), onNote)
+            RoundTool(
+                when (flash) {
+                    androidx.camera.core.ImageCapture.FLASH_MODE_ON -> Icons.Filled.FlashOn
+                    androidx.camera.core.ImageCapture.FLASH_MODE_AUTO -> Icons.Filled.FlashAuto
+                    else -> Icons.Filled.FlashOff
+                },
+                tr("Flash"),
+            ) {
+                flash = when (flash) {
+                    androidx.camera.core.ImageCapture.FLASH_MODE_OFF -> androidx.camera.core.ImageCapture.FLASH_MODE_AUTO
+                    androidx.camera.core.ImageCapture.FLASH_MODE_AUTO -> androidx.camera.core.ImageCapture.FLASH_MODE_ON
+                    else -> androidx.camera.core.ImageCapture.FLASH_MODE_OFF
+                }
+            }
+            val ready = fix != null && !working && !busy
+            Box(
+                Modifier.size(76.dp).clip(CircleShape).background(Color.White.copy(alpha = if (ready) 1f else 0.4f))
+                    .clickable(enabled = ready) {
+                        busy = true
+                        val (name, _) = app.geoPhotos.newCameraTarget()
+                        val takenAt = System.currentTimeMillis()
+                        val options = androidx.camera.core.ImageCapture.OutputFileOptions.Builder(app.geoPhotos.file(name)).build()
+                        runCatching {
+                            controller.takePicture(
+                                options,
+                                androidx.core.content.ContextCompat.getMainExecutor(context),
+                                object : androidx.camera.core.ImageCapture.OnImageSavedCallback {
+                                    override fun onImageSaved(output: androidx.camera.core.ImageCapture.OutputFileResults) {
+                                        busy = false
+                                        onCaptured(name, takenAt)
+                                    }
+                                    override fun onError(exception: androidx.camera.core.ImageCaptureException) {
+                                        busy = false
+                                        app.geoPhotos.discard(name)
+                                        Toast.makeText(context, tr("The photo could not be saved"), Toast.LENGTH_LONG).show()
+                                    }
+                                },
+                            )
+                        }.onFailure {
+                            busy = false
+                            app.geoPhotos.discard(name)
+                            Toast.makeText(context, tr("The photo could not be saved"), Toast.LENGTH_LONG).show()
+                        }
+                    },
+                contentAlignment = Alignment.Center,
+            ) {
+                Box(Modifier.size(62.dp).clip(CircleShape).background(Color(0xFF2E7D32)), contentAlignment = Alignment.Center) {
+                    if (fix == null) CircularProgressIndicator(Modifier.size(26.dp), color = Color.White, strokeWidth = 3.dp)
+                    else Icon(Icons.Filled.PhotoCamera, tr("Take photo"), tint = Color.White, modifier = Modifier.size(30.dp))
+                }
+            }
+            RoundTool(Icons.Filled.Cameraswitch, tr("Switch camera")) { front = !front }
+            Spacer(Modifier.size(48.dp))
+        }
+        if (fix == null) {
+            Text(
+                tr("Waiting for GPS…"), color = Color(0xFFB0BEC5), style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.align(Alignment.CenterHorizontally),
+            )
+        }
+    }
+}
+
+@Composable
+private fun RoundTool(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, enabled: Boolean = true, onClick: () -> Unit) {
+    IconButton(
+        onClick = onClick, enabled = enabled,
+        modifier = Modifier.size(48.dp).clip(CircleShape).background(Color(0x33FFFFFF)),
+    ) { Icon(icon, label, tint = if (enabled) Color.White else Color(0x55FFFFFF)) }
+}
+
+/**
+ * The stamp over the live camera view, laid out with the same proportions as [com.fieldmate.app.data.GeoStamp]
+ * so what you see is what the photo gets.
+ */
+@Composable
+private fun LiveStamp(
+    width: androidx.compose.ui.unit.Dp,
+    fix: Location?,
+    place: PlaceInfo?,
+    note: String,
+    time: Long,
+    mapType: Int,
+    onSnapshot: (Bitmap) -> Unit,
+    onSnapshotProvider: ((suspend () -> Bitmap?)?) -> Unit,
+) {
+    val density = LocalDensity.current
+    val u = width / 1080f
+    fun sp(n: Float) = with(density) { (u * n).toSp() }
+    Box(Modifier.fillMaxSize()) {
+        Row(
+            Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(start = u * 22f, end = u * 22f, bottom = u * 22f),
+            verticalAlignment = Alignment.Bottom,
+        ) {
+            Box(Modifier.size(u * 300f).clip(RoundedCornerShape(u * 18f)).background(Color(0xFF263238))) {
+                if (fix != null) StampMap(fix, mapType, onSnapshot, onSnapshotProvider, Modifier.fillMaxSize())
+            }
+            Spacer(Modifier.width(u * 14f))
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
+                Row(
+                    Modifier.clip(RoundedCornerShape(u * 10f)).background(Color(0xCC1B1B1B)).padding(horizontal = u * 12f, vertical = u * 6f),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(Modifier.size(u * 16f).clip(CircleShape).background(Color(0xFF2E7D32)))
+                    Spacer(Modifier.width(u * 8f))
+                    Text("FieldMate GPS Camera", fontSize = sp(24f), lineHeight = sp(30f), color = Color.White, maxLines = 1)
+                }
+                Spacer(Modifier.height(u * 8f))
+                Column(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(u * 18f)).background(Color(0x99000000)).padding(u * 22f),
+                    verticalArrangement = Arrangement.spacedBy(u * 4f),
+                ) {
+                    val title = place?.title?.takeIf { it.isNotBlank() }
+                    if (title != null) {
                         Text(
-                            tr("Every photo gets this stamp: a small map, the address, latitude and longitude, date and time. The GPS position is also saved inside the photo file."),
-                            style = MaterialTheme.typography.bodyMedium, color = Color(0xFFB0BEC5),
+                            "$title ${StampText.flag(place.countryCode)}".trim(), color = Color.White, fontWeight = FontWeight.Bold,
+                            fontSize = sp(44f), lineHeight = sp(52f), maxLines = 2, overflow = TextOverflow.Ellipsis,
                         )
-                        StampPreview(
-                            fix = fix,
-                            place = place?.second,
-                            note = note,
-                            time = now,
-                            mapType = mapType,
-                            onSnapshot = { mapThumb = it },
-                            onSnapshotProvider = { snapshotNow = it },
+                    }
+                    place?.address?.takeIf { it.isNotBlank() && it != title }?.let {
+                        Text(it, color = Color.White, fontSize = sp(30f), lineHeight = sp(36f), maxLines = 3, overflow = TextOverflow.Ellipsis)
+                    }
+                    Text(
+                        fix?.let { StampText.latLong(it.latitude, it.longitude) } ?: tr("Waiting for GPS…"),
+                        color = Color.White, fontSize = sp(30f), lineHeight = sp(36f), maxLines = 1,
+                    )
+                    Text(StampText.dateTime(time), color = Color.White, fontSize = sp(30f), lineHeight = sp(36f), maxLines = 2)
+                    if (note.isNotBlank()) {
+                        Text(
+                            "Note : $note", color = Color(0xFFFFE082), fontSize = sp(30f), lineHeight = sp(36f),
+                            maxLines = 2, overflow = TextOverflow.Ellipsis,
                         )
-                        OutlinedTextField(
-                            value = note, onValueChange = { note = it.take(120) },
-                            label = { Text(tr("Note (optional)")) },
-                            singleLine = true,
-                            modifier = Modifier.fillMaxWidth(),
-                            colors = OutlinedTextFieldDefaults.colors(
-                                focusedTextColor = Color.White, unfocusedTextColor = Color.White,
-                                focusedLabelColor = Color.White, unfocusedLabelColor = Color(0xFFB0BEC5),
-                            ),
-                        )
-                      }
-                        if (stage is Stage.Working) {
-                            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().height(56.dp)) {
-                                CircularProgressIndicator(Modifier.size(28.dp), color = Color.White)
-                                Spacer(Modifier.width(12.dp))
-                                Text(tr("Adding the location stamp…"))
-                            }
-                        } else {
-                            Button(
-                                onClick = shoot,
-                                enabled = fix != null,
-                                modifier = Modifier.fillMaxWidth().height(56.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2E7D32), contentColor = Color.White),
-                            ) {
-                                Icon(Icons.Filled.PhotoCamera, null)
-                                Spacer(Modifier.width(8.dp))
-                                Text(if (fix == null) tr("Waiting for GPS…") else tr("Take photo"), fontSize = 17.sp)
-                            }
-                        }
                     }
                 }
             }
@@ -343,40 +605,6 @@ private fun GpsChip(fix: Location?) {
             "GPS " + (acc?.let { "±" + it.roundToInt() + " m · " } ?: "") + label,
             color = color, fontWeight = FontWeight.SemiBold,
         )
-    }
-}
-
-/** What the stamp will look like, with the live small map that is copied into the photo. */
-@Composable
-private fun StampPreview(
-    fix: Location?,
-    place: PlaceInfo?,
-    note: String,
-    time: Long,
-    mapType: Int,
-    onSnapshot: (Bitmap) -> Unit,
-    onSnapshotProvider: ((suspend () -> Bitmap?)?) -> Unit,
-) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
-        Box(Modifier.size(112.dp).clip(RoundedCornerShape(10.dp)).background(Color(0xFF263238))) {
-            if (fix != null) StampMap(fix, mapType, onSnapshot, onSnapshotProvider, Modifier.fillMaxSize())
-        }
-        Spacer(Modifier.width(8.dp))
-        Column(
-            Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).background(Color(0x99000000)).padding(10.dp),
-            verticalArrangement = Arrangement.spacedBy(1.dp),
-        ) {
-            val title = place?.title?.takeIf { it.isNotBlank() }
-            if (title != null) {
-                Text("$title ${StampText.flag(place.countryCode)}".trim(), fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            }
-            place?.address?.takeIf { it.isNotBlank() && it != title }?.let {
-                Text(it, fontSize = 11.sp, maxLines = 3, overflow = TextOverflow.Ellipsis, lineHeight = 14.sp)
-            }
-            Text(fix?.let { StampText.latLong(it.latitude, it.longitude) } ?: tr("Waiting for GPS…"), fontSize = 11.sp)
-            Text(StampText.dateTime(time), fontSize = 11.sp)
-            if (note.isNotBlank()) Text("Note : $note", fontSize = 11.sp, color = Color(0xFFFFE082), maxLines = 2, overflow = TextOverflow.Ellipsis)
-        }
     }
 }
 
@@ -506,9 +734,11 @@ fun GeoPhotosDialog(
 ) {
     val app = LocalContext.current.applicationContext as FieldMateApp
     val photos by remember { app.database.dao().observeGeoPhotos() }.collectAsStateWithLifecycle(initialValue = emptyList())
+    val hostView = LocalView.current
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        val bottomPad = rememberBottomBarPadding(hostView)
         Surface(Modifier.fillMaxSize()) {
-            Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+            Column(Modifier.fillMaxSize().statusBarsPadding().padding(bottom = bottomPad)) {
                 Row(Modifier.fillMaxWidth().padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = onDismiss) { Icon(Icons.AutoMirrored.Filled.ArrowBack, tr("Back")) }
                     Text(tr("My GPS photos") + " (${photos.size})", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
