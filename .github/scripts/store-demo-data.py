@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Writes a FieldMate backup zip with sample fields, used by the store screenshots workflow.
 
-Usage: store-demo-data.py OUT.zip
+Usage: store-demo-data.py OUT.zip [LAT LNG]
 """
 import json, math, sys, time, zipfile
 
-LAT0, LNG0 = 30.6500, 75.6000  # farmland in Punjab, India
+LAT0, LNG0 = (float(sys.argv[2]), float(sys.argv[3])) if len(sys.argv) > 3 else (30.6650, 75.5700)  # farmland in Punjab, India
 M_PER_DEG_LAT = 111_320.0
 M_PER_DEG_LNG = 111_320.0 * math.cos(math.radians(LAT0))
 

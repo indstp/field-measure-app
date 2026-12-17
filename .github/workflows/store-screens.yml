@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: ["claude/project-thread-v0svbx"]
-    paths: [".github/scripts/store-*", ".github/workflows/store-screens.yml"]
+    paths: [".github/scripts/store-*", ".github/workflows/store-screens.yml", "store/camera-photo.jpg"]
 
 permissions:
   contents: write
@@ -36,6 +36,23 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
+      # The emulator's back camera shows store/camera-photo.jpg through a virtual webcam.
+      - name: Virtual webcam
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq v4l2loopback-dkms v4l2loopback-utils ffmpeg linux-headers-$(uname -r) || true
+          sudo modprobe v4l2loopback devices=1 video_nr=10 card_label=FieldCam exclusive_caps=1 || true
+          ls -la /dev/video* || true
+          if [ -e /dev/video10 ]; then
+            sudo chmod 666 /dev/video10
+            nohup ffmpeg -loglevel error -re -loop 1 -i store/camera-photo.jpg -vf "scale=1280:720,format=yuv420p" -r 15 -f v4l2 /dev/video10 > /tmp/ffmpeg.log 2>&1 &
+            sleep 3
+            echo "CAMERA=webcam0" >> "$GITHUB_ENV"
+          else
+            echo "CAMERA=virtualscene" >> "$GITHUB_ENV"
+          fi
+          $ANDROID_HOME/emulator/emulator -webcam-list || true
+
       - name: Run on an emulator and take screenshots
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -44,8 +61,10 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back virtualscene
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back ${{ env.CAMERA }}
           script: bash .github/scripts/store-screens.sh
+        env:
+          SCOUT: "30.6650,75.5700 30.6300,75.6400 30.6900,75.6300 30.6150,75.5500"
 
       - name: Commit the screenshots
         if: always()

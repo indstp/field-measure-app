@@ -7,12 +7,15 @@ PKG=com.fieldmate.app
 S=.github/scripts
 OUT=store-raw
 mkdir -p $OUT
-LNG0=75.6000; LAT0=30.6500
+LNG0=${STORE_LNG:-75.5700}; LAT0=${STORE_LAT:-30.6650}
 
 adb install -r "$APK"
 for p in ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION CAMERA POST_NOTIFICATIONS; do adb shell pm grant $PKG android.permission.$p || true; done
 adb shell settings put secure location_mode 3 || true
 adb emu geo fix $LNG0 $LAT0 || true
+# Indian time on the photo stamps.
+adb shell settings put global auto_time_zone 0
+adb shell service call alarm 3 s16 Asia/Kolkata || adb shell setprop persist.sys.timezone Asia/Kolkata
 # Hide the debug clutter in the status bar: demo mode with a full battery and a fixed time.
 adb shell settings put global sysui_demo_allowed 1
 adb shell am broadcast -a com.android.systemui.demo -e command enter
@@ -47,8 +50,8 @@ write_prefs() { # language
 }
 write_prefs ""
 
-python3 $S/store-demo-data.py /tmp/FieldMate-sample-backup.zip
-adb push /tmp/FieldMate-sample-backup.zip /sdcard/Download/FieldMate-sample-backup.zip
+python3 $S/store-demo-data.py /tmp/sample.fmbackup $LAT0 $LNG0
+adb push /tmp/sample.fmbackup /sdcard/Download/sample.fmbackup
 
 D=/tmp/ui.xml
 dump() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml $D >/dev/null 2>&1; }
@@ -65,77 +68,91 @@ shot() { sleep 1; adb exec-out screencap -p > $OUT/$1.png; dump; cp $D $OUT/$1.x
 start() { adb shell am force-stop $PKG; adb shell am start -n $PKG/.MainActivity; sleep 12; }
 back() { adb shell input keyevent KEYCODE_BACK; sleep 1.5; }
 
+tab() { start; tap "$1"; sleep 2; }
+
+# Scout candidate spots for nice farmland (map centred on "my location").
+i=0
+for c in ${SCOUT:-}; do
+  i=$((i+1)); adb emu geo fix ${c#*,} ${c%,*}; sleep 2
+  start; tap "My location"; sleep 6; shot scout_${i}_near
+  tap "Zoom out"; tap "Zoom out"; sleep 5; shot scout_${i}_far
+done
+adb emu geo fix $LNG0 $LAT0
+
 # Restore the sample fields.
-start
-tap "Settings"
+tab "Settings"
 tap "Restore from backup"
 sleep 3; shot picker
-tap "FieldMate-sample-backup.zip" || { tap "Show roots" && tap "Downloads" && tap "FieldMate-sample-backup.zip"; }
-sleep 4; shot restored
+tap "sample.fmbackup" || { tap "Show roots" && tap "Downloads" && tap "sample.fmbackup"; }
+sleep 5; shot restored
 
 # Map with all fields.
-tap "Measure"
-sleep 3
-tap "Show all my fields"; sleep 6; shot 01_overview
+start; tap "Show all my fields"; sleep 6; shot 01_overview
+start; tap "My location"; sleep 6; shot 01b_near
 
 # A field's card, opened from My files.
-tap "My files"; sleep 2; shot 02_files
-tap "Home field"; sleep 7; shot 03_field_card
-tap "Share"; sleep 2; shot 04_share; back
-tap "Value"; sleep 3; shot 05_value; back
-tap "Details"; sleep 2; shot 06_details; back
-tap "Coordinates"; sleep 2; shot 07_corner_coords; back
+tab "My files"; shot 02_files
+fieldcard() { tab "My files"; tap "Home field"; sleep 7; }
+fieldcard; shot 03_field_card
+tap "Share"; sleep 2; shot 04_share
+fieldcard; tap "Value"; sleep 3; shot 05_value
+fieldcard; tap "Details"; sleep 2; shot 06_details
+fieldcard; tap "Coordinates"; sleep 2; shot 07_corner_coords
+fieldcard; tap "Placemarks"; sleep 3; shot 07b_placemarks
+fieldcard; tap "More"; sleep 2; shot 07c_more
 # Press and hold on the map for the coordinates of any spot.
-adb shell input swipe 700 700 700 700 1200; sleep 3; shot 08_point_coords; back
+start; adb shell input swipe 540 1000 540 1000 1500; sleep 3; shot 08_point_coords
 
 # Units.
-tap "Settings"; sleep 2; shot 09_settings
-tap "Area converter"; sleep 2; shot 10_converter; back
-tap "Area unit" contains; sleep 2; shot 11_area_units; back
+tab "Settings"; shot 09_settings
+tap "Area converter"; sleep 2; shot 10_converter
+tab "Settings"; tap "Area unit" contains; sleep 2; shot 11_area_units
+tab "My files"; tap "My land value"; sleep 3; shot 11b_portfolio
 
 # Measure by tapping corners.
-tap "Measure"; sleep 2
-tap "New measurement"; sleep 1; shot 12_create_menu
+start; tap "New measurement"; sleep 1; shot 12_create_menu
 tap "Field"; sleep 1; shot 13_choose_how
 tap "Tap on the map"; sleep 2
-for xy in "300 800" "780 760" "820 1250" "520 1400" "260 1200"; do adb shell input tap $xy; sleep 1.2; done
+for xy in "330 760" "760 700" "820 1180" "560 1380" "280 1150"; do adb shell input tap $xy; sleep 1.2; done
 sleep 2; shot 14_tap_measure
-back; sleep 1; shot 14b_after_back; tap "Discard" || true
 
-# Walk with GPS: the emulator walks a loop round a field.
-tap "New measurement"; tap "Field"; tap "Walk with GPS"; sleep 3
-python3 - <<'PY' > /tmp/walk.txt
-import math
-LAT0, LNG0 = 30.6500, 75.6000
+# Walk with GPS: the emulator walks round a field.
+start; tap "New measurement"; tap "Field"; tap "Walk with GPS"; sleep 3; shot 15a_walk_start
+python3 - "$LAT0" "$LNG0" <<'PY' > /tmp/walk.txt
+import math, sys
+LAT0, LNG0 = float(sys.argv[1]), float(sys.argv[2])
 mlat = 111320.0; mlng = 111320.0 * math.cos(math.radians(LAT0))
-path = [(-130, 200), (40, 215), (60, 140), (-120, 125), (-130, 200)]
+path = [(-60, 60), (60, 70), (70, -50), (-50, -60), (-60, 60)]
 out = []
 for (x1, y1), (x2, y2) in zip(path, path[1:]):
     n = max(2, int(math.hypot(x2 - x1, y2 - y1) / 6))
     for k in range(n):
         x = x1 + (x2 - x1) * k / n; y = y1 + (y2 - y1) * k / n
         out.append(f"{LNG0 + x / mlng:.7f} {LAT0 + y / mlat:.7f}")
-print("\n".join(out[:-6]))
+print("\n".join(out[:-4]))
 PY
-while read lng lat; do adb emu geo fix $lng $lat; sleep 0.7; done < /tmp/walk.txt
+while read lng lat; do adb emu geo fix $lng $lat; sleep 0.8; done < /tmp/walk.txt
 sleep 2; shot 15_walk_gps
-tap "Pause" || true; back; tap "Discard" || true
 adb emu geo fix $LNG0 $LAT0
 
 # GPS camera.
-start
-tap "GPS camera"; sleep 8; shot 16_camera
+start; tap "GPS camera"; sleep 8; shot 16_camera
 tap "Take photo"; sleep 10; shot 17_camera_saved
-back; back
+start; sleep 3; shot 17b_photo_pin
 
 # Guided tour.
-tap "Settings"; tap "Guided tour"; sleep 6; shot 18_tour
-back
+tab "Settings"; tap "Guided tour"; sleep 6; shot 18_tour
+adb shell input tap 540 1200; sleep 3; shot 18b_tour
+
+# Dark theme field card.
+adb shell am force-stop $PKG
+write_prefs ""
+adb shell "run-as $PKG sed -i 's/>LIGHT</>DARK</' shared_prefs/settings.xml"
+fieldcard; shot 21_dark_card
 
 # Hindi.
 adb shell am force-stop $PKG
 write_prefs "hi"
-start
-tap "Show all my fields" || true; sleep 3; shot 19_hindi_map
-adb shell input tap 540 2280; sleep 3; shot 20_hindi_files
+start; adb shell input tap 540 2280; sleep 3; shot 20_hindi_files
+python3 $S/ui-find.py $D "Home field" >/dev/null && { tap "Home field"; sleep 7; shot 19_hindi_card; }
 ls -la $OUT
