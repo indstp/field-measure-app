@@ -101,6 +101,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import com.fieldmate.app.ui.tour.tourTarget
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -402,7 +403,11 @@ fun MapScreen(shapeId: Long?) {
                 Modifier.align(Alignment.TopStart).fillMaxWidth().statusBarsPadding()
                     .padding(start = 12.dp, end = 12.dp, top = 8.dp),
             ) {
-                SearchPill(onClick = { showSearch = true }, modifier = Modifier.fillMaxWidth())
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    SearchPill(onClick = { showSearch = true }, modifier = Modifier.weight(1f).tourTarget("search"))
+                    Spacer(Modifier.width(8.dp))
+                    HelpButton(onClick = { com.fieldmate.app.ui.tour.Tour.start() }, modifier = Modifier.tourTarget("help"))
+                }
                 ScaleBar(camera, settings.distanceUnit, Modifier.padding(start = 6.dp, top = 10.dp))
             }
         }
@@ -626,7 +631,8 @@ fun MapScreen(shapeId: Long?) {
                     text = { Text(tr("New measurement")) },
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
-                        .padding(16.dp),
+                        .padding(16.dp)
+                        .tourTarget("new"),
                 )
             }
         }

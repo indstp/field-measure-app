@@ -43,6 +43,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fieldmate.app.ui.map.MapScreen
 import com.fieldmate.app.ui.settings.SettingsScreen
 import com.fieldmate.app.ui.theme.FieldMateTheme
+import com.fieldmate.app.ui.tour.tourTarget
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -79,6 +80,18 @@ class MainActivity : ComponentActivity() {
                             },
                         )
                     }
+                    // The guided tour opens by itself once (after the intro), and any time from "?" or Settings.
+                    val tourPrefs = remember { getSharedPreferences("tour", MODE_PRIVATE) }
+                    LaunchedEffect(showIntro) {
+                        if (!showIntro && !tourPrefs.getBoolean("seen", false)) {
+                            kotlinx.coroutines.delay(if (savedInstanceState == null) 3300 else 600)
+                            if ((application as FieldMateApp).pendingImport.value.isEmpty() && !com.fieldmate.app.ui.tour.Tour.active) {
+                                tourPrefs.edit().putBoolean("seen", true).apply()
+                                com.fieldmate.app.ui.tour.Tour.start()
+                            }
+                        }
+                    }
+                    com.fieldmate.app.ui.tour.GuidedTourOverlay()
                     if (savedInstanceState == null) WelcomeOverlay()
                 }
             }
@@ -130,7 +143,10 @@ private fun AppRoot() {
     val app = androidx.compose.ui.platform.LocalContext.current.applicationContext as FieldMateApp
     val pending by app.pendingImport.collectAsStateWithLifecycle()
     LaunchedEffect(pending) {
-        if (pending.isNotEmpty() && nav.currentDestination?.route != Routes.IMPORT) nav.navigate(Routes.IMPORT)
+        if (pending.isNotEmpty() && nav.currentDestination?.route != Routes.IMPORT) {
+            com.fieldmate.app.ui.tour.Tour.stop()
+            nav.navigate(Routes.IMPORT)
+        }
     }
 
     fun goTab(target: String) {
@@ -139,6 +155,19 @@ private fun AppRoot() {
             launchSingleTop = true
             restoreState = true
         }
+    }
+
+    // The guided tour moves between the tabs it talks about.
+    val tourStep = com.fieldmate.app.ui.tour.Tour.current
+    LaunchedEffect(tourStep?.tab) {
+        val tab = tourStep?.tab ?: return@LaunchedEffect
+        val target = when (tab) {
+            com.fieldmate.app.ui.tour.TourTab.MEASURE -> Routes.MEASURE
+            com.fieldmate.app.ui.tour.TourTab.FILES -> Routes.FILES
+            com.fieldmate.app.ui.tour.TourTab.SETTINGS -> Routes.SETTINGS
+        }
+        val now = nav.currentDestination?.route ?: ""
+        if (if (target == Routes.MEASURE) !now.startsWith(Routes.MEASURE) else now != target) goTab(target)
     }
 
     Scaffold(
@@ -155,12 +184,14 @@ private fun AppRoot() {
                     onClick = { goTab(Routes.FILES) },
                     icon = { Icon(Icons.Filled.Folder, contentDescription = null) },
                     label = { Text(tr("My files")) },
+                    modifier = Modifier.tourTarget("tab_files"),
                 )
                 NavigationBarItem(
                     selected = route == Routes.SETTINGS,
                     onClick = { goTab(Routes.SETTINGS) },
                     icon = { Icon(Icons.Filled.Settings, contentDescription = null) },
                     label = { Text(tr("Settings")) },
+                    modifier = Modifier.tourTarget("tab_settings"),
                 )
             }
         },

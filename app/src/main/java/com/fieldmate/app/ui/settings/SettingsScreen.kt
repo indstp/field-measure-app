@@ -45,6 +45,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
@@ -100,6 +101,15 @@ fun SettingsScreen() {
                     confirmButton = { TextButton(onClick = { pickLang = false }) { Text(tr("Close")) } },
                 )
             }
+            HorizontalDivider(Modifier.padding(vertical = 12.dp))
+
+            Section(tr("Help"))
+            ListItem(
+                headlineContent = { Text(tr("Guided tour")) },
+                supportingContent = { Text(tr("A short walk through the main tools: measuring, GPS camera and KML files. Also on the ? button on the map.")) },
+                leadingContent = { Icon(Icons.AutoMirrored.Filled.HelpOutline, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
+                modifier = Modifier.clickable { com.fieldmate.app.ui.tour.Tour.start() },
+            )
             HorizontalDivider(Modifier.padding(vertical = 12.dp))
 
             Section(tr("Appearance"))
