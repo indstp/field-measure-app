@@ -10,6 +10,7 @@ mkdir -p $OUT
 LNG0=${STORE_LNG:-75.6300}; LAT0=${STORE_LAT:-30.6900}
 
 $ANDROID_HOME/emulator/emulator -webcam-list || true
+ls -la /dev/video* || true
 adb install -r "$APK"
 for p in ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION CAMERA POST_NOTIFICATIONS; do adb shell pm grant $PKG android.permission.$p || true; done
 adb shell settings put secure location_mode 3 || true
@@ -80,12 +81,16 @@ for c in ${SCOUT:-}; do
 done
 adb emu geo fix $LNG0 $LAT0
 
-# Restore the sample fields.
-tab "Settings"
-tap "Restore from backup"
-sleep 3; shot picker
-tap "sample.fmbackup" || { tap "Show roots" && tap "Downloads" && tap "sample.fmbackup"; }
-sleep 5; shot restored
+# Restore the sample fields (tries again if the file picker doesn't open).
+for attempt in 1 2 3; do
+  tab "Settings"
+  adb shell input swipe 540 1800 540 600 300; sleep 1; adb shell input swipe 540 1800 540 600 300; sleep 2
+  tap "Restore from backup" || continue
+  sleep 3; shot picker
+  tap "sample.fmbackup" || { tap "Show roots" && tap "Downloads" && tap "sample.fmbackup"; } || continue
+  sleep 5; shot restored
+  tab "My files"; python3 $S/ui-find.py $D "Home field" >/dev/null && break
+done
 
 # Map with all fields.
 start; tap "Show all my fields"; sleep 6; shot 01_overview
