@@ -111,7 +111,7 @@ tab "Settings"; tap "Area unit" contains; sleep 2; shot 11_area_units
 tab "My files"; tap "My land value"; sleep 3; shot 11b_portfolio
 
 # Measure by tapping corners.
-newm() { tap "New measurement" || adb shell input tap 540 2011; sleep 2; }
+newm() { adb shell input tap 540 2011; sleep 2; }
 start; newm; shot 12_create_menu
 tap "Field"; sleep 1; shot 13_choose_how
 tap "Tap on the map"; sleep 2
