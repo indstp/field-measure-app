@@ -1,15 +1,12 @@
 name: UI screenshots
 
 # Runs the app on an Android emulator and saves screenshots of every practice-field lesson step.
-# Start it from the Actions tab, or put [screens] in a commit message.
+# It only runs when started by hand from the Actions tab, so it never sends failure emails on its own.
 on:
   workflow_dispatch:
-  push:
-    branches: ["**"]
 
 jobs:
   screens:
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[screens]')
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
