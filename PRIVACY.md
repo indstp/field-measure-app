@@ -11,7 +11,7 @@ FieldMate is a land-measuring app. This policy explains what happens to your dat
 
 ## Location
 - With your permission, FieldMate uses your phone's location to show where you are, to measure by walking with GPS, and to place markers at your position. Location is used on the phone only and is not sent to the developer.
-- The GPS camera uses the phone's camera app to take the picture, so FieldMate does not need camera permission.
+- The GPS camera asks for camera permission so it can show the location stamp live while you frame the photo. The camera is used only while that screen is open, and pictures stay on the phone.
 - To show a place name or address (search, field cards and GPS camera photos), FieldMate uses the phone's built-in address lookup, which sends the coordinates to the phone's location service provider (usually Google).
 
 ## Maps

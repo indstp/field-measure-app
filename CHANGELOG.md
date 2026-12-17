@@ -5,7 +5,7 @@ Versions follow MAJOR.MINOR.PATCH. Every release bumps `appVersionCode` and `app
 
 ## 0.6.0 — 2026-12-17
 ### Added
-- GPS camera: take photos stamped with a small map, the place name and address, latitude and longitude, and the date and time with time zone, plus an optional note. The GPS position, time and address are also written inside the photo file (EXIF), so other apps can read them. Open it from the camera button on the map or Create new › GPS photo.
+- GPS camera with a live viewfinder: the stamp is shown over the camera view while you frame the shot, with flash, front/back camera, pinch to zoom and tap to focus. Take photos stamped with a small map, the place name and address, latitude and longitude, and the date and time with time zone, plus an optional note. The GPS position, time and address are also written inside the photo file (EXIF), so other apps can read them. Open it from the camera button on the map or Create new › GPS photo.
 - A copy of each GPS photo goes to the phone's gallery in Pictures › FieldMate (Android 10 and newer).
 - My GPS photos: see all of them, share, delete, or jump to where each one was taken. They show as round photo pins on the map (can be turned off), and tapping a pin opens the photo.
 - Backups include GPS photos.
