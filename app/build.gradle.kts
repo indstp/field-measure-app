@@ -19,8 +19,8 @@ fun secret(name: String): String? = localProps.getProperty(name) ?: System.geten
 val releaseKeystore: String? = secret("RELEASE_KEYSTORE_FILE")
 
 // App version: bump these for every release and add an entry to CHANGELOG.md.
-val appVersionCode = 6
-val appVersionName = "0.5.0"
+val appVersionCode = 7
+val appVersionName = "0.6.0"
 
 android {
     namespace = "com.fieldmate.app"
@@ -115,6 +115,12 @@ dependencies {
     ksp("androidx.room:room-compiler:2.6.1")
 
     implementation("com.google.android.gms:play-services-maps:19.0.0")
+
+    // In-app camera for the GPS camera (live stamp over the viewfinder).
+    val cameraX = "1.4.1"
+    implementation("androidx.camera:camera-camera2:$cameraX")
+    implementation("androidx.camera:camera-lifecycle:$cameraX")
+    implementation("androidx.camera:camera-view:$cameraX")
 
     testImplementation("junit:junit:4.13.2")
 }

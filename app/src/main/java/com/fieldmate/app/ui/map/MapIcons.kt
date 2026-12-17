@@ -185,4 +185,37 @@ class MapIcons(private val density: Float) {
             bmp
         }
     }
+
+    /** A round photo pin: the picture in a white ring with a point at the bottom (a camera badge when there is no picture yet). */
+    fun photoPin(id: Long, thumb: Bitmap?): BitmapDescriptor = cached("gp$id${thumb != null}") {
+        val r = dp(20f)
+        val ring = dp(3f)
+        val w = (2 * r + 2 * ring).toInt()
+        val h = (w + dp(8f)).toInt()
+        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val c = Canvas(bmp)
+        val cx = w / 2f
+        val cy = w / 2f
+        val white = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
+        c.drawPath(android.graphics.Path().apply {
+            moveTo(cx - dp(7f), cy + r * 0.8f); lineTo(cx, h.toFloat()); lineTo(cx + dp(7f), cy + r * 0.8f); close()
+        }, white)
+        c.drawCircle(cx, cy, r + ring, white)
+        if (thumb != null) {
+            val s = minOf(thumb.width, thumb.height)
+            val src = android.graphics.Rect((thumb.width - s) / 2, (thumb.height - s) / 2, (thumb.width + s) / 2, (thumb.height + s) / 2)
+            val dst = RectF(cx - r, cy - r, cx + r, cy + r)
+            c.save()
+            c.clipPath(android.graphics.Path().apply { addCircle(cx, cy, r, android.graphics.Path.Direction.CW) })
+            c.drawBitmap(thumb, src, dst, Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG))
+            c.restore()
+        } else {
+            c.drawCircle(cx, cy, r, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF2E7D32.toInt() })
+            // A simple camera: body, lens and top bump.
+            c.drawRoundRect(RectF(cx - dp(10f), cy - dp(6f), cx + dp(10f), cy + dp(8f)), dp(2.5f), dp(2.5f), white)
+            c.drawRect(RectF(cx - dp(4f), cy - dp(9f), cx + dp(4f), cy - dp(5f)), white)
+            c.drawCircle(cx, cy + dp(1f), dp(4.5f), Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF2E7D32.toInt() })
+        }
+        bmp
+    }
 }

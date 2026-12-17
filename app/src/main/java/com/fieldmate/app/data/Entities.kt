@@ -116,3 +116,24 @@ data class LandValueEntity(
 ) {
     val valueKind get() = runCatching { ValueKind.valueOf(kind) }.getOrDefault(ValueKind.MARKET)
 }
+
+/**
+ * A photo taken with the GPS camera. The picture in [fileName] (inside the app's private
+ * "gps_photos" folder) already has the location stamp drawn on it and GPS tags in its EXIF.
+ */
+@Entity(tableName = "gps_photos")
+data class GeoPhotoEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val fileName: String,
+    val lat: Double,
+    val lng: Double,
+    /** GPS accuracy radius in metres, when known. */
+    val accuracyM: Double? = null,
+    val altitudeM: Double? = null,
+    /** Short place name, such as "Almora, Uttarakhand, India". */
+    val place: String = "",
+    /** Full street address, when the phone could look it up. */
+    val address: String = "",
+    val note: String = "",
+    val takenAt: Long = System.currentTimeMillis(),
+)

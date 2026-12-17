@@ -7,7 +7,7 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
-@Database(entities = [FolderEntity::class, ShapeEntity::class, PlacemarkEntity::class, PhotoEntity::class, LandValueEntity::class], version = 5, exportSchema = true)
+@Database(entities = [FolderEntity::class, ShapeEntity::class, PlacemarkEntity::class, PhotoEntity::class, LandValueEntity::class, GeoPhotoEntity::class], version = 6, exportSchema = true)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun dao(): FieldDao
 
@@ -55,9 +55,20 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        /** 0.6.0: adds GPS camera photos. */
+        private val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `gps_photos` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`fileName` TEXT NOT NULL, `lat` REAL NOT NULL, `lng` REAL NOT NULL, `accuracyM` REAL, `altitudeM` REAL, " +
+                        "`place` TEXT NOT NULL, `address` TEXT NOT NULL, `note` TEXT NOT NULL, `takenAt` INTEGER NOT NULL)"
+                )
+            }
+        }
+
         fun create(context: Context): AppDatabase =
             Room.databaseBuilder(context, AppDatabase::class.java, "fieldmate.db")
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
                 .build()
     }
 }

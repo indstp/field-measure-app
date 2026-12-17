@@ -152,4 +152,21 @@ interface FieldDao {
 
     @Query("UPDATE shapes SET folderId = :folderId, updatedAt = :now WHERE id IN (:ids)")
     suspend fun moveShapes(ids: List<Long>, folderId: Long?, now: Long = System.currentTimeMillis())
+
+    // ---- GPS camera photos ----
+
+    @Query("SELECT * FROM gps_photos ORDER BY takenAt DESC, id DESC")
+    fun observeGeoPhotos(): Flow<List<GeoPhotoEntity>>
+
+    @Query("SELECT * FROM gps_photos ORDER BY takenAt, id")
+    suspend fun getAllGeoPhotos(): List<GeoPhotoEntity>
+
+    @Insert
+    suspend fun insertGeoPhoto(item: GeoPhotoEntity): Long
+
+    @Insert
+    suspend fun insertGeoPhotos(items: List<GeoPhotoEntity>): List<Long>
+
+    @Query("DELETE FROM gps_photos WHERE id = :id")
+    suspend fun deleteGeoPhoto(id: Long)
 }

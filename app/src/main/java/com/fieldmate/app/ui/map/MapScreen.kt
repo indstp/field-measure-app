@@ -181,6 +181,25 @@ fun MapScreen(shapeId: Long?) {
     var confirmDelete by remember { mutableStateOf<com.fieldmate.app.data.ShapeEntity?>(null) }
     val placemarks by vm.placemarks.collectAsStateWithLifecycle()
 
+    // GPS camera photos, shown as pins on the map.
+    var showGpsCamera by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    var showGeoList by remember { mutableStateOf(false) }
+    var viewingGeo by remember { mutableStateOf<com.fieldmate.app.data.GeoPhotoEntity?>(null) }
+    val camPrefs = remember { context.getSharedPreferences("gps_camera", Context.MODE_PRIVATE) }
+    var pinsOnMap by remember { mutableStateOf(camPrefs.getBoolean("pins", true)) }
+    val geoPhotos by remember { app.database.dao().observeGeoPhotos() }.collectAsStateWithLifecycle(initialValue = emptyList())
+    val geoThumbs = remember { androidx.compose.runtime.mutableStateMapOf<Long, android.graphics.Bitmap>() }
+    LaunchedEffect(geoPhotos) {
+        for (p in geoPhotos.take(500)) {
+            if (p.id in geoThumbs) continue
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { app.geoPhotos.thumbnail(p.fileName, 120) }
+                ?.let { geoThumbs[p.id] = it }
+        }
+    }
+    val geoPins = remember(geoPhotos, geoThumbs.size) {
+        geoPhotos.take(500).map { GeoPin(it.id, it.lat, it.lng, geoThumbs[it.id]) }
+    }
+
     // Location permission handling.
     var hasLocation by remember { mutableStateOf(hasLocationPermission(context)) }
     var pendingAction by remember { mutableStateOf<(() -> Unit)?>(null) }
@@ -288,6 +307,8 @@ fun MapScreen(shapeId: Long?) {
                 }
                 holder.onLongPress = { p -> vm.inspect(p) }
                 holder.onPlacemarkTap = { id -> editingPm = placemarks.firstOrNull { it.id == id } }
+                holder.onGeoPhotoTap = { id -> viewingGeo = geoPhotos.firstOrNull { it.id == id } }
+                holder.renderGeoPhotos(if (pinsOnMap && !state.editing && state.tool == MapTool.NONE) geoPins else emptyList())
                 holder.onPlacemarkMoved = { id, p -> vm.movePlacemark(id, p) }
                 holder.moveMode = state.tool == MapTool.MOVE
                 holder.renderOverlays(
@@ -395,6 +416,7 @@ fun MapScreen(shapeId: Long?) {
             onFitAll = if (state.editing) null else ({ vm.fitAll() }),
             onZoomIn = { holder.zoomIn() },
             onZoomOut = { holder.zoomOut() },
+            onGpsCamera = if (!state.editing && state.tool == MapTool.NONE) ({ withLocation { showGpsCamera = true } }) else null,
             // Tool panels sit at the bottom, so the buttons move to the top to stay clear of them.
             modifier = if (state.tool == MapTool.PLACEMARKS) Modifier.align(Alignment.TopEnd).statusBarsPadding()
             else Modifier.align(Alignment.CenterEnd),
@@ -636,6 +658,34 @@ fun MapScreen(shapeId: Long?) {
         )
     }
 
+    val showGeoOnMap: (com.fieldmate.app.data.GeoPhotoEntity) -> Unit = { p ->
+        showGpsCamera = false; showGeoList = false; viewingGeo = null
+        if (!pinsOnMap) { pinsOnMap = true; camPrefs.edit().putBoolean("pins", true).apply() }
+        holder.goTo(LatLng(p.lat, p.lng), 18f)
+    }
+    // The camera is drawn above the whole app (see GpsCameraOverlay in MainActivity).
+    LaunchedEffect(showGpsCamera) {
+        com.fieldmate.app.ui.camera.GpsCameraHost.request = if (!showGpsCamera) null else
+            com.fieldmate.app.ui.camera.GpsCameraHost.Request(
+                mapType = settings.mapLayer.googleType,
+                onDismiss = { showGpsCamera = false },
+                onOpenGallery = { showGeoList = true },
+                onShowOnMap = showGeoOnMap,
+            )
+    }
+    DisposableEffect(Unit) { onDispose { com.fieldmate.app.ui.camera.GpsCameraHost.request = null } }
+    if (showGeoList) {
+        com.fieldmate.app.ui.camera.GeoPhotosDialog(
+            pinsOnMap = pinsOnMap,
+            onPinsOnMap = { pinsOnMap = it; camPrefs.edit().putBoolean("pins", it).apply() },
+            onDismiss = { showGeoList = false },
+            onOpen = { viewingGeo = it },
+        )
+    }
+    viewingGeo?.let { p ->
+        com.fieldmate.app.ui.camera.GeoPhotoViewer(photo = p, onDismiss = { viewingGeo = null }, onShowOnMap = showGeoOnMap)
+    }
+
     if (showSearch) {
         PlaceSearchDialog(
             onDismiss = { showSearch = false },
@@ -658,6 +708,7 @@ fun MapScreen(shapeId: Long?) {
                 Triple(Icons.Filled.Pentagon, tr("Field"), tr("Measure an area and perimeter")),
                 Triple(Icons.Filled.Straighten, tr("Distance"), tr("Measure a line or path")),
                 Triple(Icons.Filled.Place, tr("Marker"), tr("Save a single location")),
+                Triple(Icons.Filled.PhotoCamera, tr("GPS photo"), tr("Take a photo stamped with the map, address and time")),
                 Triple(Icons.Filled.FileOpen, tr("Import"), tr("Open KML or KMZ files")),
             ),
             onDismiss = { showCreate = false },
@@ -667,6 +718,7 @@ fun MapScreen(shapeId: Long?) {
                     0 -> methodFor = ShapeType.AREA
                     1 -> methodFor = ShapeType.DISTANCE
                     2 -> methodFor = ShapeType.POINT
+                    3 -> withLocation { showGpsCamera = true }
                     else -> importLauncher.launch(arrayOf("*/*"))
                 }
             },

@@ -3,7 +3,15 @@
 All notable changes to FieldMate are listed here. Newest first.
 Versions follow MAJOR.MINOR.PATCH. Every release bumps `appVersionCode` and `appVersionName` in `app/build.gradle.kts`.
 
-## 0.5.0 — 2026-12-15
+## 0.6.0 — 2026-12-17
+### Added
+- GPS camera with a live viewfinder: the stamp is shown over the camera view while you frame the shot, with flash, front/back camera, pinch to zoom and tap to focus. Take photos stamped with a small map, the place name and address, latitude and longitude, and the date and time with time zone, plus an optional note. The GPS position, time and address are also written inside the photo file (EXIF), so other apps can read them. Open it from the camera button on the map or Create new › GPS photo.
+- A copy of each GPS photo goes to the phone's gallery in Pictures › FieldMate (Android 10 and newer).
+- My GPS photos: see all of them, share, delete, or jump to where each one was taken. They show as round photo pins on the map (can be turned off), and tapping a pin opens the photo.
+- Backups include GPS photos.
+- The GPS camera works on every phone: it fits small screens and phones with on-screen buttons, offers to turn location on when it is off, asks for precise location when only approximate is allowed, and on Android 8 and 9 asks once for storage so gallery copies are saved there too.
+
+
 ### Added
 - 18 languages, chosen in Settings or on the first screen: English, Hindi, Punjabi, Marathi, Gujarati, Bengali, Odia, Telugu, Tamil, Kannada, Urdu (right to left), Nepali, Spanish, Portuguese, French, Indonesian, Vietnamese and Swahili. The app follows the phone's language when it has it.
 - First-run tutorial: three short screens on measuring, refining and sharing, with a language choice.

@@ -25,6 +25,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.AddAPhoto
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.CropFree
 import androidx.compose.material.icons.filled.History
@@ -105,6 +106,7 @@ fun MapControls(
     onZoomIn: () -> Unit,
     onZoomOut: () -> Unit,
     modifier: Modifier = Modifier,
+    onGpsCamera: (() -> Unit)? = null,
 ) {
     val cam by camera
     val turned = cam.tilt > 1f || (cam.bearing % 360f).let { it > 1f && it < 359f }
@@ -139,6 +141,13 @@ fun MapControls(
             }
             if (onFitAll != null) {
                 IconButton(onClick = onFitAll) { Icon(Icons.Filled.CropFree, contentDescription = tr("Show all my fields")) }
+            }
+        }
+        if (onGpsCamera != null) {
+            Pill {
+                IconButton(onClick = onGpsCamera) {
+                    Icon(Icons.Filled.AddAPhoto, contentDescription = tr("GPS camera"), tint = Color(0xFF2E7D32))
+                }
             }
         }
         Pill {
