@@ -47,7 +47,7 @@ fun PracticeHand(holder: MapController, camera: State<CameraInfo>, points: List<
     @Suppress("UNUSED_VARIABLE") val cam = camera.value // redraw as the map moves
     val density = LocalDensity.current
     val outline = MeasureLesson.outline
-    val gesture: Gesture? = when (MeasureLesson.step) {
+    val gesture: Gesture = when (MeasureLesson.step) {
         0, 1 -> outline.getOrNull(points.size)?.let { holder.toScreen(it) }?.let { Gesture(it) }
         2 -> Tour.targets["m_readout"]?.let { Gesture(it.center) }
         3 -> {
