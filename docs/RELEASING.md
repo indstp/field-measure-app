@@ -16,7 +16,7 @@
    - `RELEASE_KEYSTORE_PASSWORD`
    - `RELEASE_KEY_ALIAS` (for example `upload`)
    - `RELEASE_KEY_PASSWORD`
-3. **Google Maps key**: in Google Cloud, add the SHA-1 of the upload key, and later the SHA-1 of the Play app signing key (Play Console → Setup → App integrity), with package `com.fieldmate.app`.
+3. **Google Maps key**: in Google Cloud, add the SHA-1 of the upload key, and later the SHA-1 of the Play app signing key (Play Console → Setup → App integrity), with package `com.himoralabs.fieldmate`.
 
 ## Making a release
 1. Run the **Build APK** workflow manually, or push a tag like `v0.6.0`. When the release secrets exist it also builds a signed `app-release.aab` and a signed APK, attached to the workflow run. For a version tag they are also attached to the GitHub release of that tag as `FieldMate-<version>.aab` and `FieldMate-<version>.apk`.

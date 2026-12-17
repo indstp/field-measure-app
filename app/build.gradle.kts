@@ -27,7 +27,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.fieldmate.app"
+        applicationId = "com.himoralabs.fieldmate"
         minSdk = 26
         targetSdk = 36
         versionCode = appVersionCode

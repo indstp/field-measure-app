@@ -3,7 +3,7 @@
 # and checks that the app doesn't crash, each step's card shows, and tapping Undo moves the lesson on.
 set -x
 APK=app/build/outputs/apk/debug/app-debug.apk
-PKG=com.fieldmate.app
+PKG=com.himoralabs.fieldmate
 mkdir -p shots
 fail=0
 adb install -r "$APK"
