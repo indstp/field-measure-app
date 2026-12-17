@@ -356,8 +356,72 @@ Location is switched off on this phone. Turn it on to stamp photos.	Lokasi dimat
 Turn on location	Aktifkan lokasi
 Only approximate location is allowed, so the position can be off by more than a kilometre.	Hanya lokasi perkiraan yang diizinkan, jadi posisinya bisa meleset lebih dari satu kilometer.
 Allow precise location	Izinkan lokasi akurat
+Hello! I'm your FieldMate guide	Halo! Saya pemandu FieldMate Anda
+In one minute I'll show you how the app works. Tap Next to go on, or the cross to stop. You can watch me again any time from the ? button.	Dalam satu menit saya tunjukkan cara kerja aplikasi ini. Ketuk Berikutnya untuk lanjut, atau tanda silang untuk berhenti. Anda bisa melihat saya lagi kapan saja lewat tombol ?.
+Find your land	Temukan lahan Anda
+Tap here and type a village, town, address or coordinates. The map flies there.	Ketuk di sini lalu ketik desa, kota, alamat atau koordinat. Peta akan terbang ke sana.
+Measure a field	Ukur lahan
+Tap New measurement and choose Field. Then tap each corner of your land on the map, or choose Walk with GPS and walk around it. The area and perimeter show at once. Tap Save when done.	Ketuk Pengukuran baru lalu pilih Lahan. Kemudian ketuk setiap sudut lahan Anda di peta, atau pilih Berjalan dengan GPS dan kelilingi lahannya. Luas dan keliling langsung muncul. Ketuk Simpan jika selesai.
+Take photos stamped with a small map, the address, coordinates, date and time. Each photo shows as a pin on the map where it was taken.	Ambil foto bercap peta kecil, alamat, koordinat, tanggal dan waktu. Setiap foto muncul sebagai pin di peta tempat foto diambil.
+Map buttons	Tombol peta
+Change the map type (satellite, normal, terrain), tilt the map in 3D, and jump to where you are standing.	Ganti jenis peta (satelit, normal, medan), miringkan peta dalam 3D, dan lompat ke tempat Anda berdiri.
+Every field you save is kept here, on your phone. Tap a field to open it on the map, see its area, add photos and details.	Setiap lahan yang Anda simpan ada di sini, di ponsel Anda. Ketuk lahan untuk membukanya di peta, melihat luasnya, menambah foto dan detail.
+Open KML files	Buka file KML
+Tap here to open KML or KMZ files. Files sent to you on WhatsApp, email or Files open in FieldMate too.	Ketuk di sini untuk membuka file KML atau KMZ. File yang dikirim lewat WhatsApp, email atau Files juga terbuka di FieldMate.
+Find, share and organise	Cari, bagikan dan atur
+Need help again?	Butuh bantuan lagi?
+FieldMate guide	Pemandu FieldMate
+Close guide	Tutup pemandu
+Guided tour	Tur panduan
+Help	Bantuan
+A short walk through the main tools: measuring, GPS camera and KML files. Also on the ? button on the map.	Tur singkat alat utama: mengukur, kamera GPS dan file KML. Juga ada di tombol ? pada peta.
 FieldMate needs the camera to take GPS photos. Photos stay on your phone.	FieldMate memerlukan kamera untuk mengambil foto GPS. Foto tetap di ponsel Anda.
 Allow camera	Izinkan kamera
 This phone has no camera.	Ponsel ini tidak memiliki kamera.
 Flash	Lampu kilat
 Switch camera	Ganti kamera
+Show me around	Tunjukkan aplikasinya
+Tap the first corner	Ketuk sudut pertama
+Zoom in close to your land with two fingers. Then tap the map exactly where one corner of your field is. A dot appears there.	Perbesar ke lahan Anda dengan dua jari. Lalu ketuk peta tepat di salah satu sudut lahan. Sebuah titik muncul di sana.
+Tap the next corners	Ketuk sudut berikutnya
+Go around the edge in order and tap each corner. After three corners the shape fills in.	Ikuti tepinya secara berurutan dan ketuk setiap sudut. Setelah tiga sudut, bentuknya terisi.
+Read the area	Lihat luasnya
+The area and perimeter at the top change as you add corners. Keep tapping corners until the shape covers your whole field.	Luas dan keliling di atas berubah saat Anda menambah sudut. Terus ketuk sudut sampai bentuknya menutupi seluruh lahan.
+Fix a corner	Perbaiki sudut
+Drag any corner dot to the exact spot. A zoomed view helps you place it. Drag a small dot between two corners to add a new corner there. Try it now.	Seret titik sudut mana pun ke tempat yang tepat. Tampilan yang diperbesar membantu menempatkannya. Seret titik kecil di antara dua sudut untuk menambah sudut baru. Coba sekarang.
+Undo or delete	Urungkan atau hapus
+Undo takes back your last change. To remove one corner, tap it, then tap the minus button. The bin removes all corners.	Urungkan membatalkan perubahan terakhir Anda. Untuk menghapus satu sudut, ketuk sudutnya lalu tombol minus. Tempat sampah menghapus semua sudut.
+Save your field	Simpan lahan Anda
+When the shape matches your field, tap Save and give it a name. It is kept in My files, where you can share it as KML or PDF.	Jika bentuknya sudah cocok, ketuk Simpan dan beri nama. Lahan disimpan di File saya, dan bisa dibagikan sebagai KML atau PDF.
+Measuring lesson	Latihan mengukur
+Corners	Sudut
+End lesson	Akhiri latihan
+App tour	Tur aplikasi
+Practice measuring a field	Latihan mengukur lahan
+A hands-on lesson: tap corners, drag to fix them, undo and save.	Latihan langsung: ketuk sudut, seret untuk memperbaiki, urungkan dan simpan.
+Try it now	Coba sekarang
+Your field's tools	Alat untuk lahan Anda
+Tap a saved field on the map to open its card. Photos: add pictures. Details: owner, survey number, crop and notes. Value: land price over time. Coordinates: every corner. Placemarks: number the corners or add named points. More: split, convert units, duplicate or delete.	Ketuk lahan tersimpan di peta untuk membuka kartunya. Foto: tambah gambar. Detail: pemilik, nomor persil, tanaman dan catatan. Nilai: harga tanah dari waktu ke waktu. Koordinat: setiap sudut. Penanda: beri nomor sudut atau tambah titik bernama. Lainnya: bagi, ubah satuan, gandakan atau hapus.
+Coordinates of any spot	Koordinat titik mana pun
+Press and hold anywhere on the map to see that spot's coordinates in decimal, degrees and UTM. You can copy them or save the spot as a marker.	Tekan lama di mana saja pada peta untuk melihat koordinat titik itu dalam desimal, derajat dan UTM. Anda bisa menyalinnya atau menyimpan titik itu sebagai penanda.
+Search by name, note or tag, and use the filter, folder and sort buttons at the top. Press and hold a file to select it, then share it in 14 formats such as KML, KMZ, PDF, Excel and GPX, or move, tag, duplicate or delete it.	Cari berdasarkan nama, catatan atau tag, dan gunakan tombol filter, folder dan urutan di atas. Tekan lama file untuk memilihnya, lalu bagikan dalam 14 format seperti KML, KMZ, PDF, Excel dan GPX, atau pindahkan, beri tag, gandakan atau hapus.
+See the estimated value of all your land together, at your local price, and how it changes over time.	Lihat perkiraan nilai semua lahan Anda sekaligus, dengan harga setempat, dan perubahannya dari waktu ke waktu.
+Choose your language and a light or dark look here. Let's see what else you can change.	Di sini Anda memilih bahasa dan tampilan terang atau gelap. Mari lihat apa lagi yang bisa diubah.
+Units of measure	Satuan ukuran
+Pick your area unit from 48 units (acre, hectare, bigha, katha, guntha, kanal and more) and your distance unit. Set the bigha size for your region. The area converter changes any area into every unit.	Pilih satuan luas dari 48 satuan (acre, hektare, are, bata, bau dan lainnya) dan satuan jarak. Atur ukuran bigha untuk daerah Anda. Pengonversi luas mengubah luas apa pun ke semua satuan.
+Land price and backup	Harga tanah dan cadangan
+Enter your local land price to see each field's value. Further down, Back up everything saves all fields and photos in one file for safe keeping or a new phone, and Restore brings them back.	Masukkan harga tanah setempat untuk melihat nilai setiap lahan. Di bawahnya, Cadangkan semua menyimpan semua lahan dan foto dalam satu file agar aman atau untuk ponsel baru, dan Pulihkan mengembalikannya.
+Tap this ? button any time to watch this guide again, or to practise measuring a field. It is also in Settings. Happy measuring!	Ketuk tombol ? ini kapan saja untuk melihat panduan ini lagi atau berlatih mengukur lahan. Ada juga di Pengaturan. Selamat mengukur!
+Your practice field	Lahan latihan Anda
+The dashed yellow line is a sample field with 9 corners. Tap the big yellow dot number 1 to place your first corner.	Garis kuning putus-putus adalah lahan contoh dengan 9 sudut. Ketuk titik kuning besar nomor 1 untuk menaruh sudut pertama.
+Tap corners 2 to 9	Ketuk sudut 2 sampai 9
+Tap each numbered dot in order, going around the field. Move or zoom the map with two fingers if you need to. The shape fills in after three corners.	Ketuk setiap titik bernomor secara berurutan, mengelilingi lahan. Geser atau perbesar peta dengan dua jari jika perlu. Bentuknya terisi setelah tiga sudut.
+The area and perimeter at the top change with every corner. The numbers on each side show its length.	Luas dan keliling di atas berubah setiap ada sudut baru. Angka di setiap sisi menunjukkan panjangnya.
+Bend a side	Belokkan satu sisi
+The side from corner 5 to 6 really bends outwards. Drag the small dot in the middle of that side onto the orange cross. This adds a new corner there.	Sisi dari sudut 5 ke 6 sebenarnya membelok ke luar. Seret titik kecil di tengah sisi itu ke tanda silang oranye. Ini menambah sudut baru di sana.
+Move a corner	Geser sudut
+Drag any corner dot a little to put it in the exact spot. A zoomed view helps you place it. Try it now.	Seret sedikit titik sudut mana pun ke tempat yang tepat. Tampilan yang diperbesar membantu. Coba sekarang.
+Tap Undo to take back your last change, and Redo next to it to bring it back. To remove one corner, tap it, then tap the minus button.	Ketuk Urungkan untuk membatalkan perubahan terakhir, dan Ulangi di sebelahnya untuk mengembalikannya. Untuk menghapus satu sudut, ketuk sudutnya lalu tombol minus.
+Save, or throw away	Simpan, atau buang
+Tap Save to keep this practice field, or the cross at the top left to throw it away. You're ready to measure your own land!	Ketuk Simpan untuk menyimpan lahan latihan ini, atau tanda silang di kiri atas untuk membuangnya. Anda siap mengukur lahan sendiri!
+Practice field	Lahan latihan

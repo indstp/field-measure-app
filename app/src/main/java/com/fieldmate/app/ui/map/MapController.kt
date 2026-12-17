@@ -101,6 +101,14 @@ data class OverlayRender(
     val placemarkColor: Int = 0xFF1A73E8.toInt(),
 )
 
+/** The practice field of the measuring lesson: a dashed outline with numbered dots to tap, and a mark to drag a side to. */
+data class PracticeRender(
+    val outline: List<LatLng> = emptyList(),
+    /** Index of the dot to tap next, or -1 when all are tapped. */
+    val next: Int = -1,
+    val bend: LatLng? = null,
+)
+
 interface EditListener {
     fun onSelect(index: Int)
     fun onDragStart()
@@ -200,6 +208,8 @@ class MapController(private val context: Context) {
                 val tag = mk.tag
                 if (tag is String && tag.startsWith("pm:")) {
                     tag.removePrefix("pm:").toLongOrNull()?.let(onPlacemarkTap)
+                } else if (tag == "practice-bend") {
+                    // The drag-to mark of the measuring lesson is only a guide.
                 } else if (tag is String && tag.startsWith("gp:")) {
                     tag.removePrefix("gp:").toLongOrNull()?.let(onGeoPhotoTap)
                 } else {
@@ -220,6 +230,7 @@ class MapController(private val context: Context) {
             m.setOnCameraIdleListener { reportCamera(m); drawSaved(); drawEdit() }
             drawOverlays()
             drawGeoPins()
+            drawPractice()
             if (locationEnabled) enableLocation()
             whenReady.forEach { it(m) }
             whenReady.clear()
@@ -311,6 +322,23 @@ class MapController(private val context: Context) {
         }
     }
 
+    /** Where [p] is on the map view, in pixels, or null before the map is ready. */
+    fun toScreen(p: LatLng): androidx.compose.ui.geometry.Offset? {
+        val m = map ?: return null
+        val pt = m.projection.toScreenLocation(p.g())
+        return androidx.compose.ui.geometry.Offset(pt.x.toFloat(), pt.y.toFloat())
+    }
+
+    /**
+     * Frames [points] in the top part of the map, leaving the bottom free for the lesson card
+     * and toolbar: the bounds are stretched downwards before fitting.
+     */
+    fun fitAbove(points: List<LatLng>) {
+        if (points.size < 2) return fitTo(points)
+        val minLat = points.minOf { it.lat }; val maxLat = points.maxOf { it.lat }
+        fitTo(points + LatLng(minLat - (maxLat - minLat) * 0.9, points.first().lng))
+    }
+
     // ---- Location ----
     @SuppressLint("MissingPermission")
     fun enableLocation() {
@@ -318,13 +346,22 @@ class MapController(private val context: Context) {
         map?.let { runCatching { it.isMyLocationEnabled = true } }
     }
 
-    /** Finds the current position (last known, or waits for a fresh fix), moves there and reports it. */
+    /**
+     * True while the camera must stay where it is (the measuring lesson's practice field is on screen):
+     * automatic moves, such as flying to the user's location when the app opens, are skipped.
+     */
+    var cameraLocked: () -> Boolean = { false }
+
+    /**
+     * Finds the current position (last known, or waits for a fresh fix), moves there and reports it.
+     * An [automatic] move (not asked for by a tap) is skipped while [cameraLocked].
+     */
     @SuppressLint("MissingPermission")
-    fun goToMyLocation(then: ((LatLng) -> Unit)? = null) {
+    fun goToMyLocation(automatic: Boolean = false, then: ((LatLng) -> Unit)? = null) {
         val lm = context.getSystemService(LocationManager::class.java) ?: return
         val go: (Location) -> Unit = { loc ->
             val p = GLatLng(loc.latitude, loc.longitude)
-            withMap { m ->
+            if (!(automatic && cameraLocked())) withMap { m ->
                 val zoom = maxOf(m.cameraPosition.zoom, 18f)
                 m.animateCamera(CameraUpdateFactory.newLatLngZoom(p, zoom))
             }
@@ -633,6 +670,88 @@ class MapController(private val context: Context) {
                 }
             }
         }
+    }
+
+    // ---- Measuring lesson practice field ----
+    private var practice = PracticeRender()
+    private var practiceLine: Polyline? = null
+    private val practiceDots = mutableListOf<Marker>()
+    private var practiceBend: Marker? = null
+    private var practiceDrawnNext = -2
+
+    fun renderPractice(r: PracticeRender) {
+        if (r == practice && map != null) return
+        practice = r
+        drawPractice()
+    }
+
+    private fun drawPractice() {
+        val m = map ?: return
+        val r = practice
+        val g = r.outline.map { it.g() }
+        if (g.size < 3) {
+            practiceLine?.remove(); practiceLine = null
+            practiceDots.forEach { it.remove() }; practiceDots.clear()
+            practiceBend?.remove(); practiceBend = null
+            practiceDrawnNext = -2
+            return
+        }
+        val closed = g + g.first()
+        val line = practiceLine ?: m.addPolyline(
+            PolylineOptions().addAll(closed).color(0xFFFFD54F.toInt()).width(dp(3f)).zIndex(4f)
+                .pattern(listOf(com.google.android.gms.maps.model.Dash(dp(10f)), com.google.android.gms.maps.model.Gap(dp(7f))))
+        ).also { practiceLine = it }
+        line.points = closed
+        // Numbered dots are redrawn when the outline or the next dot changes.
+        if (practiceDots.size != g.size || practiceDrawnNext != r.next || practiceDots.zip(g).any { (mk, p) -> mk.position != p }) {
+            practiceDots.forEach { it.remove() }; practiceDots.clear()
+            g.forEachIndexed { i, p ->
+                m.addMarker(
+                    MarkerOptions().position(p).icon(practiceIcon(i + 1, i == r.next, i < r.next || r.next < 0))
+                        .anchor(0.5f, 0.5f).zIndex(if (i == r.next) 6f else 5f)
+                )?.also { it.tag = "practice"; practiceDots.add(it) }
+            }
+            practiceDrawnNext = r.next
+        }
+        if (r.bend != null) {
+            val mk = practiceBend ?: m.addMarker(
+                MarkerOptions().position(r.bend.g()).icon(bendIcon()).anchor(0.5f, 0.5f).zIndex(5f)
+            )?.also { it.tag = "practice-bend"; practiceBend = it }
+            mk?.position = r.bend.g()
+        } else { practiceBend?.remove(); practiceBend = null }
+    }
+
+    /** A round dot with a corner number: big and yellow for the one to tap next, faded once tapped. */
+    private fun practiceIcon(n: Int, next: Boolean, done: Boolean): com.google.android.gms.maps.model.BitmapDescriptor {
+        val r = dp(if (next) 17f else 12f)
+        val size = (r * 2 + dp(4f)).toInt()
+        val bmp = android.graphics.Bitmap.createBitmap(size, size, android.graphics.Bitmap.Config.ARGB_8888)
+        val c = android.graphics.Canvas(bmp)
+        val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+        val cx = size / 2f
+        p.color = when { next -> 0xFFFFC107.toInt(); done -> 0x66FFFFFF; else -> 0xE6FFF59D.toInt() }
+        c.drawCircle(cx, cx, r, p)
+        p.style = android.graphics.Paint.Style.STROKE; p.strokeWidth = dp(2f); p.color = 0xFF5D4037.toInt()
+        c.drawCircle(cx, cx, r, p)
+        p.style = android.graphics.Paint.Style.FILL; p.color = 0xFF3E2723.toInt()
+        p.textSize = dp(if (next) 15f else 11f); p.textAlign = android.graphics.Paint.Align.CENTER
+        p.typeface = android.graphics.Typeface.DEFAULT_BOLD
+        c.drawText(n.toString(), cx, cx - (p.descent() + p.ascent()) / 2, p)
+        return com.google.android.gms.maps.model.BitmapDescriptorFactory.fromBitmap(bmp)
+    }
+
+    /** An orange ring with a cross: where the lesson asks to drag a side to. */
+    private fun bendIcon(): com.google.android.gms.maps.model.BitmapDescriptor {
+        val size = dp(34f).toInt()
+        val bmp = android.graphics.Bitmap.createBitmap(size, size, android.graphics.Bitmap.Config.ARGB_8888)
+        val c = android.graphics.Canvas(bmp)
+        val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+        val cx = size / 2f
+        p.style = android.graphics.Paint.Style.STROKE; p.strokeWidth = dp(3f); p.color = 0xFFFF6D00.toInt()
+        c.drawCircle(cx, cx, cx - dp(3f), p)
+        c.drawLine(cx, dp(8f), cx, size - dp(8f), p)
+        c.drawLine(dp(8f), cx, size - dp(8f), cx, p)
+        return com.google.android.gms.maps.model.BitmapDescriptorFactory.fromBitmap(bmp)
     }
 
     // ---- GPS camera photo pins ----

@@ -43,6 +43,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fieldmate.app.ui.map.MapScreen
 import com.fieldmate.app.ui.settings.SettingsScreen
 import com.fieldmate.app.ui.theme.FieldMateTheme
+import com.fieldmate.app.ui.tour.tourTarget
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -50,6 +51,15 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         if (savedInstanceState == null) handleIncoming(intent)
+        // Test builds only: "adb shell am start ... --ei demo_lesson_step N" opens the practice field at step N,
+        // skipping the first-run screens, so an emulator script can take screenshots of every step.
+        if (BuildConfig.DEBUG && savedInstanceState == null) intent?.getIntExtra("demo_lesson_step", -1)?.takeIf { it >= 0 }?.let { n ->
+            getSharedPreferences("intro", MODE_PRIVATE).edit().putBoolean("done", true).apply()
+            getSharedPreferences("tour", MODE_PRIVATE).edit().putBoolean("seen", true).apply()
+            getSharedPreferences("whats_new", MODE_PRIVATE).edit().putInt("seenVersion", BuildConfig.VERSION_CODE).apply()
+            getSharedPreferences("measure_lesson", MODE_PRIVATE).edit().putBoolean("seen", true).apply()
+            com.fieldmate.app.ui.tour.MeasureLesson.debugStep = n
+        }
         setContent {
             val appSettings by (application as FieldMateApp).settings.settings.collectAsStateWithLifecycle()
             val direction = if (com.fieldmate.app.i18n.I18n.isRtl) androidx.compose.ui.unit.LayoutDirection.Rtl
@@ -61,6 +71,8 @@ class MainActivity : ComponentActivity() {
                     com.fieldmate.app.ui.camera.GpsCameraOverlay()
                     val prefs = remember { getSharedPreferences("intro", MODE_PRIVATE) }
                     var showIntro by remember { mutableStateOf(!prefs.getBoolean("done", false)) }
+                    // Only a brand-new install gets the tour by itself; people updating the app don't.
+                    val newUser by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(!prefs.getBoolean("done", false)) }
                     if (showIntro) com.fieldmate.app.ui.Onboarding(onDone = {
                         prefs.edit().putBoolean("done", true).apply(); showIntro = false
                     })
@@ -80,6 +92,39 @@ class MainActivity : ComponentActivity() {
                             },
                         )
                     }
+                    // The guided tour opens by itself only once, for a new user right after the intro. It is
+                    // marked as seen as soon as it opens, so closing it early or reopening the app never
+                    // shows it again. Anyone can still open it from the "?" button on the map or Settings.
+                    val tourPrefs = remember { getSharedPreferences("tour", MODE_PRIVATE) }
+                    LaunchedEffect(showIntro) {
+                        if (!newUser && !tourPrefs.getBoolean("seen", false)) tourPrefs.edit().putBoolean("seen", true).apply()
+                        if (newUser && !showIntro && !tourPrefs.getBoolean("seen", false)) {
+                            kotlinx.coroutines.delay(800) // let the map settle after the intro closes
+                            if ((application as FieldMateApp).pendingImport.value.isEmpty() && !com.fieldmate.app.ui.tour.Tour.active) {
+                                tourPrefs.edit().putBoolean("seen", true).apply()
+                                com.fieldmate.app.ui.tour.Tour.start()
+                            }
+                        }
+                    }
+                    // After an update, people who already used the app see "What's new" once for that version.
+                    // New installs get the intro and the tour instead, so they skip it.
+                    val versionPrefs = remember { getSharedPreferences("whats_new", MODE_PRIVATE) }
+                    var showWhatsNew by remember { mutableStateOf(false) }
+                    LaunchedEffect(Unit) {
+                        if (versionPrefs.getInt("seenVersion", 0) >= BuildConfig.VERSION_CODE) return@LaunchedEffect
+                        if (newUser) { versionPrefs.edit().putInt("seenVersion", BuildConfig.VERSION_CODE).apply(); return@LaunchedEffect }
+                        if (savedInstanceState == null) kotlinx.coroutines.delay(3100) // after the welcome animation
+                        showWhatsNew = true
+                    }
+                    if (showWhatsNew) {
+                        val close = { versionPrefs.edit().putInt("seenVersion", BuildConfig.VERSION_CODE).apply(); showWhatsNew = false }
+                        com.fieldmate.app.ui.WhatsNewDialog(
+                            onDismiss = close,
+                            onTour = { close(); com.fieldmate.app.ui.tour.Tour.start() },
+                        )
+                    }
+                    com.fieldmate.app.ui.tour.MeasureLessonRing()
+                    com.fieldmate.app.ui.tour.GuidedTourOverlay()
                     if (savedInstanceState == null) WelcomeOverlay()
                 }
             }
@@ -131,7 +176,10 @@ private fun AppRoot() {
     val app = androidx.compose.ui.platform.LocalContext.current.applicationContext as FieldMateApp
     val pending by app.pendingImport.collectAsStateWithLifecycle()
     LaunchedEffect(pending) {
-        if (pending.isNotEmpty() && nav.currentDestination?.route != Routes.IMPORT) nav.navigate(Routes.IMPORT)
+        if (pending.isNotEmpty() && nav.currentDestination?.route != Routes.IMPORT) {
+            com.fieldmate.app.ui.tour.Tour.stop()
+            nav.navigate(Routes.IMPORT)
+        }
     }
 
     fun goTab(target: String) {
@@ -140,6 +188,24 @@ private fun AppRoot() {
             launchSingleTop = true
             restoreState = true
         }
+    }
+
+    // The guided tour moves between the tabs it talks about.
+    val tourStep = com.fieldmate.app.ui.tour.Tour.current
+    LaunchedEffect(tourStep?.tab) {
+        val tab = tourStep?.tab ?: return@LaunchedEffect
+        val target = when (tab) {
+            com.fieldmate.app.ui.tour.TourTab.MEASURE -> Routes.MEASURE
+            com.fieldmate.app.ui.tour.TourTab.FILES -> Routes.FILES
+            com.fieldmate.app.ui.tour.TourTab.SETTINGS -> Routes.SETTINGS
+        }
+        val now = nav.currentDestination?.route ?: ""
+        if (if (target == Routes.MEASURE) !now.startsWith(Routes.MEASURE) else now != target) goTab(target)
+    }
+
+    // The measuring lesson happens on the map.
+    LaunchedEffect(com.fieldmate.app.ui.tour.MeasureLesson.pendingStart) {
+        if (com.fieldmate.app.ui.tour.MeasureLesson.pendingStart && !(nav.currentDestination?.route ?: "").startsWith(Routes.MEASURE)) goTab(Routes.MEASURE)
     }
 
     Scaffold(
@@ -156,12 +222,14 @@ private fun AppRoot() {
                     onClick = { goTab(Routes.FILES) },
                     icon = { Icon(Icons.Filled.Folder, contentDescription = null) },
                     label = { Text(tr("My files")) },
+                    modifier = Modifier.tourTarget("tab_files"),
                 )
                 NavigationBarItem(
                     selected = route == Routes.SETTINGS,
                     onClick = { goTab(Routes.SETTINGS) },
                     icon = { Icon(Icons.Filled.Settings, contentDescription = null) },
                     label = { Text(tr("Settings")) },
+                    modifier = Modifier.tourTarget("tab_settings"),
                 )
             }
         },

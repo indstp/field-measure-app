@@ -82,6 +82,7 @@ import com.fieldmate.app.data.UserSettings
 import com.fieldmate.app.geo.Units
 import com.fieldmate.app.formats.ExportFormat
 import com.fieldmate.app.ui.share.ShareFormatDialog
+import com.fieldmate.app.ui.tour.tourTarget
 import java.text.DateFormat
 import java.util.Date
 
@@ -151,10 +152,10 @@ fun LibraryScreen(onOpenShape: (Long) -> Unit) {
                 TopAppBar(
                     title = { Text("My files (${state.totalCount})") },
                     actions = {
-                        IconButton(onClick = { showPortfolio = true }) {
+                        IconButton(onClick = { showPortfolio = true }, modifier = Modifier.tourTarget("portfolio")) {
                             Icon(Icons.AutoMirrored.Filled.TrendingUp, contentDescription = tr("My land value"))
                         }
-                        IconButton(onClick = { importLauncher.launch(arrayOf("*/*")) }) {
+                        IconButton(onClick = { importLauncher.launch(arrayOf("*/*")) }, modifier = Modifier.tourTarget("import")) {
                             Icon(Icons.Filled.FileOpen, contentDescription = tr("Import KML or KMZ"))
                         }
                         IconButton(onClick = { showFilter = true }) {
@@ -187,7 +188,7 @@ fun LibraryScreen(onOpenShape: (Long) -> Unit) {
             OutlinedTextField(
                 value = state.query,
                 onValueChange = vm::setQuery,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp).tourTarget("files_search"),
                 placeholder = { Text(tr("Search names, notes, tags")) },
                 leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
                 trailingIcon = {

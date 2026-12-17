@@ -9,6 +9,11 @@ Versions follow MAJOR.MINOR.PATCH. Every release bumps `appVersionCode` and `app
 - A copy of each GPS photo goes to the phone's gallery in Pictures › FieldMate (Android 10 and newer).
 - My GPS photos: see all of them, share, delete, or jump to where each one was taken. They show as round photo pins on the map (can be turned off), and tapping a pin opens the photo.
 - Backups include GPS photos.
+- Guided tour: a friendly guide walks you through the app step by step, lighting up the real buttons as it explains them: search, measuring a field, the GPS camera, map buttons, My files, opening and sharing KML files, and Settings. It opens by itself only once, for new users after the first screens (never again after that, even if closed early), and any time from the new ? button next to the search bar or Settings › Guided tour. Translated into all 18 languages and fits every screen size, in portrait and landscape.
+- Practice field: from the ? button, Settings › Help or the tour's Try it now, a sample 9-corner field with a bent side is drawn on the map as a dashed outline with numbered dots, and the lesson walks you through tracing it: tap the dots in order, read the area, drag a side's middle dot onto the orange cross to bend it, move a corner, undo, then save or throw it away.
+- While the practice field is on screen, the map stays on it: flying to your location when the app opens, and other automatic moves, wait until the lesson ends.
+- Measuring lesson: a hands-on walkthrough on the real map. A small card tells you what to do while you tap corners, read the area, drag a corner, undo or delete, and save. It starts by itself the first time you measure a field by tapping, and any time from the ? button, Settings › Help or the tour's Try it now button.
+- After an update, a What's new note shows once with the version's changes and a Show me around button that starts the guided tour.
 - The GPS camera works on every phone: it fits small screens and phones with on-screen buttons, offers to turn location on when it is off, asks for precise location when only approximate is allowed, and on Android 8 and 9 asks once for storage so gallery copies are saved there too.
 
 

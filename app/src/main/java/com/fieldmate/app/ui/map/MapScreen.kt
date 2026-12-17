@@ -100,7 +100,10 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.material.icons.automirrored.filled.HelpOutline
+import androidx.compose.material.icons.filled.School
 import androidx.compose.ui.Alignment
+import com.fieldmate.app.ui.tour.tourTarget
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -150,6 +153,49 @@ fun MapScreen(shapeId: Long?) {
     val settings by app.settings.settings.collectAsStateWithLifecycle()
 
     LaunchedEffect(shapeId) { vm.focus(shapeId) }
+
+    // Hands-on measuring lesson: started from the ? menu, Settings or the tour, and moved on by what the person does.
+    val lessonPrefs = remember { context.getSharedPreferences("measure_lesson", Context.MODE_PRIVATE) }
+    val lesson = com.fieldmate.app.ui.tour.MeasureLesson
+    LaunchedEffect(lesson.pendingStart) {
+        if (!lesson.pendingStart) return@LaunchedEffect
+        lesson.pendingStart = false
+        lessonPrefs.edit().putBoolean("seen", true).apply()
+        val now = vm.state.value
+        if (now.editing && now.points.isNotEmpty()) { lesson.begin(); return@LaunchedEffect } // keep their own work
+        if (!now.editing) vm.startNew(ShapeType.AREA)
+        // A sample field around the middle of the map, then frame it.
+        val c = LastCamera.center
+        lesson.beginPractice(LatLng(c.latitude, c.longitude))
+    }
+    LaunchedEffect(state.points.size) { if (lesson.active) lesson.onCorners(state.points.size) }
+    var lessonPoints by remember { mutableStateOf(state.points) }
+    LaunchedEffect(state.points) {
+        if (lesson.active && lessonPoints.size == state.points.size && lessonPoints.isNotEmpty() && lessonPoints != state.points) lesson.onCornerDragged()
+        lessonPoints = state.points
+    }
+    // Undo in the practice lesson moves it on.
+    LaunchedEffect(state.redo.size) {
+        if (lesson.active && lesson.practice && lesson.step == 5 && state.redo.isNotEmpty()) lesson.next()
+    }
+    // Test builds only: jump straight to a practice step, so screenshots of every step can be taken.
+    LaunchedEffect(Unit) {
+        val k = lesson.debugStep
+        if (k < 0) return@LaunchedEffect
+        lesson.debugStep = -1
+        kotlinx.coroutines.delay(3000)
+        if (!vm.state.value.editing) vm.startNew(ShapeType.AREA)
+        val c = LastCamera.center
+        lesson.beginPractice(LatLng(c.latitude, c.longitude))
+        val n = when (k) { 0 -> 0; 1 -> 4; else -> lesson.outline.size }
+        lesson.outline.take(n).forEach { vm.addPoint(it) }
+        lesson.jumpTo(k)
+    }
+    var wasEditing by remember { mutableStateOf(state.editing) }
+    LaunchedEffect(state.editing) {
+        if (wasEditing && !state.editing) lesson.stop()
+        wasEditing = state.editing
+    }
 
     var color by remember { mutableIntStateOf(MapViewModel.COLORS[0]) }
     LaunchedEffect(state.editingShape?.id) { state.editingShape?.let { color = it.color } }
@@ -220,6 +266,12 @@ fun MapScreen(shapeId: Long?) {
     }
 
     val holder = remember { MapController(context) }
+
+    // Frame the practice field of the measuring lesson when it appears.
+    LaunchedEffect(com.fieldmate.app.ui.tour.MeasureLesson.outline) {
+        val o = com.fieldmate.app.ui.tour.MeasureLesson.outline
+        if (o.isNotEmpty()) holder.fitAbove(o)
+    }
     val camera = remember { mutableStateOf(CameraInfo()) }
     val magSide = remember { mutableStateOf<Boolean?>(null) }
     remember(holder) { holder.onCamera = { camera.value = it }; holder.onMagnifier = { magSide.value = it }; true }
@@ -264,11 +316,16 @@ fun MapScreen(shapeId: Long?) {
     LaunchedEffect(Unit) {
         if (!LastCamera.located && shapeId == null) {
             LastCamera.located = true
-            withLocation { holder.enableLocation(); holder.goToMyLocation() }
+            withLocation { holder.enableLocation(); holder.goToMyLocation(automatic = true) }
         }
     }
+    // While the practice field is on screen, the map stays on it (no automatic jumps).
+    remember(holder) {
+        holder.cameraLocked = { com.fieldmate.app.ui.tour.MeasureLesson.active && com.fieldmate.app.ui.tour.MeasureLesson.practice }
+        true
+    }
     LaunchedEffect(settings.mapLayer) { holder.setLayer(settings.mapLayer) }
-    LaunchedEffect(state.fitRequest) { if (state.fitRequest > 0) holder.fitTo(state.fitPoints) }
+    LaunchedEffect(state.fitRequest) { if (state.fitRequest > 0 && !holder.cameraLocked()) holder.fitTo(state.fitPoints) }
     LaunchedEffect(state.message) {
         state.message?.let {
             Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
@@ -311,6 +368,15 @@ fun MapScreen(shapeId: Long?) {
                 holder.renderGeoPhotos(if (pinsOnMap && !state.editing && state.tool == MapTool.NONE) geoPins else emptyList())
                 holder.onPlacemarkMoved = { id, p -> vm.movePlacemark(id, p) }
                 holder.moveMode = state.tool == MapTool.MOVE
+                val practicing = com.fieldmate.app.ui.tour.MeasureLesson.practice && com.fieldmate.app.ui.tour.MeasureLesson.active && state.editing
+                holder.renderPractice(
+                    if (!practicing) PracticeRender()
+                    else PracticeRender(
+                        outline = com.fieldmate.app.ui.tour.MeasureLesson.outline,
+                        next = if (state.points.size < com.fieldmate.app.ui.tour.MeasureLesson.outline.size) state.points.size else -1,
+                        bend = if (com.fieldmate.app.ui.tour.MeasureLesson.step == 3) com.fieldmate.app.ui.tour.MeasureLesson.bend else null,
+                    )
+                )
                 holder.renderOverlays(
                     OverlayRender(
                         inspect = state.inspect,
@@ -346,6 +412,9 @@ fun MapScreen(shapeId: Long?) {
                 )
             },
         )
+
+        // The practice field's moving hand, over the map and under the panels.
+        if (state.editing) PracticeHand(holder, camera, state.points)
 
         if (state.editing) {
             EditTopBar(
@@ -402,7 +471,26 @@ fun MapScreen(shapeId: Long?) {
                 Modifier.align(Alignment.TopStart).fillMaxWidth().statusBarsPadding()
                     .padding(start = 12.dp, end = 12.dp, top = 8.dp),
             ) {
-                SearchPill(onClick = { showSearch = true }, modifier = Modifier.fillMaxWidth())
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    SearchPill(onClick = { showSearch = true }, modifier = Modifier.weight(1f).tourTarget("search"))
+                    Spacer(Modifier.width(8.dp))
+                    Box {
+                        var helpMenu by remember { mutableStateOf(false) }
+                        HelpButton(onClick = { helpMenu = true }, modifier = Modifier.tourTarget("help"))
+                        DropdownMenu(expanded = helpMenu, onDismissRequest = { helpMenu = false }) {
+                            DropdownMenuItem(
+                                text = { Text(tr("App tour")) },
+                                leadingIcon = { Icon(Icons.AutoMirrored.Filled.HelpOutline, null) },
+                                onClick = { helpMenu = false; com.fieldmate.app.ui.tour.Tour.start() },
+                            )
+                            DropdownMenuItem(
+                                text = { Text(tr("Practice measuring a field")) },
+                                leadingIcon = { Icon(Icons.Filled.School, null) },
+                                onClick = { helpMenu = false; com.fieldmate.app.ui.tour.MeasureLesson.request() },
+                            )
+                        }
+                    }
+                }
                 ScaleBar(camera, settings.distanceUnit, Modifier.padding(start = 6.dp, top = 10.dp))
             }
         }
@@ -455,6 +543,12 @@ fun MapScreen(shapeId: Long?) {
                 onCoordinates = { showCoords = true },
                 modifier = Modifier.align(Alignment.BottomCenter),
             )
+            if (com.fieldmate.app.ui.tour.MeasureLesson.active) {
+                com.fieldmate.app.ui.tour.MeasureLessonCard(
+                    corners = state.points.size,
+                    modifier = Modifier.align(Alignment.BottomCenter).padding(start = 12.dp, end = 12.dp, bottom = 80.dp),
+                )
+            }
         } else if (state.tool == MapTool.SPLIT) {
             SplitPanel(
                 fieldName = shapes.firstOrNull { it.id == state.selectedShapeId }?.name ?: "",
@@ -499,6 +593,7 @@ fun MapScreen(shapeId: Long?) {
                         .align(Alignment.BottomCenter)
                         .padding(12.dp)
                         .fillMaxWidth()
+                        .tourTarget("field_card")
                 ) {
                     Column(Modifier.padding(16.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -626,7 +721,8 @@ fun MapScreen(shapeId: Long?) {
                     text = { Text(tr("New measurement")) },
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
-                        .padding(16.dp),
+                        .padding(16.dp)
+                        .tourTarget("new"),
                 )
             }
         }
@@ -739,7 +835,11 @@ fun MapScreen(shapeId: Long?) {
                 methodFor = null
                 vm.startNew(type)
                 when (StartMethod.entries[i]) {
-                    StartMethod.TAP -> Unit
+                    StartMethod.TAP -> if (type == ShapeType.AREA && !lessonPrefs.getBoolean("seen", false)) {
+                        // The first time someone measures a field by tapping, the lesson walks them through it.
+                        lessonPrefs.edit().putBoolean("seen", true).apply()
+                        com.fieldmate.app.ui.tour.MeasureLesson.begin()
+                    }
                     StartMethod.GPS -> withLocation {
                         holder.enableLocation()
                         if (type == ShapeType.POINT) holder.goToMyLocation { p -> vm.addPoint(p) }
@@ -874,10 +974,10 @@ private fun EditTopBar(
                     maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
                 )
                 menu()
-                Button(onClick = onSave, enabled = canSave, modifier = Modifier.padding(end = 8.dp)) { Text(tr("Save")) }
+                Button(onClick = onSave, enabled = canSave, modifier = Modifier.padding(end = 8.dp).tourTarget("m_save")) { Text(tr("Save")) }
             }
             if (readout.isNotEmpty()) {
-                Text(readout, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(start = 16.dp, bottom = 2.dp))
+                Text(readout, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(start = 16.dp, bottom = 2.dp).tourTarget("m_readout"))
             }
             if (cornerInfo != null) {
                 val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
@@ -917,7 +1017,7 @@ private fun EditToolbar(
     modifier: Modifier = Modifier,
 ) {
     Surface(
-        modifier.padding(12.dp),
+        modifier.padding(12.dp).tourTarget("m_toolbar"),
         shape = RoundedCornerShape(28.dp),
         tonalElevation = 3.dp,
         shadowElevation = 6.dp,

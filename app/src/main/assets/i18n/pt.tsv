@@ -356,8 +356,72 @@ Location is switched off on this phone. Turn it on to stamp photos.	A localizaç
 Turn on location	Ativar localização
 Only approximate location is allowed, so the position can be off by more than a kilometre.	Só a localização aproximada está permitida, então a posição pode errar em mais de um quilômetro.
 Allow precise location	Permitir localização precisa
+Hello! I'm your FieldMate guide	Olá! Sou o seu guia do FieldMate
+In one minute I'll show you how the app works. Tap Next to go on, or the cross to stop. You can watch me again any time from the ? button.	Em um minuto mostro como o app funciona. Toque em Próximo para continuar ou no X para parar. Você pode me ver de novo quando quiser pelo botão ?.
+Find your land	Encontre o seu terreno
+Tap here and type a village, town, address or coordinates. The map flies there.	Toque aqui e digite uma vila, cidade, endereço ou coordenadas. O mapa voa até lá.
+Measure a field	Meça um campo
+Tap New measurement and choose Field. Then tap each corner of your land on the map, or choose Walk with GPS and walk around it. The area and perimeter show at once. Tap Save when done.	Toque em Nova medição e escolha Campo. Depois toque em cada canto do terreno no mapa, ou escolha Caminhar com GPS e ande ao redor dele. A área e o perímetro aparecem na hora. Toque em Salvar ao terminar.
+Take photos stamped with a small map, the address, coordinates, date and time. Each photo shows as a pin on the map where it was taken.	Tire fotos carimbadas com um pequeno mapa, o endereço, as coordenadas, a data e a hora. Cada foto aparece como um pino no mapa onde foi tirada.
+Map buttons	Botões do mapa
+Change the map type (satellite, normal, terrain), tilt the map in 3D, and jump to where you are standing.	Mude o tipo de mapa (satélite, normal, relevo), incline o mapa em 3D e vá até onde você está.
+Every field you save is kept here, on your phone. Tap a field to open it on the map, see its area, add photos and details.	Cada campo que você salva fica aqui, no seu celular. Toque num campo para abri-lo no mapa, ver a área e adicionar fotos e detalhes.
+Open KML files	Abrir arquivos KML
+Tap here to open KML or KMZ files. Files sent to you on WhatsApp, email or Files open in FieldMate too.	Toque aqui para abrir arquivos KML ou KMZ. Arquivos enviados por WhatsApp, e-mail ou Arquivos também abrem no FieldMate.
+Find, share and organise	Procure, compartilhe e organize
+Need help again?	Precisa de ajuda de novo?
+FieldMate guide	Guia do FieldMate
+Close guide	Fechar guia
+Guided tour	Tour guiado
+Help	Ajuda
+A short walk through the main tools: measuring, GPS camera and KML files. Also on the ? button on the map.	Um passeio curto pelas principais ferramentas: medir, câmera GPS e arquivos KML. Também no botão ? do mapa.
 FieldMate needs the camera to take GPS photos. Photos stay on your phone.	O FieldMate precisa da câmera para tirar fotos GPS. As fotos ficam no seu telefone.
 Allow camera	Permitir câmera
 This phone has no camera.	Este telefone não tem câmera.
 Flash	Flash
 Switch camera	Trocar câmera
+Show me around	Mostre-me o app
+Tap the first corner	Toque no primeiro canto
+Zoom in close to your land with two fingers. Then tap the map exactly where one corner of your field is. A dot appears there.	Aproxime o seu terreno com dois dedos. Depois toque no mapa exatamente onde está um canto do campo. Aparece um ponto.
+Tap the next corners	Toque nos próximos cantos
+Go around the edge in order and tap each corner. After three corners the shape fills in.	Siga a borda em ordem e toque em cada canto. Com três cantos a forma é preenchida.
+Read the area	Veja a área
+The area and perimeter at the top change as you add corners. Keep tapping corners until the shape covers your whole field.	A área e o perímetro no topo mudam conforme você adiciona cantos. Continue tocando nos cantos até a forma cobrir todo o campo.
+Fix a corner	Ajuste um canto
+Drag any corner dot to the exact spot. A zoomed view helps you place it. Drag a small dot between two corners to add a new corner there. Try it now.	Arraste qualquer ponto de canto até o lugar exato. Uma vista ampliada ajuda a posicioná-lo. Arraste um ponto pequeno entre dois cantos para adicionar um novo canto. Experimente agora.
+Undo or delete	Desfazer ou apagar
+Undo takes back your last change. To remove one corner, tap it, then tap the minus button. The bin removes all corners.	Desfazer volta a sua última mudança. Para tirar um canto, toque nele e depois no botão de menos. A lixeira tira todos os cantos.
+Save your field	Salve o seu campo
+When the shape matches your field, tap Save and give it a name. It is kept in My files, where you can share it as KML or PDF.	Quando a forma bater com o campo, toque em Salvar e dê um nome. Ele fica em Meus arquivos, de onde você pode compartilhá-lo como KML ou PDF.
+Measuring lesson	Aula de medição
+Corners	Cantos
+End lesson	Encerrar aula
+App tour	Tour do app
+Practice measuring a field	Praticar a medição de um campo
+A hands-on lesson: tap corners, drag to fix them, undo and save.	Uma aula prática: toque nos cantos, arraste para ajustar, desfaça e salve.
+Try it now	Experimente agora
+Your field's tools	Ferramentas do seu campo
+Tap a saved field on the map to open its card. Photos: add pictures. Details: owner, survey number, crop and notes. Value: land price over time. Coordinates: every corner. Placemarks: number the corners or add named points. More: split, convert units, duplicate or delete.	Toque num campo salvo no mapa para abrir o cartão. Fotos: adicione imagens. Detalhes: dono, número da matrícula, cultura e notas. Valor: preço da terra ao longo do tempo. Coordenadas: cada canto. Marcadores: numere os cantos ou adicione pontos com nome. Mais: dividir, converter unidades, duplicar ou apagar.
+Coordinates of any spot	Coordenadas de qualquer ponto
+Press and hold anywhere on the map to see that spot's coordinates in decimal, degrees and UTM. You can copy them or save the spot as a marker.	Toque e segure em qualquer lugar do mapa para ver as coordenadas em decimal, graus e UTM. Você pode copiá-las ou salvar o ponto como marcador.
+Search by name, note or tag, and use the filter, folder and sort buttons at the top. Press and hold a file to select it, then share it in 14 formats such as KML, KMZ, PDF, Excel and GPX, or move, tag, duplicate or delete it.	Procure por nome, nota ou etiqueta, e use os botões de filtro, pastas e ordem no topo. Toque e segure um arquivo para selecioná-lo e compartilhe em 14 formatos como KML, KMZ, PDF, Excel e GPX, ou mova, etiquete, duplique ou apague.
+See the estimated value of all your land together, at your local price, and how it changes over time.	Veja o valor estimado de todas as suas terras juntas, ao preço local, e como ele muda com o tempo.
+Choose your language and a light or dark look here. Let's see what else you can change.	Aqui você escolhe o idioma e o visual claro ou escuro. Vamos ver o que mais dá para mudar.
+Units of measure	Unidades de medida
+Pick your area unit from 48 units (acre, hectare, bigha, katha, guntha, kanal and more) and your distance unit. Set the bigha size for your region. The area converter changes any area into every unit.	Escolha a unidade de área entre 48 (acre, hectare, alqueire, tarefa, bigha e mais) e a unidade de distância. Ajuste o tamanho do bigha da sua região. O conversor de área passa qualquer área para todas as unidades.
+Land price and backup	Preço da terra e backup
+Enter your local land price to see each field's value. Further down, Back up everything saves all fields and photos in one file for safe keeping or a new phone, and Restore brings them back.	Digite o preço local da terra para ver o valor de cada campo. Mais abaixo, Fazer backup de tudo guarda todos os campos e fotos num arquivo para manter seguro ou passar para um celular novo, e Restaurar traz tudo de volta.
+Tap this ? button any time to watch this guide again, or to practise measuring a field. It is also in Settings. Happy measuring!	Toque neste botão ? quando quiser para ver este guia de novo ou praticar a medição de um campo. Ele também está em Configurações. Boas medições!
+Your practice field	O seu campo de prática
+The dashed yellow line is a sample field with 9 corners. Tap the big yellow dot number 1 to place your first corner.	A linha amarela tracejada é um campo de exemplo com 9 cantos. Toque no ponto amarelo grande número 1 para pôr o primeiro canto.
+Tap corners 2 to 9	Toque nos cantos 2 a 9
+Tap each numbered dot in order, going around the field. Move or zoom the map with two fingers if you need to. The shape fills in after three corners.	Toque em cada ponto numerado em ordem, dando a volta no campo. Mova ou aproxime o mapa com dois dedos se precisar. A forma é preenchida com três cantos.
+The area and perimeter at the top change with every corner. The numbers on each side show its length.	A área e o perímetro no topo mudam a cada canto. Os números de cada lado mostram o comprimento.
+Bend a side	Dobre um lado
+The side from corner 5 to 6 really bends outwards. Drag the small dot in the middle of that side onto the orange cross. This adds a new corner there.	O lado do canto 5 ao 6 na verdade se curva para fora. Arraste o ponto pequeno no meio desse lado até a cruz laranja. Isso adiciona um canto novo ali.
+Move a corner	Mova um canto
+Drag any corner dot a little to put it in the exact spot. A zoomed view helps you place it. Try it now.	Arraste um pouco qualquer ponto de canto para pô-lo no lugar exato. Uma vista ampliada ajuda. Experimente agora.
+Tap Undo to take back your last change, and Redo next to it to bring it back. To remove one corner, tap it, then tap the minus button.	Toque em Desfazer para voltar a última mudança, e em Refazer ao lado para trazê-la de volta. Para tirar um canto, toque nele e depois no botão de menos.
+Save, or throw away	Salve, ou descarte
+Tap Save to keep this practice field, or the cross at the top left to throw it away. You're ready to measure your own land!	Toque em Salvar para guardar este campo de prática, ou no X no canto superior esquerdo para descartá-lo. Agora você está pronto para medir a sua terra!
+Practice field	Campo de prática

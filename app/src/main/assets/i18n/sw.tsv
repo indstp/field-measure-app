@@ -356,8 +356,72 @@ Location is switched off on this phone. Turn it on to stamp photos.	Mahali pamez
 Turn on location	Washa mahali
 Only approximate location is allowed, so the position can be off by more than a kilometre.	Mahali pa kukadiria tu ndipo panaruhusiwa, kwa hiyo nafasi inaweza kukosea kwa zaidi ya kilomita moja.
 Allow precise location	Ruhusu mahali sahihi
+Hello! I'm your FieldMate guide	Habari! Mimi ni mwongozo wako wa FieldMate
+In one minute I'll show you how the app works. Tap Next to go on, or the cross to stop. You can watch me again any time from the ? button.	Kwa dakika moja nitakuonyesha jinsi programu inavyofanya kazi. Gusa Ifuatayo kuendelea, au alama ya X kusimama. Unaweza kuniona tena wakati wowote kupitia kitufe cha ?.
+Find your land	Tafuta shamba lako
+Tap here and type a village, town, address or coordinates. The map flies there.	Gusa hapa uandike kijiji, mji, anwani au viwianishi. Ramani itaruka hadi hapo.
+Measure a field	Pima shamba
+Tap New measurement and choose Field. Then tap each corner of your land on the map, or choose Walk with GPS and walk around it. The area and perimeter show at once. Tap Save when done.	Gusa Kipimo kipya na uchague Shamba. Kisha gusa kila kona ya shamba lako kwenye ramani, au chagua Tembea na GPS uzunguke shamba. Eneo na mzingo huonekana mara moja. Gusa Hifadhi ukimaliza.
+Take photos stamped with a small map, the address, coordinates, date and time. Each photo shows as a pin on the map where it was taken.	Piga picha zenye muhuri wa ramani ndogo, anwani, viwianishi, tarehe na saa. Kila picha huonekana kama pini kwenye ramani mahali ilipopigwa.
+Map buttons	Vitufe vya ramani
+Change the map type (satellite, normal, terrain), tilt the map in 3D, and jump to where you are standing.	Badilisha aina ya ramani (setilaiti, kawaida, mandhari), inamisha ramani kwa 3D, na uruke hadi mahali ulipo.
+Every field you save is kept here, on your phone. Tap a field to open it on the map, see its area, add photos and details.	Kila shamba unalohifadhi huwekwa hapa, kwenye simu yako. Gusa shamba kulifungua kwenye ramani, kuona eneo lake, kuongeza picha na maelezo.
+Open KML files	Fungua faili za KML
+Tap here to open KML or KMZ files. Files sent to you on WhatsApp, email or Files open in FieldMate too.	Gusa hapa kufungua faili za KML au KMZ. Faili ulizotumiwa kwa WhatsApp, barua pepe au Files hufunguka kwenye FieldMate pia.
+Find, share and organise	Tafuta, shiriki na panga
+Need help again?	Unahitaji msaada tena?
+FieldMate guide	Mwongozo wa FieldMate
+Close guide	Funga mwongozo
+Guided tour	Ziara ya mwongozo
+Help	Msaada
+A short walk through the main tools: measuring, GPS camera and KML files. Also on the ? button on the map.	Ziara fupi ya zana kuu: kupima, kamera ya GPS na faili za KML. Pia kwenye kitufe cha ? kwenye ramani.
 FieldMate needs the camera to take GPS photos. Photos stay on your phone.	FieldMate inahitaji kamera kupiga picha za GPS. Picha zinabaki kwenye simu yako.
 Allow camera	Ruhusu kamera
 This phone has no camera.	Simu hii haina kamera.
 Flash	Mweko
 Switch camera	Badilisha kamera
+Show me around	Nionyeshe programu
+Tap the first corner	Gusa kona ya kwanza
+Zoom in close to your land with two fingers. Then tap the map exactly where one corner of your field is. A dot appears there.	Kuza karibu na shamba lako kwa vidole viwili. Kisha gusa ramani mahali hasa kona moja ya shamba ilipo. Nukta itatokea hapo.
+Tap the next corners	Gusa kona zinazofuata
+Go around the edge in order and tap each corner. After three corners the shape fills in.	Fuata ukingo kwa mpangilio na gusa kila kona. Baada ya kona tatu umbo hujaa.
+Read the area	Soma eneo
+The area and perimeter at the top change as you add corners. Keep tapping corners until the shape covers your whole field.	Eneo na mzingo juu hubadilika unapoongeza kona. Endelea kugusa kona hadi umbo lifunike shamba lote.
+Fix a corner	Rekebisha kona
+Drag any corner dot to the exact spot. A zoomed view helps you place it. Drag a small dot between two corners to add a new corner there. Try it now.	Buruta nukta yoyote ya kona hadi mahali sahihi. Mwonekano uliokuzwa hukusaidia kuiweka. Buruta nukta ndogo kati ya kona mbili kuongeza kona mpya. Jaribu sasa.
+Undo or delete	Tendua au futa
+Undo takes back your last change. To remove one corner, tap it, then tap the minus button. The bin removes all corners.	Tendua hurudisha badiliko lako la mwisho. Kuondoa kona moja, iguse kisha gusa kitufe cha kutoa. Pipa huondoa kona zote.
+Save your field	Hifadhi shamba lako
+When the shape matches your field, tap Save and give it a name. It is kept in My files, where you can share it as KML or PDF.	Umbo likilingana na shamba, gusa Hifadhi na ulipe jina. Linawekwa kwenye Faili zangu, unaweza kulishiriki kama KML au PDF.
+Measuring lesson	Somo la kupima
+Corners	Kona
+End lesson	Maliza somo
+App tour	Ziara ya programu
+Practice measuring a field	Jizoeze kupima shamba
+A hands-on lesson: tap corners, drag to fix them, undo and save.	Somo la vitendo: gusa kona, buruta kuzirekebisha, tendua na hifadhi.
+Try it now	Jaribu sasa
+Your field's tools	Zana za shamba lako
+Tap a saved field on the map to open its card. Photos: add pictures. Details: owner, survey number, crop and notes. Value: land price over time. Coordinates: every corner. Placemarks: number the corners or add named points. More: split, convert units, duplicate or delete.	Gusa shamba lililohifadhiwa kwenye ramani kufungua kadi yake. Picha: ongeza picha. Maelezo: mmiliki, namba ya kiwanja, zao na madokezo. Thamani: bei ya ardhi kadiri muda unavyoenda. Viwianishi: kila kona. Alama: weka namba kwenye kona au ongeza nukta zenye majina. Zaidi: gawanya, badilisha vipimo, nakili au futa.
+Coordinates of any spot	Viwianishi vya mahali popote
+Press and hold anywhere on the map to see that spot's coordinates in decimal, degrees and UTM. You can copy them or save the spot as a marker.	Bonyeza na ushikilie popote kwenye ramani kuona viwianishi vya mahali hapo kwa desimali, digrii na UTM. Unaweza kuvinakili au kuhifadhi mahali hapo kama alama.
+Search by name, note or tag, and use the filter, folder and sort buttons at the top. Press and hold a file to select it, then share it in 14 formats such as KML, KMZ, PDF, Excel and GPX, or move, tag, duplicate or delete it.	Tafuta kwa jina, dokezo au lebo, na tumia vitufe vya kichujio, folda na mpangilio juu. Bonyeza na ushikilie faili kuichagua, kisha ishiriki kwa miundo 14 kama KML, KMZ, PDF, Excel na GPX, au ihamishe, iwekee lebo, inakili au ifute.
+See the estimated value of all your land together, at your local price, and how it changes over time.	Ona makadirio ya thamani ya ardhi yako yote kwa pamoja, kwa bei ya eneo lako, na jinsi inavyobadilika kadiri muda unavyoenda.
+Choose your language and a light or dark look here. Let's see what else you can change.	Hapa unachagua lugha na mwonekano mweupe au mweusi. Tuone nini kingine unaweza kubadilisha.
+Units of measure	Vipimo
+Pick your area unit from 48 units (acre, hectare, bigha, katha, guntha, kanal and more) and your distance unit. Set the bigha size for your region. The area converter changes any area into every unit.	Chagua kipimo cha eneo kati ya 48 (ekari, hekta, bigha na vingine vingi) na kipimo cha umbali. Weka ukubwa wa bigha wa eneo lako. Kibadilishaji eneo hubadilisha eneo lolote kwenda vipimo vyote.
+Land price and backup	Bei ya ardhi na nakala rudufu
+Enter your local land price to see each field's value. Further down, Back up everything saves all fields and photos in one file for safe keeping or a new phone, and Restore brings them back.	Andika bei ya ardhi ya eneo lako kuona thamani ya kila shamba. Chini zaidi, Hifadhi nakala ya kila kitu huweka mashamba na picha zote kwenye faili moja kwa usalama au kwa simu mpya, na Rejesha huvirudisha.
+Tap this ? button any time to watch this guide again, or to practise measuring a field. It is also in Settings. Happy measuring!	Gusa kitufe hiki cha ? wakati wowote kuona mwongozo huu tena au kujizoeza kupima shamba. Kipo pia kwenye Mipangilio. Upimaji mwema!
+Your practice field	Shamba lako la mazoezi
+The dashed yellow line is a sample field with 9 corners. Tap the big yellow dot number 1 to place your first corner.	Mstari wa njano wa vistari ni shamba la mfano lenye kona 9. Gusa nukta kubwa ya njano namba 1 kuweka kona yako ya kwanza.
+Tap corners 2 to 9	Gusa kona 2 hadi 9
+Tap each numbered dot in order, going around the field. Move or zoom the map with two fingers if you need to. The shape fills in after three corners.	Gusa kila nukta yenye namba kwa mpangilio, ukizunguka shamba. Sogeza au kuza ramani kwa vidole viwili ukihitaji. Umbo hujaa baada ya kona tatu.
+The area and perimeter at the top change with every corner. The numbers on each side show its length.	Eneo na mzingo juu hubadilika kwa kila kona. Namba kwenye kila upande zinaonyesha urefu wake.
+Bend a side	Pinda upande
+The side from corner 5 to 6 really bends outwards. Drag the small dot in the middle of that side onto the orange cross. This adds a new corner there.	Upande kutoka kona 5 hadi 6 kwa kweli unapinda kuelekea nje. Buruta nukta ndogo katikati ya upande huo hadi kwenye msalaba wa rangi ya chungwa. Hii huongeza kona mpya hapo.
+Move a corner	Sogeza kona
+Drag any corner dot a little to put it in the exact spot. A zoomed view helps you place it. Try it now.	Buruta kidogo nukta yoyote ya kona kuiweka mahali sahihi. Mwonekano uliokuzwa husaidia. Jaribu sasa.
+Tap Undo to take back your last change, and Redo next to it to bring it back. To remove one corner, tap it, then tap the minus button.	Gusa Tendua kurudisha badiliko lako la mwisho, na Rudia kando yake kulirejesha. Kuondoa kona moja, iguse kisha gusa kitufe cha kutoa.
+Save, or throw away	Hifadhi, au tupa
+Tap Save to keep this practice field, or the cross at the top left to throw it away. You're ready to measure your own land!	Gusa Hifadhi kuweka shamba hili la mazoezi, au msalaba juu kushoto kulitupa. Sasa uko tayari kupima ardhi yako!
+Practice field	Shamba la mazoezi

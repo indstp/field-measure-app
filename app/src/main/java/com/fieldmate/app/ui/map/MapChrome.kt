@@ -24,6 +24,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AddAPhoto
 import androidx.compose.material.icons.filled.Close
@@ -67,6 +68,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fieldmate.app.geo.CoordFormat
+import com.fieldmate.app.ui.tour.tourTarget
 import com.fieldmate.app.geo.DistanceUnit
 import com.fieldmate.app.geo.LatLng
 import kotlinx.coroutines.Dispatchers
@@ -82,8 +84,9 @@ private val PillShape = RoundedCornerShape(24.dp)
 
 /** A white rounded group of map buttons, like a floating toolbar. */
 @Composable
-private fun Pill(content: @Composable () -> Unit) {
+private fun Pill(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Surface(
+        modifier = modifier,
         shape = PillShape,
         color = Color.White.copy(alpha = 0.96f),
         contentColor = Color(0xFF263238),
@@ -128,7 +131,7 @@ fun MapControls(
                 }
             }
         }
-        Pill {
+        Pill(Modifier.tourTarget("maptools")) {
             IconButton(onClick = onLayers) { Icon(Icons.Filled.Layers, contentDescription = tr("Map type")) }
             IconButton(onClick = on3D) {
                 Text(
@@ -144,7 +147,7 @@ fun MapControls(
             }
         }
         if (onGpsCamera != null) {
-            Pill {
+            Pill(Modifier.tourTarget("gpscam")) {
                 IconButton(onClick = onGpsCamera) {
                     Icon(Icons.Filled.AddAPhoto, contentDescription = tr("GPS camera"), tint = Color(0xFF2E7D32))
                 }
@@ -208,6 +211,22 @@ private fun nice(v: Double): Double {
 }
 
 private fun fmt(v: Double) = if (v >= 1 || v == 0.0) String.format(Locale.US, "%,.0f", v) else String.format(Locale.US, "%.1f", v)
+
+/** The round "?" button next to the search bar: opens the guided tour. */
+@Composable
+fun HelpButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Surface(
+        shape = CircleShape,
+        color = Color.White.copy(alpha = 0.96f),
+        contentColor = Color(0xFF2E7D32),
+        shadowElevation = 6.dp,
+        modifier = modifier.size(48.dp).clickable(onClick = onClick),
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Icon(Icons.AutoMirrored.Filled.HelpOutline, contentDescription = tr("Guided tour"), modifier = Modifier.size(28.dp))
+        }
+    }
+}
 
 /** The tr("Search places or coordinates") bar shown over the map. */
 @Composable

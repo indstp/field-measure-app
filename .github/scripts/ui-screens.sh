@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# Runs the practice-field lesson on an emulator (see ui-screens.yml): takes screenshots of every step
+# and checks that the app doesn't crash, each step's card shows, and tapping Undo moves the lesson on.
+set -x
+APK=app/build/outputs/apk/debug/app-debug.apk
+PKG=com.fieldmate.app
+mkdir -p shots
+fail=0
+adb install -r "$APK"
+adb shell pm grant $PKG android.permission.ACCESS_FINE_LOCATION || true
+adb shell pm grant $PKG android.permission.ACCESS_COARSE_LOCATION || true
+adb emu geo fix 79.6643 29.6073 || true
+
+# What the screen says, as text (Compose text is in the accessibility tree).
+screen_text() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml; }
+# Centre of the element whose content-desc is $1, as "x y".
+centre_of() { screen_text | tr '>' '\n' | grep "content-desc=\"$1\"" | head -1 | sed -E 's/.*bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]".*/\1 \2 \3 \4/' | awk '{print int(($1+$3)/2), int(($2+$4)/2)}'; }
+check() { # step, expected title
+  if screen_text | grep -q "$2"; then echo "PASS step $1: \"$2\" shown"; else echo "FAIL step $1: \"$2\" not shown"; fail=1; fi
+  if ! adb shell pidof $PKG >/dev/null; then echo "FAIL step $1: app is not running (crash?)"; fail=1; fi
+}
+
+titles=("Your practice field" "Tap corners 2 to 9" "Read the area" "Bend a side" "Move a corner" "Undo or delete" "Save, or throw away")
+for step in 0 1 2 3 4 5 6; do
+  adb logcat -c
+  adb shell am force-stop $PKG
+  adb shell am start -n $PKG/.MainActivity --ei demo_lesson_step $step
+  sleep 14
+  for f in 1 2 3; do adb exec-out screencap -p > shots/step${step}_${f}.png; sleep 0.6; done
+  check $step "${titles[$step]}"
+  if adb logcat -d | grep -q "FATAL EXCEPTION"; then echo "FAIL step $step: crash in log"; adb logcat -d | grep -A20 "FATAL EXCEPTION" | head -40; fail=1; fi
+done
+
+# Real gestures: at step 5, drag a corner then tap Undo; the lesson should move on to the last step by itself.
+adb shell am force-stop $PKG
+adb shell am start -n $PKG/.MainActivity --ei demo_lesson_step 1
+sleep 14
+# Tap the map twice: corners are added and the "Corners: n / 9" counter follows. (A tap that lands on
+# an existing corner or in-between dot selects it instead, so at least one new corner is expected.)
+corners() { screen_text | grep -o 'Corners: [0-9]*' | head -1 | grep -o '[0-9]*$'; }
+before=$(corners)
+adb shell input tap 540 900; sleep 1; adb shell input tap 300 1100; sleep 2
+after=$(corners)
+echo "corners before=$before after=$after"
+if [ -n "$after" ] && [ "$after" -gt "${before:-99}" ]; then echo "PASS taps add corners and the counter follows"; else echo "FAIL taps did not add corners"; fail=1; fi
+xy=$(centre_of "Undo")
+if [ -n "$xy" ]; then
+  adb shell input tap $xy; sleep 2
+  undone=$(corners)
+  echo "corners after Undo=$undone"
+  if [ -n "$undone" ] && [ "$undone" -eq $((after - 1)) ]; then echo "PASS Undo removes the last corner"; else echo "FAIL Undo did not remove a corner"; fail=1; fi
+else echo "FAIL Undo button not found"; fail=1; fi
+adb exec-out screencap -p > shots/gestures.png
+
+adb shell am force-stop $PKG
+adb shell am start -n $PKG/.MainActivity --ei demo_lesson_step 5
+sleep 14
+xy=$(centre_of "Undo")
+[ -n "$xy" ] && adb shell input tap $xy; sleep 2
+check "5 → 6 after Undo" "Save, or throw away"
+adb exec-out screencap -p > shots/after_undo.png
+
+ls -la shots
+exit $fail
