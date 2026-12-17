@@ -23,7 +23,7 @@ Current version: see `appVersionName` in `app/build.gradle.kts` and [CHANGELOG.m
 
 New to the app? Tap the round **?** button next to the search bar on the map:
 - **App tour**: a friendly guide lights up each button and explains it, one step at a time, in your language.
-- **Practice measuring a field**: a hands-on lesson on the real map. You tap corners, drag one, undo and save while a small card tells you what to do next.
+- **Practice measuring a field**: a hands-on demo on the real map. A sample field with 9 corners appears as a dashed yellow outline with numbered dots. You tap the dots in order, read the area, drag the middle of a side to make it bend, move a corner, undo, and then save or throw it away, while a small card tells you what to do next.
 
 Both are also in **Settings › Help**, and you can open them as often as you like. The same steps are written below.
 

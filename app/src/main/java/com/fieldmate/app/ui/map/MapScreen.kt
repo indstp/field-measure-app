@@ -161,8 +161,13 @@ fun MapScreen(shapeId: Long?) {
         if (!lesson.pendingStart) return@LaunchedEffect
         lesson.pendingStart = false
         lessonPrefs.edit().putBoolean("seen", true).apply()
-        if (!vm.state.value.editing) vm.startNew(ShapeType.AREA)
-        lesson.begin()
+        val now = vm.state.value
+        if (now.editing && now.points.isNotEmpty()) { lesson.begin(); return@LaunchedEffect } // keep their own work
+        if (!now.editing) vm.startNew(ShapeType.AREA)
+        // A sample field around the middle of the map, then frame it.
+        val c = LastCamera.center
+        lesson.beginPractice(LatLng(c.latitude, c.longitude))
+        holder.fitTo(lesson.outline)
     }
     LaunchedEffect(state.points.size) { if (lesson.active) lesson.onCorners(state.points.size) }
     var lessonPoints by remember { mutableStateOf(state.points) }
@@ -336,6 +341,15 @@ fun MapScreen(shapeId: Long?) {
                 holder.renderGeoPhotos(if (pinsOnMap && !state.editing && state.tool == MapTool.NONE) geoPins else emptyList())
                 holder.onPlacemarkMoved = { id, p -> vm.movePlacemark(id, p) }
                 holder.moveMode = state.tool == MapTool.MOVE
+                val practicing = com.fieldmate.app.ui.tour.MeasureLesson.practice && com.fieldmate.app.ui.tour.MeasureLesson.active && state.editing
+                holder.renderPractice(
+                    if (!practicing) PracticeRender()
+                    else PracticeRender(
+                        outline = com.fieldmate.app.ui.tour.MeasureLesson.outline,
+                        next = if (state.points.size < com.fieldmate.app.ui.tour.MeasureLesson.outline.size) state.points.size else -1,
+                        bend = if (com.fieldmate.app.ui.tour.MeasureLesson.step == 3) com.fieldmate.app.ui.tour.MeasureLesson.bend else null,
+                    )
+                )
                 holder.renderOverlays(
                     OverlayRender(
                         inspect = state.inspect,

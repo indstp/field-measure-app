@@ -75,6 +75,58 @@ object MeasureLesson {
             "m_save", true),
     )
 
+    /**
+     * Practice mode: a sample field with nine corners and one bent side is drawn on the map as a dashed
+     * outline with numbered dots, and the steps walk through tracing it.
+     */
+    val practiceSteps = listOf(
+        Step("Your practice field",
+            "The dashed yellow line is a sample field with 9 corners. Tap the big yellow dot number 1 to place your first corner.",
+            null, false),
+        Step("Tap corners 2 to 9",
+            "Tap each numbered dot in order, going around the field. Move or zoom the map with two fingers if you need to. The shape fills in after three corners.",
+            null, false),
+        Step("Read the area",
+            "The area and perimeter at the top change with every corner. The numbers on each side show its length.",
+            "m_readout", true),
+        Step("Bend a side",
+            "The side from corner 5 to 6 really bends outwards. Drag the small dot in the middle of that side onto the orange cross. This adds a new corner there.",
+            null, true),
+        Step("Move a corner",
+            "Drag any corner dot a little to put it in the exact spot. A zoomed view helps you place it. Try it now.",
+            null, true),
+        Step("Undo or delete",
+            "Tap Undo to take back your last change, and Redo next to it to bring it back. To remove one corner, tap it, then tap the minus button.",
+            "m_toolbar", true),
+        Step("Save, or throw away",
+            "Tap Save to keep this practice field, or the cross at the top left to throw it away. You're ready to measure your own land!",
+            "m_save", true),
+    )
+
+    /** True when the lesson traces the sample field. */
+    var practice by mutableStateOf(false)
+        private set
+
+    /** The sample field's corners and the spot its bent side should reach. */
+    var outline by mutableStateOf<List<com.fieldmate.app.geo.LatLng>>(emptyList())
+        private set
+    var bend by mutableStateOf<com.fieldmate.app.geo.LatLng?>(null)
+        private set
+
+    val currentSteps: List<Step> get() = if (practice) practiceSteps else steps
+
+    /** Builds the sample field around [center]: about 70 m across, with a notch and a bent side. */
+    fun makePractice(center: com.fieldmate.app.geo.LatLng) {
+        val east = listOf(-32.0, -6.0, 4.0, 30.0, 14.0, 26.0, -2.0, -11.0, -27.0)
+        val north = listOf(10.0, 20.0, 38.0, 40.0, 6.0, -30.0, -26.0, -6.0, -14.0)
+        val mLat = 111_320.0
+        val mLng = 111_320.0 * kotlin.math.cos(Math.toRadians(center.lat))
+        fun at(e: Double, n: Double) = com.fieldmate.app.geo.LatLng(center.lat + n / mLat, center.lng + e / mLng)
+        outline = east.indices.map { at(east[it], north[it]) }
+        bend = at(31.0, -12.0)
+        practice = true
+    }
+
     /** Index of the step showing, or -1 when the lesson is off. */
     var step by mutableIntStateOf(-1)
         private set
@@ -83,20 +135,34 @@ object MeasureLesson {
     var pendingStart by mutableStateOf(false)
 
     val active: Boolean get() = step >= 0
-    val highlight: String? get() = steps.getOrNull(step)?.highlight
+    val highlight: String? get() = currentSteps.getOrNull(step)?.highlight
 
+    /** Opens the practice field lesson (from the ? menu, Settings or the tour). */
     fun request() { Tour.stop(); pendingStart = true }
-    fun begin() { step = 0 }
-    fun next() { step = if (step + 1 < steps.size) step + 1 else -1 }
-    fun stop() { step = -1 }
+    /** The short lesson on the person's own field, shown the first time they measure by tapping. */
+    fun begin() { practice = false; outline = emptyList(); bend = null; step = 0 }
+    fun beginPractice(center: com.fieldmate.app.geo.LatLng) { makePractice(center); step = 0 }
+    fun next() { step = if (step + 1 < currentSteps.size) step + 1 else -1; if (step < 0) clear() }
+    fun stop() { step = -1; clear() }
+    private fun clear() { practice = false; outline = emptyList(); bend = null }
 
     /** Moves on by itself as the person measures. */
     fun onCorners(count: Int) {
+        if (practice) {
+            if (step == 0 && count >= 1) step = 1
+            if (step == 1 && count >= outline.size) step = 2
+            // A new corner from dragging the in-between dot finishes "Bend a side".
+            if (step == 3 && count > outline.size) step = 4
+            return
+        }
         if (step == 0 && count >= 1) step = 1
         if (step == 1 && count >= 3) step = 2
     }
 
-    fun onCornerDragged() { if (step == 3) step = 4 }
+    fun onCornerDragged() {
+        if (practice) { if (step == 4) step = 5; return }
+        if (step == 3) step = 4
+    }
 }
 
 /** The lesson's small card. Put it over the map, above the measuring toolbar. */
@@ -104,7 +170,8 @@ object MeasureLesson {
 @Composable
 fun MeasureLessonCard(corners: Int, modifier: Modifier = Modifier) {
     val i = MeasureLesson.step
-    val s = MeasureLesson.steps.getOrNull(i) ?: return
+    val all = MeasureLesson.currentSteps
+    val s = all.getOrNull(i) ?: return
     Surface(
         modifier.widthIn(max = 480.dp).fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
@@ -116,14 +183,17 @@ fun MeasureLessonCard(corners: Int, modifier: Modifier = Modifier) {
                 Icon(Icons.Filled.School, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    tr("Measuring lesson") + " · ${i + 1} / ${MeasureLesson.steps.size}",
+                    tr(if (MeasureLesson.practice) "Practice field" else "Measuring lesson") + " · ${i + 1} / ${all.size}",
                     style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.weight(1f),
                 )
-                if (i == 1) Text(tr("Corners") + ": $corners", style = MaterialTheme.typography.labelMedium)
+                if (i == 1) {
+                    val goal = if (MeasureLesson.practice) " / ${MeasureLesson.outline.size}" else ""
+                    Text(tr("Corners") + ": $corners$goal", style = MaterialTheme.typography.labelMedium)
+                }
             }
             LinearProgressIndicator(
-                progress = { (i + 1f) / MeasureLesson.steps.size },
+                progress = { (i + 1f) / all.size },
                 modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp).height(3.dp),
             )
             Text(
@@ -135,7 +205,7 @@ fun MeasureLessonCard(corners: Int, modifier: Modifier = Modifier) {
                 TextButton(onClick = { MeasureLesson.stop() }) { Text(tr("End lesson")) }
                 if (s.manual) {
                     Spacer(Modifier.width(6.dp))
-                    val last = i == MeasureLesson.steps.size - 1
+                    val last = i == all.size - 1
                     Button(onClick = { MeasureLesson.next() }) { Text(if (last) tr("Finish") else tr("Next")) }
                 }
             }
