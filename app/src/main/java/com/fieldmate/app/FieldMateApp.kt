@@ -24,6 +24,8 @@ class FieldMateApp : Application() {
         private set
     lateinit var fx: FxRates
         private set
+    lateinit var geoPhotos: com.fieldmate.app.data.GeoPhotoStore
+        private set
 
     /** Files waiting to be previewed on the import screen. */
     val pendingImport = MutableStateFlow<List<Uri>>(emptyList())
@@ -38,11 +40,13 @@ class FieldMateApp : Application() {
         database = AppDatabase.create(this)
         settings = SettingsStore(this)
         photos = PhotoStore(this)
+        geoPhotos = com.fieldmate.app.data.GeoPhotoStore(this)
         transfer = FileTransfer(this, database.dao(), settings, photos)
         fx = FxRates(this)
         com.fieldmate.app.i18n.I18n.init(this, settings.settings.value.language)
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             runCatching { photos.cleanUp(database.dao()) }
+            runCatching { geoPhotos.cleanUpRaw() }
             runCatching { fx.refresh() }
         }
         // Language changes in Settings apply at once.

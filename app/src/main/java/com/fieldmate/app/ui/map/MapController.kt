@@ -90,6 +90,9 @@ data class SavedRender(
     val unitsKey: Any? = null,
 )
 
+/** A GPS camera photo shown as a pin on the map. */
+data class GeoPin(val id: Long, val lat: Double, val lng: Double, val thumb: android.graphics.Bitmap?)
+
 /** Extra things drawn on the map: inspected spot, split line and placemarks. */
 data class OverlayRender(
     val inspect: LatLng? = null,
@@ -164,6 +167,7 @@ class MapController(private val context: Context) {
     var onTap: (LatLng, Long?) -> Unit = { _, _ -> }
     var onLongPress: (LatLng) -> Unit = {}
     var onPlacemarkTap: (Long) -> Unit = {}
+    var onGeoPhotoTap: (Long) -> Unit = {}
     var onCamera: (CameraInfo) -> Unit = {}
     var onPlacemarkMoved: (Long, LatLng) -> Unit = { _, _ -> }
     var editListener: EditListener? = null
@@ -196,6 +200,8 @@ class MapController(private val context: Context) {
                 val tag = mk.tag
                 if (tag is String && tag.startsWith("pm:")) {
                     tag.removePrefix("pm:").toLongOrNull()?.let(onPlacemarkTap)
+                } else if (tag is String && tag.startsWith("gp:")) {
+                    tag.removePrefix("gp:").toLongOrNull()?.let(onGeoPhotoTap)
                 } else {
                     val id = tag as? Long
                     onTap(mk.position.f(), id ?: hitSaved(mk.position))
@@ -213,6 +219,7 @@ class MapController(private val context: Context) {
             })
             m.setOnCameraIdleListener { reportCamera(m); drawSaved(); drawEdit() }
             drawOverlays()
+            drawGeoPins()
             if (locationEnabled) enableLocation()
             whenReady.forEach { it(m) }
             whenReady.clear()
@@ -624,6 +631,37 @@ class MapController(private val context: Context) {
                     mk.setAnchor(icons.placemarkAnchorX, 1f)
                     placemarkMarkers[pm.id] = mk to pm.name
                 }
+            }
+        }
+    }
+
+    // ---- GPS camera photo pins ----
+    private var geoPins: List<GeoPin> = emptyList()
+    private val geoMarkers = HashMap<Long, Pair<Marker, Boolean>>()
+
+    fun renderGeoPhotos(pins: List<GeoPin>) {
+        if (pins == geoPins && map != null) return
+        geoPins = pins
+        drawGeoPins()
+    }
+
+    private fun drawGeoPins() {
+        val m = map ?: return
+        val ids = geoPins.map { it.id }.toSet()
+        geoMarkers.keys.filter { it !in ids }.forEach { geoMarkers.remove(it)?.first?.remove() }
+        for (p in geoPins) {
+            val pos = GLatLng(p.lat, p.lng)
+            val hasThumb = p.thumb != null
+            val existing = geoMarkers[p.id]
+            if (existing == null) {
+                val mk = m.addMarker(
+                    MarkerOptions().position(pos).icon(icons.photoPin(p.id, p.thumb)).anchor(0.5f, 1f).zIndex(8f)
+                ) ?: continue
+                mk.tag = "gp:${p.id}"
+                geoMarkers[p.id] = mk to hasThumb
+            } else if (existing.second != hasThumb) {
+                existing.first.setIcon(icons.photoPin(p.id, p.thumb))
+                geoMarkers[p.id] = existing.first to hasThumb
             }
         }
     }

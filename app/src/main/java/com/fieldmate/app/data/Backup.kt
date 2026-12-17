@@ -24,6 +24,8 @@ class Backup(private val context: Context, private val dao: FieldDao, private va
 
     data class Result(val fields: Int, val skipped: Int, val photos: Int)
 
+    private val geoStore = GeoPhotoStore(context)
+
     fun suggestedName(): String =
         "FieldMate backup " + SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date()) + ".zip"
 
@@ -34,6 +36,7 @@ class Backup(private val context: Context, private val dao: FieldDao, private va
         val pms = if (ids.isEmpty()) emptyList() else dao.getPlacemarks(ids)
         val pics = dao.getAllPhotos()
         val values = if (ids.isEmpty()) emptyList() else dao.getValues(ids)
+        val geo = dao.getAllGeoPhotos()
         val json = JSONObject()
             .put("app", "FieldMate").put("backupVersion", 1).put("createdAt", System.currentTimeMillis())
             .put("folders", JSONArray(folders.map { JSONObject().put("id", it.id).put("name", it.name).put("createdAt", it.createdAt) }))
@@ -55,12 +58,21 @@ class Backup(private val context: Context, private val dao: FieldDao, private va
             .put("photos", JSONArray(pics.map { p ->
                 JSONObject().put("shapeId", p.shapeId).put("fileName", p.fileName).put("caption", p.caption).put("createdAt", p.createdAt)
             }))
+            .put("gpsPhotos", JSONArray(geo.map { g ->
+                JSONObject().put("fileName", g.fileName).put("lat", g.lat).put("lng", g.lng)
+                    .put("accuracyM", g.accuracyM ?: JSONObject.NULL).put("altitudeM", g.altitudeM ?: JSONObject.NULL)
+                    .put("place", g.place).put("address", g.address).put("note", g.note).put("takenAt", g.takenAt)
+            }))
         context.contentResolver.openOutputStream(uri, "wt")?.use { out ->
             ZipOutputStream(out).use { zip ->
                 zip.putNextEntry(ZipEntry("backup.json")); zip.write(json.toString().toByteArray()); zip.closeEntry()
                 pics.forEach { p ->
                     val f = photos.file(p.fileName)
                     if (f.exists()) { zip.putNextEntry(ZipEntry("photos/" + p.fileName)); f.inputStream().use { it.copyTo(zip) }; zip.closeEntry() }
+                }
+                geo.forEach { g ->
+                    val f = geoStore.file(g.fileName)
+                    if (f.exists()) { zip.putNextEntry(ZipEntry("gps_photos/" + g.fileName)); f.inputStream().use { it.copyTo(zip) }; zip.closeEntry() }
                 }
             }
         } ?: error("Could not open the file for writing")
@@ -70,6 +82,7 @@ class Backup(private val context: Context, private val dao: FieldDao, private va
     suspend fun restore(uri: Uri): Result = withContext(Dispatchers.IO) {
         var json: JSONObject? = null
         val photoBytes = HashMap<String, ByteArray>()
+        val geoBytes = HashMap<String, ByteArray>()
         context.contentResolver.openInputStream(uri)?.use { input ->
             ZipInputStream(input).use { zip ->
                 var e = zip.nextEntry
@@ -78,6 +91,7 @@ class Backup(private val context: Context, private val dao: FieldDao, private va
                     when {
                         e.name == "backup.json" -> json = JSONObject(String(bytes))
                         e.name.startsWith("photos/") -> photoBytes[e.name.removePrefix("photos/")] = bytes
+                        e.name.startsWith("gps_photos/") -> geoBytes[e.name.removePrefix("gps_photos/")] = bytes
                     }
                     e = zip.nextEntry
                 }
@@ -156,6 +170,29 @@ class Backup(private val context: Context, private val dao: FieldDao, private va
             }
             if (items.isNotEmpty()) dao.insertPhotos(items)
             photoCount = items.size
+        }
+
+        // GPS camera photos: skip ones already on this phone (same time and place).
+        root.optJSONArray("gpsPhotos")?.let { arr ->
+            val have = dao.getAllGeoPhotos().map { "${it.takenAt}|${it.lat}|${it.lng}" }.toHashSet()
+            val items = (0 until arr.length()).mapNotNull { i ->
+                val o = arr.getJSONObject(i)
+                val key = "${o.getLong("takenAt")}|${o.getDouble("lat")}|${o.getDouble("lng")}"
+                if (key in have) return@mapNotNull null
+                val fileName = o.getString("fileName").substringAfterLast('/')
+                val bytes = geoBytes[o.getString("fileName")] ?: return@mapNotNull null
+                val name = if (geoStore.file(fileName).exists()) "GPS_${UUID.randomUUID()}.jpg" else fileName
+                geoStore.file(name).writeBytes(bytes)
+                GeoPhotoEntity(
+                    fileName = name, lat = o.getDouble("lat"), lng = o.getDouble("lng"),
+                    accuracyM = if (o.isNull("accuracyM")) null else o.optDouble("accuracyM"),
+                    altitudeM = if (o.isNull("altitudeM")) null else o.optDouble("altitudeM"),
+                    place = o.optString("place"), address = o.optString("address"), note = o.optString("note"),
+                    takenAt = o.getLong("takenAt"),
+                )
+            }
+            if (items.isNotEmpty()) dao.insertGeoPhotos(items)
+            photoCount += items.size
         }
         Result(shapeMap.size, skipped, photoCount)
     }
