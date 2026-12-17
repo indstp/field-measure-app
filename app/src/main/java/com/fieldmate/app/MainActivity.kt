@@ -96,6 +96,23 @@ class MainActivity : ComponentActivity() {
                             }
                         }
                     }
+                    // After an update, people who already used the app see "What's new" once for that version.
+                    // New installs get the intro and the tour instead, so they skip it.
+                    val versionPrefs = remember { getSharedPreferences("whats_new", MODE_PRIVATE) }
+                    var showWhatsNew by remember { mutableStateOf(false) }
+                    LaunchedEffect(Unit) {
+                        if (versionPrefs.getInt("seenVersion", 0) >= BuildConfig.VERSION_CODE) return@LaunchedEffect
+                        if (newUser) { versionPrefs.edit().putInt("seenVersion", BuildConfig.VERSION_CODE).apply(); return@LaunchedEffect }
+                        if (savedInstanceState == null) kotlinx.coroutines.delay(3100) // after the welcome animation
+                        showWhatsNew = true
+                    }
+                    if (showWhatsNew) {
+                        val close = { versionPrefs.edit().putInt("seenVersion", BuildConfig.VERSION_CODE).apply(); showWhatsNew = false }
+                        com.fieldmate.app.ui.WhatsNewDialog(
+                            onDismiss = close,
+                            onTour = { close(); com.fieldmate.app.ui.tour.Tour.start() },
+                        )
+                    }
                     com.fieldmate.app.ui.tour.GuidedTourOverlay()
                     if (savedInstanceState == null) WelcomeOverlay()
                 }
