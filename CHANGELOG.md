@@ -10,6 +10,7 @@ Versions follow MAJOR.MINOR.PATCH. Every release bumps `appVersionCode` and `app
 - My GPS photos: see all of them, share, delete, or jump to where each one was taken. They show as round photo pins on the map (can be turned off), and tapping a pin opens the photo.
 - Backups include GPS photos.
 - Guided tour: a friendly guide walks you through the app step by step, lighting up the real buttons as it explains them: search, measuring a field, the GPS camera, map buttons, My files, opening and sharing KML files, and Settings. It opens by itself only once, for new users after the first screens (never again after that, even if closed early), and any time from the new ? button next to the search bar or Settings › Guided tour. Translated into all 18 languages and fits every screen size, in portrait and landscape.
+- Measuring lesson: a hands-on walkthrough on the real map. A small card tells you what to do while you tap corners, read the area, drag a corner, undo or delete, and save. It starts by itself the first time you measure a field by tapping, and any time from the ? button, Settings › Help or the tour's Try it now button.
 - After an update, a What's new note shows once with the version's changes and a Show me around button that starts the guided tour.
 - The GPS camera works on every phone: it fits small screens and phones with on-screen buttons, offers to turn location on when it is off, asks for precise location when only approximate is allowed, and on Android 8 and 9 asks once for storage so gallery copies are saved there too.
 

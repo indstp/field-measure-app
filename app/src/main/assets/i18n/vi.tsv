@@ -369,10 +369,7 @@ Every field you save is kept here, on your phone. Tap a field to open it on the 
 Open KML files	Mở tệp KML
 Tap here to open KML or KMZ files. Files sent to you on WhatsApp, email or Files open in FieldMate too.	Chạm vào đây để mở tệp KML hoặc KMZ. Tệp gửi qua WhatsApp, email hoặc Files cũng mở được trong FieldMate.
 Find, share and organise	Tìm, chia sẻ và sắp xếp
-Search by name, note or tag. Press and hold a file to select it, then share it as KML, PDF, Excel and more, or move it to a folder.	Tìm theo tên, ghi chú hoặc thẻ. Nhấn giữ một tệp để chọn, rồi chia sẻ dạng KML, PDF, Excel và nhiều hơn, hoặc chuyển vào thư mục.
-Choose your language, your area unit (acre, hectare, bigha and many more), the local land price and dark mode here.	Tại đây bạn chọn ngôn ngữ, đơn vị diện tích (mẫu Anh, héc-ta, sào và nhiều đơn vị khác), giá đất địa phương và chế độ tối.
 Need help again?	Cần trợ giúp lại?
-Tap this ? button any time to watch this guide again. It is also in Settings. Happy measuring!	Chạm nút ? này bất cứ lúc nào để xem lại hướng dẫn. Nó cũng có trong Cài đặt. Chúc bạn đo vui vẻ!
 FieldMate guide	Hướng dẫn FieldMate
 Close guide	Đóng hướng dẫn
 Guided tour	Hướng dẫn sử dụng
@@ -384,3 +381,34 @@ This phone has no camera.	Điện thoại này không có máy ảnh.
 Flash	Đèn flash
 Switch camera	Đổi máy ảnh
 Show me around	Hướng dẫn tôi
+Tap the first corner	Chạm góc đầu tiên
+Zoom in close to your land with two fingers. Then tap the map exactly where one corner of your field is. A dot appears there.	Phóng to tới mảnh đất bằng hai ngón tay. Rồi chạm vào bản đồ đúng chỗ một góc ruộng. Một chấm sẽ hiện ra.
+Tap the next corners	Chạm các góc tiếp theo
+Go around the edge in order and tap each corner. After three corners the shape fills in.	Đi theo mép đất theo thứ tự và chạm từng góc. Sau ba góc, hình được tô kín.
+Read the area	Xem diện tích
+The area and perimeter at the top change as you add corners. Keep tapping corners until the shape covers your whole field.	Diện tích và chu vi ở trên thay đổi khi bạn thêm góc. Tiếp tục chạm góc cho đến khi hình phủ hết thửa đất.
+Fix a corner	Chỉnh một góc
+Drag any corner dot to the exact spot. A zoomed view helps you place it. Drag a small dot between two corners to add a new corner there. Try it now.	Kéo bất kỳ chấm góc nào tới đúng chỗ. Khung phóng to giúp bạn đặt chính xác. Kéo chấm nhỏ giữa hai góc để thêm góc mới. Thử ngay.
+Undo or delete	Hoàn tác hoặc xóa
+Undo takes back your last change. To remove one corner, tap it, then tap the minus button. The bin removes all corners.	Hoàn tác lấy lại thay đổi gần nhất. Để bỏ một góc, chạm vào nó rồi chạm nút trừ. Thùng rác xóa tất cả các góc.
+Save your field	Lưu thửa đất
+When the shape matches your field, tap Save and give it a name. It is kept in My files, where you can share it as KML or PDF.	Khi hình khớp với thửa đất, chạm Lưu và đặt tên. Nó nằm trong Tệp của tôi, từ đó bạn có thể chia sẻ dạng KML hoặc PDF.
+Measuring lesson	Bài tập đo
+Corners	Góc
+End lesson	Kết thúc bài tập
+App tour	Giới thiệu ứng dụng
+Practice measuring a field	Tập đo một thửa đất
+A hands-on lesson: tap corners, drag to fix them, undo and save.	Bài tập thực hành: chạm góc, kéo để chỉnh, hoàn tác và lưu.
+Try it now	Thử ngay
+Your field's tools	Công cụ cho thửa đất
+Tap a saved field on the map to open its card. Photos: add pictures. Details: owner, survey number, crop and notes. Value: land price over time. Coordinates: every corner. Placemarks: number the corners or add named points. More: split, convert units, duplicate or delete.	Chạm vào thửa đất đã lưu trên bản đồ để mở thẻ của nó. Ảnh: thêm hình. Chi tiết: chủ sở hữu, số thửa, cây trồng và ghi chú. Giá trị: giá đất theo thời gian. Tọa độ: từng góc. Điểm đánh dấu: đánh số các góc hoặc thêm điểm có tên. Thêm: chia, đổi đơn vị, nhân bản hoặc xóa.
+Coordinates of any spot	Tọa độ của bất kỳ điểm nào
+Press and hold anywhere on the map to see that spot's coordinates in decimal, degrees and UTM. You can copy them or save the spot as a marker.	Nhấn giữ bất kỳ đâu trên bản đồ để xem tọa độ của điểm đó dạng thập phân, độ và UTM. Bạn có thể sao chép hoặc lưu điểm đó thành điểm đánh dấu.
+Search by name, note or tag, and use the filter, folder and sort buttons at the top. Press and hold a file to select it, then share it in 14 formats such as KML, KMZ, PDF, Excel and GPX, or move, tag, duplicate or delete it.	Tìm theo tên, ghi chú hoặc thẻ, và dùng các nút lọc, thư mục và sắp xếp ở trên. Nhấn giữ một tệp để chọn, rồi chia sẻ ở 14 định dạng như KML, KMZ, PDF, Excel và GPX, hoặc chuyển, gắn thẻ, nhân bản hay xóa.
+See the estimated value of all your land together, at your local price, and how it changes over time.	Xem giá trị ước tính của tất cả đất của bạn cùng lúc, theo giá địa phương, và nó thay đổi thế nào theo thời gian.
+Choose your language and a light or dark look here. Let's see what else you can change.	Tại đây bạn chọn ngôn ngữ và giao diện sáng hoặc tối. Hãy xem còn đổi được gì nữa.
+Units of measure	Đơn vị đo
+Pick your area unit from 48 units (acre, hectare, bigha, katha, guntha, kanal and more) and your distance unit. Set the bigha size for your region. The area converter changes any area into every unit.	Chọn đơn vị diện tích trong 48 đơn vị (mẫu, sào, héc-ta, mẫu Anh, bigha và nhiều nữa) và đơn vị khoảng cách. Đặt kích thước bigha cho vùng của bạn. Công cụ đổi diện tích đổi mọi diện tích sang tất cả đơn vị.
+Land price and backup	Giá đất và sao lưu
+Enter your local land price to see each field's value. Further down, Back up everything saves all fields and photos in one file for safe keeping or a new phone, and Restore brings them back.	Nhập giá đất địa phương để xem giá trị từng thửa. Bên dưới, Sao lưu tất cả lưu mọi thửa đất và ảnh vào một tệp để giữ an toàn hoặc chuyển sang điện thoại mới, và Khôi phục đưa chúng trở lại.
+Tap this ? button any time to watch this guide again, or to practise measuring a field. It is also in Settings. Happy measuring!	Chạm nút ? này bất cứ lúc nào để xem lại hướng dẫn hoặc tập đo một thửa đất. Nó cũng có trong Cài đặt. Chúc bạn đo vui vẻ!

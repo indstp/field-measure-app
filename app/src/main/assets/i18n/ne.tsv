@@ -369,10 +369,7 @@ Every field you save is kept here, on your phone. Tap a field to open it on the 
 Open KML files	KML फाइल खोल्नुहोस्
 Tap here to open KML or KMZ files. Files sent to you on WhatsApp, email or Files open in FieldMate too.	KML वा KMZ फाइल खोल्न यहाँ ट्याप गर्नुहोस्। WhatsApp, इमेल वा Files मा पठाइएका फाइल पनि FieldMate मा खुल्छन्।
 Find, share and organise	खोज्नुहोस्, सेयर गर्नुहोस् र मिलाउनुहोस्
-Search by name, note or tag. Press and hold a file to select it, then share it as KML, PDF, Excel and more, or move it to a folder.	नाम, नोट वा ट्यागले खोज्नुहोस्। फाइल छान्न थिचिराख्नुहोस्, अनि KML, PDF, Excel आदिमा सेयर गर्नुहोस्, वा फोल्डरमा सार्नुहोस्।
-Choose your language, your area unit (acre, hectare, bigha and many more), the local land price and dark mode here.	यहाँ आफ्नो भाषा, क्षेत्रफलको एकाइ (एकड, हेक्टर, बिघा र धेरै), स्थानीय जग्गाको मूल्य र डार्क मोड छान्नुहोस्।
 Need help again?	फेरि मद्दत चाहियो?
-Tap this ? button any time to watch this guide again. It is also in Settings. Happy measuring!	यो गाइड फेरि हेर्न जुनसुकै बेला यो ? बटन थिच्नुहोस्। यो सेटिङमा पनि छ। राम्रोसँग नाप्नुहोस्!
 FieldMate guide	FieldMate गाइड
 Close guide	गाइड बन्द गर्नुहोस्
 Guided tour	एप परिचय
@@ -384,3 +381,34 @@ This phone has no camera.	यो फोनमा क्यामेरा छै
 Flash	फ्ल्यास
 Switch camera	क्यामेरा बदल्नुहोस्
 Show me around	मलाई एप देखाउनुहोस्
+Tap the first corner	पहिलो कुना ट्याप गर्नुहोस्
+Zoom in close to your land with two fingers. Then tap the map exactly where one corner of your field is. A dot appears there.	दुई औंलाले आफ्नो जग्गा नजिकसम्म जुम गर्नुहोस्। त्यसपछि नक्सामा ठ्याक्कै खेतको एउटा कुना भएको ठाउँमा ट्याप गर्नुहोस्। त्यहाँ एउटा थोप्लो देखिन्छ।
+Tap the next corners	अर्को कुनाहरू ट्याप गर्नुहोस्
+Go around the edge in order and tap each corner. After three corners the shape fills in.	किनारै किनार क्रमैसँग जानुहोस् र हरेक कुनामा ट्याप गर्नुहोस्। तीन कुनापछि आकार भरिन्छ।
+Read the area	क्षेत्रफल पढ्नुहोस्
+The area and perimeter at the top change as you add corners. Keep tapping corners until the shape covers your whole field.	कुना थप्दै जाँदा माथिको क्षेत्रफल र परिधि बदलिन्छ। आकारले पूरै खेत नढाकेसम्म कुना ट्याप गर्दै जानुहोस्।
+Fix a corner	कुना मिलाउनुहोस्
+Drag any corner dot to the exact spot. A zoomed view helps you place it. Drag a small dot between two corners to add a new corner there. Try it now.	कुनै पनि कुनाको थोप्लो तानेर ठीक ठाउँमा राख्नुहोस्। जुम गरिएको दृश्यले ठीक राख्न मद्दत गर्छ। दुई कुनाबीचको सानो थोप्लो तानेर त्यहाँ नयाँ कुना थप्नुहोस्। अहिले नै प्रयास गर्नुहोस्।
+Undo or delete	पूर्ववत वा मेटाउनुहोस्
+Undo takes back your last change. To remove one corner, tap it, then tap the minus button. The bin removes all corners.	पूर्ववतले तपाईंको पछिल्लो परिवर्तन फिर्ता लिन्छ। एउटा कुना हटाउन त्यसमा ट्याप गरी माइनस बटन थिच्नुहोस्। डस्टबिनले सबै कुना हटाउँछ।
+Save your field	आफ्नो खेत सुरक्षित गर्नुहोस्
+When the shape matches your field, tap Save and give it a name. It is kept in My files, where you can share it as KML or PDF.	आकार खेतसँग मिलेपछि सुरक्षित गर्नुहोस् थिचेर नाम दिनुहोस्। यो मेरा फाइलहरूमा राखिन्छ, जहाँबाट KML वा PDF को रूपमा सेयर गर्न सकिन्छ।
+Measuring lesson	नाप्ने अभ्यास
+Corners	कुनाहरू
+End lesson	अभ्यास बन्द गर्नुहोस्
+App tour	एप परिचय
+Practice measuring a field	खेत नाप्ने अभ्यास गर्नुहोस्
+A hands-on lesson: tap corners, drag to fix them, undo and save.	आफैं गरेर सिक्नुहोस्: कुना ट्याप गर्नुहोस्, तानेर मिलाउनुहोस्, पूर्ववत गर्नुहोस् र सुरक्षित गर्नुहोस्।
+Try it now	अहिले प्रयास गर्नुहोस्
+Your field's tools	तपाईंको जग्गाका औजार
+Tap a saved field on the map to open its card. Photos: add pictures. Details: owner, survey number, crop and notes. Value: land price over time. Coordinates: every corner. Placemarks: number the corners or add named points. More: split, convert units, duplicate or delete.	कार्ड खोल्न नक्सामा सुरक्षित गरिएको जग्गामा ट्याप गर्नुहोस्। फोटो: तस्बिर थप्नुहोस्। विवरण: धनी, कित्ता नम्बर, बाली र नोट। मूल्य: समयसँगै जग्गाको भाउ। निर्देशाङ्क: हरेक कुना। प्लेसमार्क: कुनामा नम्बर दिनुहोस् वा नाम भएका बिन्दु थप्नुहोस्। थप: टुक्र्याउनुहोस्, एकाइ बदल्नुहोस्, प्रतिलिपि बनाउनुहोस् वा मेटाउनुहोस्।
+Coordinates of any spot	कुनै पनि ठाउँको निर्देशाङ्क
+Press and hold anywhere on the map to see that spot's coordinates in decimal, degrees and UTM. You can copy them or save the spot as a marker.	त्यो ठाउँको निर्देशाङ्क दशमलव, डिग्री र UTM मा हेर्न नक्सामा जहाँसुकै थिचिराख्नुहोस्। तपाईं तिनलाई कपी गर्न वा ठाउँलाई मार्करको रूपमा सुरक्षित गर्न सक्नुहुन्छ।
+Search by name, note or tag, and use the filter, folder and sort buttons at the top. Press and hold a file to select it, then share it in 14 formats such as KML, KMZ, PDF, Excel and GPX, or move, tag, duplicate or delete it.	नाम, नोट वा ट्यागले खोज्नुहोस्, र माथिका फिल्टर, फोल्डर र क्रम बटन प्रयोग गर्नुहोस्। फाइल छान्न थिचिराख्नुहोस्, अनि KML, KMZ, PDF, Excel र GPX जस्ता 14 ढाँचामा सेयर गर्नुहोस्, वा सार्नुहोस्, ट्याग गर्नुहोस्, प्रतिलिपि बनाउनुहोस् वा मेटाउनुहोस्।
+See the estimated value of all your land together, at your local price, and how it changes over time.	आफ्ना सबै जग्गाको अनुमानित मूल्य एकैसाथ, स्थानीय भाउमा हेर्नुहोस्, र यो समयसँगै कसरी बदलिन्छ।
+Choose your language and a light or dark look here. Let's see what else you can change.	यहाँ आफ्नो भाषा र उज्यालो वा अँध्यारो रूप छान्नुहोस्। अरू के बदल्न सकिन्छ हेरौं।
+Units of measure	नापका एकाइहरू
+Pick your area unit from 48 units (acre, hectare, bigha, katha, guntha, kanal and more) and your distance unit. Set the bigha size for your region. The area converter changes any area into every unit.	48 एकाइहरू (एकड, हेक्टर, बिघा, कट्ठा, रोपनी, आना र अरू) बाट क्षेत्रफल एकाइ र दूरी एकाइ छान्नुहोस्। आफ्नो क्षेत्रको बिघा माप तोक्नुहोस्। क्षेत्रफल रूपान्तरकले कुनै पनि क्षेत्रफल सबै एकाइमा बदल्छ।
+Land price and backup	जग्गाको भाउ र ब्याकअप
+Enter your local land price to see each field's value. Further down, Back up everything saves all fields and photos in one file for safe keeping or a new phone, and Restore brings them back.	हरेक जग्गाको मूल्य हेर्न स्थानीय जग्गाको भाउ लेख्नुहोस्। तल, सबै ब्याकअप गर्नुहोस्ले सबै जग्गा र फोटो एउटै फाइलमा सुरक्षित राख्छ वा नयाँ फोनका लागि, र पुनर्स्थापनाले तिनलाई फिर्ता ल्याउँछ।
+Tap this ? button any time to watch this guide again, or to practise measuring a field. It is also in Settings. Happy measuring!	यो गाइड फेरि हेर्न वा खेत नाप्ने अभ्यास गर्न जुनसुकै बेला यो ? बटन थिच्नुहोस्। यो सेटिङमा पनि छ। राम्रोसँग नाप्नुहोस्!

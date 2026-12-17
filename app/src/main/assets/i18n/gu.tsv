@@ -369,10 +369,7 @@ Every field you save is kept here, on your phone. Tap a field to open it on the 
 Open KML files	KML ફાઇલો ખોલો
 Tap here to open KML or KMZ files. Files sent to you on WhatsApp, email or Files open in FieldMate too.	KML અથવા KMZ ફાઇલો ખોલવા અહીં ટૅપ કરો. WhatsApp, ઇમેઇલ અથવા Files પર મોકલેલી ફાઇલો પણ FieldMate માં ખૂલે છે.
 Find, share and organise	શોધો, શેર કરો અને ગોઠવો
-Search by name, note or tag. Press and hold a file to select it, then share it as KML, PDF, Excel and more, or move it to a folder.	નામ, નોંધ અથવા ટૅગથી શોધો. ફાઇલ પસંદ કરવા તેને દબાવી રાખો, પછી KML, PDF, Excel વગેરેમાં શેર કરો, અથવા ફોલ્ડરમાં ખસેડો.
-Choose your language, your area unit (acre, hectare, bigha and many more), the local land price and dark mode here.	અહીં તમારી ભાષા, ક્ષેત્રફળનો એકમ (એકર, હેક્ટર, વીઘા અને ઘણા બધા), સ્થાનિક જમીનનો ભાવ અને ડાર્ક મોડ પસંદ કરો.
 Need help again?	ફરી મદદ જોઈએ છે?
-Tap this ? button any time to watch this guide again. It is also in Settings. Happy measuring!	આ માર્ગદર્શન ફરી જોવા ગમે ત્યારે આ ? બટન દબાવો. તે સેટિંગ્સમાં પણ છે. આનંદથી માપો!
 FieldMate guide	FieldMate માર્ગદર્શક
 Close guide	માર્ગદર્શક બંધ કરો
 Guided tour	ઍપનો પરિચય
@@ -384,3 +381,34 @@ This phone has no camera.	આ ફોનમાં કેમેરા નથી.
 Flash	ફ્લેશ
 Switch camera	કેમેરા બદલો
 Show me around	મને ઍપ બતાવો
+Tap the first corner	પહેલો ખૂણો ટૅપ કરો
+Zoom in close to your land with two fingers. Then tap the map exactly where one corner of your field is. A dot appears there.	બે આંગળીઓથી તમારી જમીનની નજીક ઝૂમ કરો. પછી નકશા પર બરાબર ત્યાં ટૅપ કરો જ્યાં ખેતરનો એક ખૂણો છે. ત્યાં એક ટપકું દેખાશે.
+Tap the next corners	આગળના ખૂણા ટૅપ કરો
+Go around the edge in order and tap each corner. After three corners the shape fills in.	કિનારે ક્રમમાં ચાલો અને દરેક ખૂણે ટૅપ કરો. ત્રણ ખૂણા પછી આકાર ભરાઈ જાય છે.
+Read the area	ક્ષેત્રફળ વાંચો
+The area and perimeter at the top change as you add corners. Keep tapping corners until the shape covers your whole field.	ખૂણા ઉમેરતાં ઉપર ક્ષેત્રફળ અને પરિમિતિ બદલાય છે. આકાર આખું ખેતર ઢાંકે ત્યાં સુધી ખૂણા ટૅપ કરતા રહો.
+Fix a corner	ખૂણો સુધારો
+Drag any corner dot to the exact spot. A zoomed view helps you place it. Drag a small dot between two corners to add a new corner there. Try it now.	કોઈપણ ખૂણાનું ટપકું ખેંચીને બરાબર જગ્યાએ લઈ જાઓ. ઝૂમ કરેલું દૃશ્ય ચોક્કસ મૂકવામાં મદદ કરે છે. બે ખૂણા વચ્ચેનું નાનું ટપકું ખેંચીને ત્યાં નવો ખૂણો ઉમેરો. હમણાં કરી જુઓ.
+Undo or delete	પૂર્વવત્ કરો અથવા કાઢો
+Undo takes back your last change. To remove one corner, tap it, then tap the minus button. The bin removes all corners.	પૂર્વવત્ તમારો છેલ્લો ફેરફાર પાછો લે છે. એક ખૂણો કાઢવા તેના પર ટૅપ કરો, પછી માઇનસ બટન દબાવો. કચરાપેટી બધા ખૂણા કાઢી નાખે છે.
+Save your field	તમારું ખેતર સાચવો
+When the shape matches your field, tap Save and give it a name. It is kept in My files, where you can share it as KML or PDF.	આકાર ખેતર સાથે મળે ત્યારે સાચવો દબાવો અને નામ આપો. તે મારી ફાઇલોમાં રહે છે, જ્યાંથી તમે તેને KML અથવા PDF તરીકે શેર કરી શકો છો.
+Measuring lesson	માપણીનો અભ્યાસ
+Corners	ખૂણા
+End lesson	અભ્યાસ બંધ કરો
+App tour	ઍપનો પરિચય
+Practice measuring a field	ખેતર માપવાનો અભ્યાસ કરો
+A hands-on lesson: tap corners, drag to fix them, undo and save.	જાતે કરીને શીખો: ખૂણા ટૅપ કરો, ખેંચીને સુધારો, પૂર્વવત્ કરો અને સાચવો.
+Try it now	હમણાં કરી જુઓ
+Your field's tools	તમારા ખેતરના સાધનો
+Tap a saved field on the map to open its card. Photos: add pictures. Details: owner, survey number, crop and notes. Value: land price over time. Coordinates: every corner. Placemarks: number the corners or add named points. More: split, convert units, duplicate or delete.	કાર્ડ ખોલવા નકશા પર સાચવેલા ખેતર પર ટૅપ કરો. ફોટા: ચિત્રો ઉમેરો. વિગતો: માલિક, સર્વે નંબર, પાક અને નોંધ. મૂલ્ય: સમય સાથે જમીનનો ભાવ. કોઓર્ડિનેટ: દરેક ખૂણો. પ્લેસમાર્ક: ખૂણાને નંબર આપો અથવા નામવાળા બિંદુ ઉમેરો. વધુ: વિભાજન, એકમ બદલો, નકલ બનાવો અથવા કાઢો.
+Coordinates of any spot	કોઈપણ જગ્યાના કોઓર્ડિનેટ
+Press and hold anywhere on the map to see that spot's coordinates in decimal, degrees and UTM. You can copy them or save the spot as a marker.	તે જગ્યાના કોઓર્ડિનેટ દશાંશ, અંશ અને UTM માં જોવા નકશા પર ગમે ત્યાં દબાવી રાખો. તમે તેને કૉપિ કરી શકો છો અથવા જગ્યાને માર્કર તરીકે સાચવી શકો છો.
+Search by name, note or tag, and use the filter, folder and sort buttons at the top. Press and hold a file to select it, then share it in 14 formats such as KML, KMZ, PDF, Excel and GPX, or move, tag, duplicate or delete it.	નામ, નોંધ અથવા ટૅગથી શોધો, અને ઉપરના ફિલ્ટર, ફોલ્ડર અને ક્રમ બટન વાપરો. ફાઇલ પસંદ કરવા દબાવી રાખો, પછી KML, KMZ, PDF, Excel અને GPX જેવા 14 ફોર્મેટમાં શેર કરો, અથવા ખસેડો, ટૅગ કરો, નકલ બનાવો અથવા કાઢો.
+See the estimated value of all your land together, at your local price, and how it changes over time.	તમારી બધી જમીનનું અંદાજિત મૂલ્ય એકસાથે, સ્થાનિક ભાવે જુઓ, અને તે સમય સાથે કેવી રીતે બદલાય છે.
+Choose your language and a light or dark look here. Let's see what else you can change.	અહીં તમારી ભાષા અને આછો કે ઘેરો દેખાવ પસંદ કરો. ચાલો જોઈએ બીજું શું બદલી શકાય.
+Units of measure	માપના એકમો
+Pick your area unit from 48 units (acre, hectare, bigha, katha, guntha, kanal and more) and your distance unit. Set the bigha size for your region. The area converter changes any area into every unit.	48 એકમોમાંથી (એકર, હેક્ટર, વીઘા, ગુંઠા, કનાલ અને અન્ય) ક્ષેત્રફળ એકમ અને અંતર એકમ પસંદ કરો. તમારા વિસ્તારનું વીઘા માપ નક્કી કરો. ક્ષેત્રફળ કન્વર્ટર કોઈપણ ક્ષેત્રફળને દરેક એકમમાં બદલે છે.
+Land price and backup	જમીનનો ભાવ અને બૅકઅપ
+Enter your local land price to see each field's value. Further down, Back up everything saves all fields and photos in one file for safe keeping or a new phone, and Restore brings them back.	દરેક ખેતરનું મૂલ્ય જોવા સ્થાનિક જમીનનો ભાવ લખો. નીચે, બધું બૅકઅપ કરો બધા ખેતર અને ફોટા એક ફાઇલમાં સુરક્ષિત રાખે છે અથવા નવા ફોન માટે, અને રીસ્ટોર તેને પાછા લાવે છે.
+Tap this ? button any time to watch this guide again, or to practise measuring a field. It is also in Settings. Happy measuring!	આ માર્ગદર્શન ફરી જોવા અથવા ખેતર માપવાનો અભ્યાસ કરવા ગમે ત્યારે આ ? બટન દબાવો. તે સેટિંગ્સમાં પણ છે. આનંદથી માપો!

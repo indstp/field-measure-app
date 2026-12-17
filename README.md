@@ -6,7 +6,7 @@ Current version: see `appVersionName` in `app/build.gradle.kts` and [CHANGELOG.m
 ## Features
 
 - **Beautiful map**: opens on Google Hybrid at your location, 3D tilt and rotate, compass, scale bar, and search for places or coordinates.
-- **Guided tour**: a step-by-step guide inside the app that lights up each button and explains it. Open it any time from the **?** button on the map or Settings.
+- **Guided tour and measuring lesson**: a step-by-step guide inside the app that lights up each button and explains it, plus a hands-on lesson for measuring a field. Open them any time from the **?** button on the map or Settings.
 - **Measure** area, perimeter and distance by tapping corners, walking the boundary with GPS, or typing coordinates. Drop single markers too.
 - **Edit** with instant corner dragging, midpoint dots to add corners, side lengths, a coordinates list, move, duplicate, merge, split and trim tools.
 - **Coordinates** of any corner or any spot on the map, in decimal, degrees-minutes-seconds and UTM.
@@ -21,39 +21,65 @@ Current version: see `appVersionName` in `app/build.gradle.kts` and [CHANGELOG.m
 
 ## How to use FieldMate (user guide)
 
-New to the app? Tap the round **?** button next to the search bar on the map (or **Settings › Guided tour**).
-A friendly guide lights up each button and explains it, one step at a time, in your language.
-You can open it as often as you like. The same steps are written below.
+New to the app? Tap the round **?** button next to the search bar on the map:
+- **App tour**: a friendly guide lights up each button and explains it, one step at a time, in your language.
+- **Practice measuring a field**: a hands-on lesson on the real map. You tap corners, drag one, undo and save while a small card tells you what to do next.
+
+Both are also in **Settings › Help**, and you can open them as often as you like. The same steps are written below.
 
 ### 1. Find your land
-Tap the **search bar** at the top of the map and type a village, town, address or coordinates
-(for example `28.61, 77.20`). The map flies there. The buttons on the right change the map type
-(satellite, normal, terrain), tilt the map in **3D**, and jump to **where you are standing**.
+- Tap the **search bar** at the top of the map and type a village, town, address or coordinates (for example `28.61, 77.20`). The map flies there.
+- The buttons on the right change the **map type** (Hybrid, Satellite, Normal, Terrain), tilt the map in **3D**, jump to **where you are standing**, show **all your fields**, and zoom in and out. A compass appears when the map is turned; tap it to point north again.
+- **Press and hold** anywhere on the map to see that spot's coordinates in decimal, degrees-minutes-seconds and UTM. Copy them, or save the spot as a marker.
 
 ### 2. Measure a field
 1. Tap **New measurement** at the bottom of the map and choose **Field** (or **Distance** for a line, **Marker** for one spot).
 2. Choose how:
-   - **Tap on the map**: tap each corner of your land. Drag a corner to move it; tap a small dot between corners to add one.
-   - **Walk with GPS**: walk around the boundary with your phone. Use **Corners only** to add a corner only when you press **Add corner**.
+   - **Tap on the map**: zoom in close, then tap each corner of your land in order. After three corners the shape fills in.
+   - **Walk with GPS**: walk around the boundary with your phone. The panel shows GPS accuracy; use **Corners only** to add a corner only when you press **Add corner**.
    - **Enter coordinates**: type latitude and longitude for each corner.
-3. The **area** and **perimeter** show at once, in your unit. Tap **Save** and give the field a name.
+3. The **area** and **perimeter** show at the top at once, in your unit.
+4. To fix it:
+   - **Drag** any corner dot to the exact spot (a zoomed view helps).
+   - Drag a **small dot between two corners** to add a corner there.
+   - **Undo** / **Redo** take back or repeat a change.
+   - Tap a corner and press the **minus** button to delete it; the **bin** clears all corners.
+   - The **⋮** menu has the coordinates list, move whole shape, merge with another field and trim overlaps.
+5. Tap **Save** and give the field a name.
 
-### 3. Take GPS photos
+### 3. Your field's tools
+Tap a saved field on the map to open its card:
+- **Share** it (see step 5), **Edit** its corners.
+- **Photos**: add pictures from the camera or gallery. They go into KMZ and PDF exports.
+- **Details**: owner, survey / khasra / parcel number, crop and notes.
+- **Value**: an estimated price at your local rate, with history over time.
+- **Coordinates** of every corner.
+- **Placemarks**: number every corner or drop named placemarks anywhere, and share them.
+- **⋮ More**: number all corners, split with a line, convert the area to other units, duplicate or delete.
+
+### 4. Take GPS photos
 Tap the **camera button** on the right of the map (or **New measurement › GPS photo**). Each photo is stamped
-with a small map, the address, coordinates, date and time. It shows as a pin on the map where it was taken,
-and a copy goes to your phone's gallery.
+with a small map, the address, coordinates, date and time, and you can add a note. It shows as a pin on the map
+where it was taken, and a copy goes to your phone's gallery.
 
-### 4. Open and manage KML files
+### 5. Open, find and share files (KML and more)
 - Go to **My files** (bottom of the screen). Every saved field is kept here, on your phone.
-- Tap a field to open it on the map: see its area, add photos, owner and survey number, and its land value.
-- Tap the **open file** button at the top to import **KML** or **KMZ** files (also GeoJSON, GPX, Shapefile, CSV).
+- The **open file** button at the top imports **KML**, **KMZ**, GeoJSON, GPX, zipped Shapefile, CSV and WKT, with a preview first.
   Files sent to you on WhatsApp, email or Files open in FieldMate too.
-- Search by name, note or tag. **Press and hold** a file to select it, then **share** it as KML, KMZ, PDF, Excel and more,
-  or move it to a folder.
+- **Search** by name, note or tag. Use **Filter** (type, folders, tags, notes, dates, area and length), **Folders** and **Sort** at the top.
+- **Press and hold** a file to select it (or several), then **share** it in 14 formats: KML, KMZ, GeoJSON, Shapefile, CSV,
+  corner CSV, Excel, text report, GPX, DXF, PDF, image, WKT and map links. You can also move, tag, duplicate or delete.
+- The **value** button at the top shows the estimated value of all your land together.
 
-### 5. Settings
-Choose your **language**, **area unit** (acre, hectare, bigha, kanal, guntha and many more), local **land price**,
-and light or dark look. **Back up everything** keeps all your fields and photos in one file for a new phone.
+### 6. Settings
+- **Language**: 18 languages.
+- **Appearance**: same as phone, light or dark.
+- **Area unit**: 48 units from around the world (acre, hectare, bigha, katha, guntha, kanal, marla, ropani and more), with search.
+  **Distance unit**: metres, feet, and more. **Bigha size**: pick your region's bigha or type your own.
+- **Land value**: your local price per unit and currency, used for field values.
+- **Tools**: the **area converter**, **Back up everything** (all fields, folders, placemarks and photos in one file, for safe keeping or a new phone) and **Restore from backup**.
+- **Placemarks**: number corners automatically when you save.
+- **Help**: the app tour and the measuring lesson. **About**: what's new and the privacy policy.
 
 ## Getting the app
 

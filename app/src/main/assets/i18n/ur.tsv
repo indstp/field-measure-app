@@ -369,10 +369,7 @@ Every field you save is kept here, on your phone. Tap a field to open it on the 
 Open KML files	KML فائلیں کھولیں
 Tap here to open KML or KMZ files. Files sent to you on WhatsApp, email or Files open in FieldMate too.	KML یا KMZ فائلیں کھولنے کے لیے یہاں ٹیپ کریں۔ WhatsApp، ای میل یا Files پر بھیجی گئی فائلیں بھی FieldMate میں کھلتی ہیں۔
 Find, share and organise	تلاش کریں، شیئر کریں اور ترتیب دیں
-Search by name, note or tag. Press and hold a file to select it, then share it as KML, PDF, Excel and more, or move it to a folder.	نام، نوٹ یا ٹیگ سے تلاش کریں۔ فائل چننے کے لیے اسے دبا کر رکھیں، پھر KML، PDF، Excel وغیرہ میں شیئر کریں، یا فولڈر میں منتقل کریں۔
-Choose your language, your area unit (acre, hectare, bigha and many more), the local land price and dark mode here.	یہاں اپنی زبان، رقبے کی اکائی (ایکڑ، ہیکٹر، بیگھہ اور بہت سی)، مقامی زمین کا بھاؤ اور ڈارک موڈ چنیں۔
 Need help again?	دوبارہ مدد چاہیے؟
-Tap this ? button any time to watch this guide again. It is also in Settings. Happy measuring!	یہ گائیڈ دوبارہ دیکھنے کے لیے کبھی بھی یہ ? بٹن دبائیں۔ یہ ترتیبات میں بھی ہے۔ خوشی سے ناپیں!
 FieldMate guide	FieldMate گائیڈ
 Close guide	گائیڈ بند کریں
 Guided tour	ایپ کا تعارف
@@ -384,3 +381,34 @@ This phone has no camera.	اس فون میں کیمرا نہیں ہے۔
 Flash	فلیش
 Switch camera	کیمرا بدلیں
 Show me around	مجھے ایپ دکھائیں
+Tap the first corner	پہلا کونا ٹیپ کریں
+Zoom in close to your land with two fingers. Then tap the map exactly where one corner of your field is. A dot appears there.	دو انگلیوں سے اپنی زمین کے قریب زوم کریں۔ پھر نقشے پر ٹھیک وہاں ٹیپ کریں جہاں کھیت کا ایک کونا ہے۔ وہاں ایک نقطہ دکھائی دے گا۔
+Tap the next corners	اگلے کونے ٹیپ کریں
+Go around the edge in order and tap each corner. After three corners the shape fills in.	کنارے کے ساتھ ترتیب سے چلیں اور ہر کونے پر ٹیپ کریں۔ تین کونوں کے بعد شکل بھر جاتی ہے۔
+Read the area	رقبہ دیکھیں
+The area and perimeter at the top change as you add corners. Keep tapping corners until the shape covers your whole field.	کونے جوڑنے پر اوپر رقبہ اور احاطہ بدلتے ہیں۔ جب تک شکل پورے کھیت کو نہ ڈھانپ لے، کونے ٹیپ کرتے رہیں۔
+Fix a corner	کونا درست کریں
+Drag any corner dot to the exact spot. A zoomed view helps you place it. Drag a small dot between two corners to add a new corner there. Try it now.	کسی بھی کونے کے نقطے کو کھینچ کر صحیح جگہ لے جائیں۔ زوم کیا ہوا منظر درست رکھنے میں مدد کرتا ہے۔ دو کونوں کے درمیان چھوٹے نقطے کو کھینچ کر وہاں نیا کونا جوڑیں۔ ابھی آزمائیں۔
+Undo or delete	واپس لیں یا حذف کریں
+Undo takes back your last change. To remove one corner, tap it, then tap the minus button. The bin removes all corners.	واپس لیں آپ کی آخری تبدیلی واپس لیتا ہے۔ ایک کونا ہٹانے کے لیے اس پر ٹیپ کریں، پھر مائنس بٹن دبائیں۔ کوڑے دان سب کونے ہٹا دیتا ہے۔
+Save your field	اپنا کھیت محفوظ کریں
+When the shape matches your field, tap Save and give it a name. It is kept in My files, where you can share it as KML or PDF.	جب شکل کھیت سے مل جائے تو محفوظ کریں دبائیں اور نام دیں۔ یہ میری فائلیں میں رکھا جاتا ہے، جہاں سے آپ اسے KML یا PDF کے طور پر شیئر کر سکتے ہیں۔
+Measuring lesson	پیمائش کی مشق
+Corners	کونے
+End lesson	مشق ختم کریں
+App tour	ایپ کا تعارف
+Practice measuring a field	کھیت ناپنے کی مشق کریں
+A hands-on lesson: tap corners, drag to fix them, undo and save.	خود کر کے سیکھیں: کونے ٹیپ کریں، کھینچ کر درست کریں، واپس لیں اور محفوظ کریں۔
+Try it now	ابھی آزمائیں
+Your field's tools	آپ کے کھیت کے ٹولز
+Tap a saved field on the map to open its card. Photos: add pictures. Details: owner, survey number, crop and notes. Value: land price over time. Coordinates: every corner. Placemarks: number the corners or add named points. More: split, convert units, duplicate or delete.	کارڈ کھولنے کے لیے نقشے پر کسی محفوظ کھیت پر ٹیپ کریں۔ تصاویر: تصویریں شامل کریں۔ تفصیلات: مالک، خسرہ نمبر، فصل اور نوٹ۔ قیمت: وقت کے ساتھ زمین کا بھاؤ۔ کوآرڈینیٹس: ہر کونا۔ پلیس مارک: کونوں کو نمبر دیں یا نام والے نقطے شامل کریں۔ مزید: تقسیم کریں، اکائی بدلیں، نقل بنائیں یا حذف کریں۔
+Coordinates of any spot	کسی بھی جگہ کے کوآرڈینیٹس
+Press and hold anywhere on the map to see that spot's coordinates in decimal, degrees and UTM. You can copy them or save the spot as a marker.	اس جگہ کے کوآرڈینیٹس اعشاریہ، ڈگری اور UTM میں دیکھنے کے لیے نقشے پر کہیں بھی دبا کر رکھیں۔ آپ انہیں کاپی کر سکتے ہیں یا جگہ کو مارکر کے طور پر محفوظ کر سکتے ہیں۔
+Search by name, note or tag, and use the filter, folder and sort buttons at the top. Press and hold a file to select it, then share it in 14 formats such as KML, KMZ, PDF, Excel and GPX, or move, tag, duplicate or delete it.	نام، نوٹ یا ٹیگ سے تلاش کریں، اور اوپر کے فلٹر، فولڈر اور ترتیب کے بٹن استعمال کریں۔ فائل چننے کے لیے دبا کر رکھیں، پھر KML، KMZ، PDF، Excel اور GPX جیسے 14 فارمیٹس میں شیئر کریں، یا منتقل کریں، ٹیگ کریں، نقل بنائیں یا حذف کریں۔
+See the estimated value of all your land together, at your local price, and how it changes over time.	اپنی ساری زمین کی اندازاً قیمت ایک ساتھ، مقامی بھاؤ پر دیکھیں، اور یہ وقت کے ساتھ کیسے بدلتی ہے۔
+Choose your language and a light or dark look here. Let's see what else you can change.	یہاں اپنی زبان اور ہلکا یا گہرا انداز چنیں۔ آئیے دیکھیں اور کیا بدل سکتے ہیں۔
+Units of measure	پیمائش کی اکائیاں
+Pick your area unit from 48 units (acre, hectare, bigha, katha, guntha, kanal and more) and your distance unit. Set the bigha size for your region. The area converter changes any area into every unit.	48 اکائیوں (ایکڑ، ہیکٹر، کنال، مرلہ، بیگھہ اور مزید) میں سے رقبے کی اکائی اور فاصلے کی اکائی چنیں۔ اپنے علاقے کا بیگھہ ناپ مقرر کریں۔ رقبہ کنورٹر کسی بھی رقبے کو ہر اکائی میں بدلتا ہے۔
+Land price and backup	زمین کا بھاؤ اور بیک اپ
+Enter your local land price to see each field's value. Further down, Back up everything saves all fields and photos in one file for safe keeping or a new phone, and Restore brings them back.	ہر کھیت کی قیمت دیکھنے کے لیے مقامی زمین کا بھاؤ لکھیں۔ نیچے، سب کا بیک اپ لیں سارے کھیت اور تصاویر ایک فائل میں محفوظ رکھتا ہے یا نئے فون کے لیے، اور بحال کریں انہیں واپس لاتا ہے۔
+Tap this ? button any time to watch this guide again, or to practise measuring a field. It is also in Settings. Happy measuring!	یہ گائیڈ دوبارہ دیکھنے یا کھیت ناپنے کی مشق کے لیے کبھی بھی یہ ? بٹن دبائیں۔ یہ ترتیبات میں بھی ہے۔ خوشی سے ناپیں!

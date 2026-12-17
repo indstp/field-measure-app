@@ -113,6 +113,7 @@ class MainActivity : ComponentActivity() {
                             onTour = { close(); com.fieldmate.app.ui.tour.Tour.start() },
                         )
                     }
+                    com.fieldmate.app.ui.tour.MeasureLessonRing()
                     com.fieldmate.app.ui.tour.GuidedTourOverlay()
                     if (savedInstanceState == null) WelcomeOverlay()
                 }
@@ -190,6 +191,11 @@ private fun AppRoot() {
         }
         val now = nav.currentDestination?.route ?: ""
         if (if (target == Routes.MEASURE) !now.startsWith(Routes.MEASURE) else now != target) goTab(target)
+    }
+
+    // The measuring lesson happens on the map.
+    LaunchedEffect(com.fieldmate.app.ui.tour.MeasureLesson.pendingStart) {
+        if (com.fieldmate.app.ui.tour.MeasureLesson.pendingStart && !(nav.currentDestination?.route ?: "").startsWith(Routes.MEASURE)) goTab(Routes.MEASURE)
     }
 
     Scaffold(

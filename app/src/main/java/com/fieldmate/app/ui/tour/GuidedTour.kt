@@ -114,6 +114,10 @@ object Tour {
             "Tap here and type a village, town, address or coordinates. The map flies there."),
         TourStep("new", TourTab.MEASURE, "Measure a field",
             "Tap New measurement and choose Field. Then tap each corner of your land on the map, or choose Walk with GPS and walk around it. The area and perimeter show at once. Tap Save when done."),
+        TourStep("field_card", TourTab.MEASURE, "Your field's tools",
+            "Tap a saved field on the map to open its card. Photos: add pictures. Details: owner, survey number, crop and notes. Value: land price over time. Coordinates: every corner. Placemarks: number the corners or add named points. More: split, convert units, duplicate or delete."),
+        TourStep(null, TourTab.MEASURE, "Coordinates of any spot",
+            "Press and hold anywhere on the map to see that spot's coordinates in decimal, degrees and UTM. You can copy them or save the spot as a marker."),
         TourStep("gpscam", TourTab.MEASURE, "GPS camera",
             "Take photos stamped with a small map, the address, coordinates, date and time. Each photo shows as a pin on the map where it was taken."),
         TourStep("maptools", TourTab.MEASURE, "Map buttons",
@@ -123,11 +127,17 @@ object Tour {
         TourStep("import", TourTab.FILES, "Open KML files",
             "Tap here to open KML or KMZ files. Files sent to you on WhatsApp, email or Files open in FieldMate too."),
         TourStep("files_search", TourTab.FILES, "Find, share and organise",
-            "Search by name, note or tag. Press and hold a file to select it, then share it as KML, PDF, Excel and more, or move it to a folder."),
+            "Search by name, note or tag, and use the filter, folder and sort buttons at the top. Press and hold a file to select it, then share it in 14 formats such as KML, KMZ, PDF, Excel and GPX, or move, tag, duplicate or delete it."),
+        TourStep("portfolio", TourTab.FILES, "My land value",
+            "See the estimated value of all your land together, at your local price, and how it changes over time."),
         TourStep("tab_settings", TourTab.SETTINGS, "Settings",
-            "Choose your language, your area unit (acre, hectare, bigha and many more), the local land price and dark mode here."),
+            "Choose your language and a light or dark look here. Let's see what else you can change."),
+        TourStep("units", TourTab.SETTINGS, "Units of measure",
+            "Pick your area unit from 48 units (acre, hectare, bigha, katha, guntha, kanal and more) and your distance unit. Set the bigha size for your region. The area converter changes any area into every unit."),
+        TourStep("land_value", TourTab.SETTINGS, "Land price and backup",
+            "Enter your local land price to see each field's value. Further down, Back up everything saves all fields and photos in one file for safe keeping or a new phone, and Restore brings them back."),
         TourStep("help", TourTab.MEASURE, "Need help again?",
-            "Tap this ? button any time to watch this guide again. It is also in Settings. Happy measuring!"),
+            "Tap this ? button any time to watch this guide again, or to practise measuring a field. It is also in Settings. Happy measuring!"),
     )
 
     val current: TourStep? get() = steps.getOrNull(step)
@@ -241,6 +251,7 @@ fun GuidedTourOverlay() {
     }
 }
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun TourCard(step: TourStep) {
     val index = Tour.step
@@ -296,7 +307,9 @@ private fun TourCard(step: TourStep) {
                 style = MaterialTheme.typography.bodyLarge,
             )
             Spacer(Modifier.height(12.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+            androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.End), verticalArrangement = Arrangement.Center) {
+                // On the measuring step, offer a hands-on try straight away.
+                if (step.target == "new") TextButton(onClick = { MeasureLesson.request() }) { Text(tr("Try it now")) }
                 if (index > 0) TextButton(onClick = { Tour.back() }) { Text(tr("Back")) }
                 Spacer(Modifier.width(8.dp))
                 val last = index == total - 1

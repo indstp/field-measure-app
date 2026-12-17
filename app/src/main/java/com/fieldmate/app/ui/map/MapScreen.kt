@@ -100,6 +100,8 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.material.icons.automirrored.filled.HelpOutline
+import androidx.compose.material.icons.filled.School
 import androidx.compose.ui.Alignment
 import com.fieldmate.app.ui.tour.tourTarget
 import androidx.compose.ui.Modifier
@@ -151,6 +153,28 @@ fun MapScreen(shapeId: Long?) {
     val settings by app.settings.settings.collectAsStateWithLifecycle()
 
     LaunchedEffect(shapeId) { vm.focus(shapeId) }
+
+    // Hands-on measuring lesson: started from the ? menu, Settings or the tour, and moved on by what the person does.
+    val lessonPrefs = remember { context.getSharedPreferences("measure_lesson", Context.MODE_PRIVATE) }
+    val lesson = com.fieldmate.app.ui.tour.MeasureLesson
+    LaunchedEffect(lesson.pendingStart) {
+        if (!lesson.pendingStart) return@LaunchedEffect
+        lesson.pendingStart = false
+        lessonPrefs.edit().putBoolean("seen", true).apply()
+        if (!vm.state.value.editing) vm.startNew(ShapeType.AREA)
+        lesson.begin()
+    }
+    LaunchedEffect(state.points.size) { if (lesson.active) lesson.onCorners(state.points.size) }
+    var lessonPoints by remember { mutableStateOf(state.points) }
+    LaunchedEffect(state.points) {
+        if (lesson.active && lessonPoints.size == state.points.size && lessonPoints.isNotEmpty() && lessonPoints != state.points) lesson.onCornerDragged()
+        lessonPoints = state.points
+    }
+    var wasEditing by remember { mutableStateOf(state.editing) }
+    LaunchedEffect(state.editing) {
+        if (wasEditing && !state.editing) lesson.stop()
+        wasEditing = state.editing
+    }
 
     var color by remember { mutableIntStateOf(MapViewModel.COLORS[0]) }
     LaunchedEffect(state.editingShape?.id) { state.editingShape?.let { color = it.color } }
@@ -406,7 +430,22 @@ fun MapScreen(shapeId: Long?) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     SearchPill(onClick = { showSearch = true }, modifier = Modifier.weight(1f).tourTarget("search"))
                     Spacer(Modifier.width(8.dp))
-                    HelpButton(onClick = { com.fieldmate.app.ui.tour.Tour.start() }, modifier = Modifier.tourTarget("help"))
+                    Box {
+                        var helpMenu by remember { mutableStateOf(false) }
+                        HelpButton(onClick = { helpMenu = true }, modifier = Modifier.tourTarget("help"))
+                        DropdownMenu(expanded = helpMenu, onDismissRequest = { helpMenu = false }) {
+                            DropdownMenuItem(
+                                text = { Text(tr("App tour")) },
+                                leadingIcon = { Icon(Icons.AutoMirrored.Filled.HelpOutline, null) },
+                                onClick = { helpMenu = false; com.fieldmate.app.ui.tour.Tour.start() },
+                            )
+                            DropdownMenuItem(
+                                text = { Text(tr("Practice measuring a field")) },
+                                leadingIcon = { Icon(Icons.Filled.School, null) },
+                                onClick = { helpMenu = false; com.fieldmate.app.ui.tour.MeasureLesson.request() },
+                            )
+                        }
+                    }
                 }
                 ScaleBar(camera, settings.distanceUnit, Modifier.padding(start = 6.dp, top = 10.dp))
             }
@@ -460,6 +499,12 @@ fun MapScreen(shapeId: Long?) {
                 onCoordinates = { showCoords = true },
                 modifier = Modifier.align(Alignment.BottomCenter),
             )
+            if (com.fieldmate.app.ui.tour.MeasureLesson.active) {
+                com.fieldmate.app.ui.tour.MeasureLessonCard(
+                    corners = state.points.size,
+                    modifier = Modifier.align(Alignment.BottomCenter).padding(start = 12.dp, end = 12.dp, bottom = 80.dp),
+                )
+            }
         } else if (state.tool == MapTool.SPLIT) {
             SplitPanel(
                 fieldName = shapes.firstOrNull { it.id == state.selectedShapeId }?.name ?: "",
@@ -504,6 +549,7 @@ fun MapScreen(shapeId: Long?) {
                         .align(Alignment.BottomCenter)
                         .padding(12.dp)
                         .fillMaxWidth()
+                        .tourTarget("field_card")
                 ) {
                     Column(Modifier.padding(16.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -742,7 +788,11 @@ fun MapScreen(shapeId: Long?) {
                 methodFor = null
                 vm.startNew(type)
                 when (StartMethod.entries[i]) {
-                    StartMethod.TAP -> Unit
+                    StartMethod.TAP -> if (type == ShapeType.AREA && !lessonPrefs.getBoolean("seen", false)) {
+                        // The first time someone measures a field by tapping, the lesson walks them through it.
+                        lessonPrefs.edit().putBoolean("seen", true).apply()
+                        com.fieldmate.app.ui.tour.MeasureLesson.begin()
+                    }
                     StartMethod.GPS -> withLocation {
                         holder.enableLocation()
                         if (type == ShapeType.POINT) holder.goToMyLocation { p -> vm.addPoint(p) }
@@ -877,10 +927,10 @@ private fun EditTopBar(
                     maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
                 )
                 menu()
-                Button(onClick = onSave, enabled = canSave, modifier = Modifier.padding(end = 8.dp)) { Text(tr("Save")) }
+                Button(onClick = onSave, enabled = canSave, modifier = Modifier.padding(end = 8.dp).tourTarget("m_save")) { Text(tr("Save")) }
             }
             if (readout.isNotEmpty()) {
-                Text(readout, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(start = 16.dp, bottom = 2.dp))
+                Text(readout, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(start = 16.dp, bottom = 2.dp).tourTarget("m_readout"))
             }
             if (cornerInfo != null) {
                 val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
@@ -920,7 +970,7 @@ private fun EditToolbar(
     modifier: Modifier = Modifier,
 ) {
     Surface(
-        modifier.padding(12.dp),
+        modifier.padding(12.dp).tourTarget("m_toolbar"),
         shape = RoundedCornerShape(28.dp),
         tonalElevation = 3.dp,
         shadowElevation = 6.dp,

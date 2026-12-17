@@ -369,10 +369,7 @@ Every field you save is kept here, on your phone. Tap a field to open it on the 
 Open KML files	KML ফাইল খুলুন
 Tap here to open KML or KMZ files. Files sent to you on WhatsApp, email or Files open in FieldMate too.	KML বা KMZ ফাইল খুলতে এখানে ট্যাপ করুন। WhatsApp, ইমেল বা Files-এ পাঠানো ফাইলও FieldMate-এ খোলে।
 Find, share and organise	খুঁজুন, শেয়ার করুন ও সাজান
-Search by name, note or tag. Press and hold a file to select it, then share it as KML, PDF, Excel and more, or move it to a folder.	নাম, নোট বা ট্যাগ দিয়ে খুঁজুন। ফাইল বাছতে সেটি চেপে ধরুন, তারপর KML, PDF, Excel ইত্যাদিতে শেয়ার করুন, বা ফোল্ডারে সরান।
-Choose your language, your area unit (acre, hectare, bigha and many more), the local land price and dark mode here.	এখানে আপনার ভাষা, ক্ষেত্রফলের একক (একর, হেক্টর, বিঘা এবং আরও অনেক), স্থানীয় জমির দাম ও ডার্ক মোড বেছে নিন।
 Need help again?	আবার সাহায্য দরকার?
-Tap this ? button any time to watch this guide again. It is also in Settings. Happy measuring!	এই গাইড আবার দেখতে যেকোনো সময় এই ? বোতাম চাপুন। এটি সেটিংসেও আছে। আনন্দে মাপুন!
 FieldMate guide	FieldMate গাইড
 Close guide	গাইড বন্ধ করুন
 Guided tour	অ্যাপ পরিচিতি
@@ -384,3 +381,34 @@ This phone has no camera.	এই ফোনে ক্যামেরা নেই
 Flash	ফ্ল্যাশ
 Switch camera	ক্যামেরা বদলান
 Show me around	আমাকে অ্যাপটি দেখান
+Tap the first corner	প্রথম কোণে ট্যাপ করুন
+Zoom in close to your land with two fingers. Then tap the map exactly where one corner of your field is. A dot appears there.	দুই আঙুলে আপনার জমির কাছে জুম করুন। তারপর মানচিত্রে ঠিক যেখানে জমির একটি কোণ সেখানে ট্যাপ করুন। সেখানে একটি বিন্দু দেখা যাবে।
+Tap the next corners	পরের কোণগুলিতে ট্যাপ করুন
+Go around the edge in order and tap each corner. After three corners the shape fills in.	ধার বরাবর ক্রমে যান এবং প্রতিটি কোণে ট্যাপ করুন। তিনটি কোণের পর আকারটি ভরে যায়।
+Read the area	ক্ষেত্রফল দেখুন
+The area and perimeter at the top change as you add corners. Keep tapping corners until the shape covers your whole field.	কোণ যোগ করলে উপরে ক্ষেত্রফল ও পরিসীমা বদলায়। আকারটি পুরো জমি না ঢাকা পর্যন্ত কোণে ট্যাপ করতে থাকুন।
+Fix a corner	কোণ ঠিক করুন
+Drag any corner dot to the exact spot. A zoomed view helps you place it. Drag a small dot between two corners to add a new corner there. Try it now.	যেকোনো কোণের বিন্দু টেনে সঠিক জায়গায় নিন। জুম করা দৃশ্য নিখুঁতভাবে বসাতে সাহায্য করে। দুই কোণের মাঝের ছোট বিন্দু টেনে সেখানে নতুন কোণ যোগ করুন। এখনই চেষ্টা করুন।
+Undo or delete	পূর্বাবস্থায় ফেরান বা মুছুন
+Undo takes back your last change. To remove one corner, tap it, then tap the minus button. The bin removes all corners.	পূর্বাবস্থায় ফেরান আপনার শেষ পরিবর্তন ফিরিয়ে নেয়। একটি কোণ সরাতে সেটিতে ট্যাপ করুন, তারপর মাইনাস বোতাম চাপুন। ডাস্টবিন সব কোণ সরিয়ে দেয়।
+Save your field	আপনার জমি সংরক্ষণ করুন
+When the shape matches your field, tap Save and give it a name. It is kept in My files, where you can share it as KML or PDF.	আকারটি জমির সাথে মিললে সংরক্ষণ চাপুন এবং একটি নাম দিন। এটি আমার ফাইলে থাকে, যেখান থেকে KML বা PDF হিসেবে শেয়ার করতে পারেন।
+Measuring lesson	মাপার অনুশীলন
+Corners	কোণ
+End lesson	অনুশীলন বন্ধ করুন
+App tour	অ্যাপ পরিচিতি
+Practice measuring a field	জমি মাপার অনুশীলন করুন
+A hands-on lesson: tap corners, drag to fix them, undo and save.	হাতে-কলমে শিখুন: কোণে ট্যাপ করুন, টেনে ঠিক করুন, পূর্বাবস্থায় ফেরান ও সংরক্ষণ করুন।
+Try it now	এখনই চেষ্টা করুন
+Your field's tools	আপনার জমির টুল
+Tap a saved field on the map to open its card. Photos: add pictures. Details: owner, survey number, crop and notes. Value: land price over time. Coordinates: every corner. Placemarks: number the corners or add named points. More: split, convert units, duplicate or delete.	কার্ড খুলতে মানচিত্রে সংরক্ষিত জমিতে ট্যাপ করুন। ছবি: ছবি যোগ করুন। বিবরণ: মালিক, দাগ নম্বর, ফসল ও নোট। মূল্য: সময়ের সাথে জমির দাম। স্থানাঙ্ক: প্রতিটি কোণ। প্লেসমার্ক: কোণে নম্বর দিন বা নামসহ বিন্দু যোগ করুন। আরও: ভাগ করুন, একক বদলান, কপি করুন বা মুছুন।
+Coordinates of any spot	যেকোনো জায়গার স্থানাঙ্ক
+Press and hold anywhere on the map to see that spot's coordinates in decimal, degrees and UTM. You can copy them or save the spot as a marker.	সেই জায়গার স্থানাঙ্ক দশমিক, ডিগ্রি ও UTM-এ দেখতে মানচিত্রে যেকোনো জায়গায় চেপে ধরুন। আপনি সেগুলি কপি করতে বা জায়গাটিকে মার্কার হিসেবে সংরক্ষণ করতে পারেন।
+Search by name, note or tag, and use the filter, folder and sort buttons at the top. Press and hold a file to select it, then share it in 14 formats such as KML, KMZ, PDF, Excel and GPX, or move, tag, duplicate or delete it.	নাম, নোট বা ট্যাগ দিয়ে খুঁজুন, এবং উপরের ফিল্টার, ফোল্ডার ও সাজানোর বোতাম ব্যবহার করুন। ফাইল বাছতে চেপে ধরুন, তারপর KML, KMZ, PDF, Excel ও GPX-এর মতো 14টি ফরম্যাটে শেয়ার করুন, বা সরান, ট্যাগ দিন, কপি করুন বা মুছুন।
+See the estimated value of all your land together, at your local price, and how it changes over time.	আপনার সব জমির আনুমানিক মূল্য একসাথে, স্থানীয় দামে দেখুন, এবং সময়ের সাথে তা কীভাবে বদলায়।
+Choose your language and a light or dark look here. Let's see what else you can change.	এখানে আপনার ভাষা এবং হালকা বা গাঢ় রূপ বেছে নিন। চলুন দেখি আর কী বদলানো যায়।
+Units of measure	মাপের একক
+Pick your area unit from 48 units (acre, hectare, bigha, katha, guntha, kanal and more) and your distance unit. Set the bigha size for your region. The area converter changes any area into every unit.	48টি একক (একর, হেক্টর, বিঘা, কাঠা, শতক এবং আরও) থেকে ক্ষেত্রফলের একক ও দূরত্বের একক বেছে নিন। আপনার অঞ্চলের বিঘার মাপ ঠিক করুন। ক্ষেত্রফল রূপান্তরক যেকোনো ক্ষেত্রফলকে সব এককে বদলায়।
+Land price and backup	জমির দাম ও ব্যাকআপ
+Enter your local land price to see each field's value. Further down, Back up everything saves all fields and photos in one file for safe keeping or a new phone, and Restore brings them back.	প্রতিটি জমির মূল্য দেখতে স্থানীয় জমির দাম লিখুন। নিচে, সব ব্যাকআপ করুন সব জমি ও ছবি একটি ফাইলে নিরাপদে রাখে বা নতুন ফোনের জন্য, এবং পুনরুদ্ধার সেগুলি ফিরিয়ে আনে।
+Tap this ? button any time to watch this guide again, or to practise measuring a field. It is also in Settings. Happy measuring!	এই গাইড আবার দেখতে বা জমি মাপার অনুশীলন করতে যেকোনো সময় এই ? বোতাম চাপুন। এটি সেটিংসেও আছে। আনন্দে মাপুন!

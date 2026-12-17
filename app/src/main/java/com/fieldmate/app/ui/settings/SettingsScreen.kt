@@ -45,6 +45,10 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInParent
+import com.fieldmate.app.ui.tour.tourTarget
+import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.Icon
@@ -61,12 +65,23 @@ fun SettingsScreen() {
     val app = LocalContext.current.applicationContext as FieldMateApp
     val settings by app.settings.settings.collectAsStateWithLifecycle()
 
+    // The guided tour scrolls to the part of Settings it is talking about.
+    val scroll = rememberScrollState()
+    val tourSpots = remember { HashMap<String, Int>() }
+    val tourTarget = com.fieldmate.app.ui.tour.Tour.current?.target
+    androidx.compose.runtime.LaunchedEffect(tourTarget) {
+        val y = tourTarget?.let { tourSpots[it] } ?: return@LaunchedEffect
+        scroll.animateScrollTo((y - 120).coerceAtLeast(0))
+    }
+    fun Modifier.spot(id: String) = this.tourTarget(id)
+        .then(Modifier.onGloballyPositioned { tourSpots[id] = it.positionInParent().y.toInt() })
+
     Scaffold(topBar = { TopAppBar(title = { Text(tr("Settings")) }) }) { padding ->
         Column(
             Modifier
                 .padding(padding)
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scroll)
                 .padding(16.dp)
         ) {
             Section(tr("Language"))
@@ -110,6 +125,12 @@ fun SettingsScreen() {
                 leadingContent = { Icon(Icons.AutoMirrored.Filled.HelpOutline, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
                 modifier = Modifier.clickable { com.fieldmate.app.ui.tour.Tour.start() },
             )
+            ListItem(
+                headlineContent = { Text(tr("Practice measuring a field")) },
+                supportingContent = { Text(tr("A hands-on lesson: tap corners, drag to fix them, undo and save.")) },
+                leadingContent = { Icon(Icons.Filled.School, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
+                modifier = Modifier.clickable { com.fieldmate.app.ui.tour.MeasureLesson.request() },
+            )
             HorizontalDivider(Modifier.padding(vertical = 12.dp))
 
             Section(tr("Appearance"))
@@ -118,7 +139,7 @@ fun SettingsScreen() {
             }
             HorizontalDivider(Modifier.padding(vertical = 12.dp))
 
-            Section(tr("Area unit"))
+            Section(tr("Area unit"), Modifier.spot("units"))
             Text(
                 tr("Units from around the world. Tap to change."),
                 style = MaterialTheme.typography.bodySmall,
@@ -167,7 +188,7 @@ fun SettingsScreen() {
             HorizontalDivider(Modifier.padding(vertical = 12.dp))
             }
 
-            Section(tr("Land value"))
+            Section(tr("Land value"), Modifier.spot("land_value"))
             Text(
                 tr("Type a price to see an estimated value for every field (shown on the field card and in PDF reports). Leave 0 to hide it."),
                 style = MaterialTheme.typography.bodySmall,
@@ -398,8 +419,8 @@ fun CurrencyPicker(onDismiss: () -> Unit, onPick: (symbol: String, code: String)
 }
 
 @Composable
-private fun Section(title: String) {
-    Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = 4.dp))
+private fun Section(title: String, modifier: Modifier = Modifier) {
+    Text(title, style = MaterialTheme.typography.titleMedium, modifier = modifier.padding(bottom = 4.dp))
 }
 
 @Composable

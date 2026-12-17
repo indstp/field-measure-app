@@ -152,7 +152,7 @@ fun LibraryScreen(onOpenShape: (Long) -> Unit) {
                 TopAppBar(
                     title = { Text("My files (${state.totalCount})") },
                     actions = {
-                        IconButton(onClick = { showPortfolio = true }) {
+                        IconButton(onClick = { showPortfolio = true }, modifier = Modifier.tourTarget("portfolio")) {
                             Icon(Icons.AutoMirrored.Filled.TrendingUp, contentDescription = tr("My land value"))
                         }
                         IconButton(onClick = { importLauncher.launch(arrayOf("*/*")) }, modifier = Modifier.tourTarget("import")) {
