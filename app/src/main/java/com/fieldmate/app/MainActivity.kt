@@ -61,6 +61,8 @@ class MainActivity : ComponentActivity() {
                     AppRoot()
                     val prefs = remember { getSharedPreferences("intro", MODE_PRIVATE) }
                     var showIntro by remember { mutableStateOf(!prefs.getBoolean("done", false)) }
+                    // Only a brand-new install gets the tour by itself; people updating the app don't.
+                    val newUser by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(!prefs.getBoolean("done", false)) }
                     if (showIntro) com.fieldmate.app.ui.Onboarding(onDone = {
                         prefs.edit().putBoolean("done", true).apply(); showIntro = false
                     })
@@ -80,11 +82,14 @@ class MainActivity : ComponentActivity() {
                             },
                         )
                     }
-                    // The guided tour opens by itself once (after the intro), and any time from "?" or Settings.
+                    // The guided tour opens by itself only once, for a new user right after the intro. It is
+                    // marked as seen as soon as it opens, so closing it early or reopening the app never
+                    // shows it again. Anyone can still open it from the "?" button on the map or Settings.
                     val tourPrefs = remember { getSharedPreferences("tour", MODE_PRIVATE) }
                     LaunchedEffect(showIntro) {
-                        if (!showIntro && !tourPrefs.getBoolean("seen", false)) {
-                            kotlinx.coroutines.delay(if (savedInstanceState == null) 3300 else 600)
+                        if (!newUser && !tourPrefs.getBoolean("seen", false)) tourPrefs.edit().putBoolean("seen", true).apply()
+                        if (newUser && !showIntro && !tourPrefs.getBoolean("seen", false)) {
+                            kotlinx.coroutines.delay(800) // let the map settle after the intro closes
                             if ((application as FieldMateApp).pendingImport.value.isEmpty() && !com.fieldmate.app.ui.tour.Tour.active) {
                                 tourPrefs.edit().putBoolean("seen", true).apply()
                                 com.fieldmate.app.ui.tour.Tour.start()

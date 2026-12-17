@@ -9,7 +9,7 @@ Versions follow MAJOR.MINOR.PATCH. Every release bumps `appVersionCode` and `app
 - A copy of each GPS photo goes to the phone's gallery in Pictures › FieldMate (Android 10 and newer).
 - My GPS photos: see all of them, share, delete, or jump to where each one was taken. They show as round photo pins on the map (can be turned off), and tapping a pin opens the photo.
 - Backups include GPS photos.
-- Guided tour: a friendly guide walks you through the app step by step, lighting up the real buttons as it explains them: search, measuring a field, the GPS camera, map buttons, My files, opening and sharing KML files, and Settings. It opens by itself once, and any time from the new ? button next to the search bar or Settings › Guided tour. Translated into all 18 languages and fits every screen size, in portrait and landscape.
+- Guided tour: a friendly guide walks you through the app step by step, lighting up the real buttons as it explains them: search, measuring a field, the GPS camera, map buttons, My files, opening and sharing KML files, and Settings. It opens by itself only once, for new users after the first screens (never again after that, even if closed early), and any time from the new ? button next to the search bar or Settings › Guided tour. Translated into all 18 languages and fits every screen size, in portrait and landscape.
 - The GPS camera works on every phone: it fits small screens and phones with on-screen buttons, offers to turn location on when it is off, asks for precise location when only approximate is allowed, and on Android 8 and 9 asks once for storage so gallery copies are saved there too.
 
 
