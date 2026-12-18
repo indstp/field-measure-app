@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
@@ -281,8 +282,10 @@ fun LibraryScreen(onOpenShape: (Long) -> Unit) {
                     )
                 }
                 val folderNames = state.folders.associate { it.id to it.name }
+                // One ad card after the 4th field, only once there are 5 or more, never while selecting.
+                val showAd = !selecting && state.shapes.size >= 5
                 LazyColumn(Modifier.fillMaxSize()) {
-                    items(state.shapes, key = { it.id }) { shape ->
+                    itemsIndexed(state.shapes, key = { _, it -> it.id }) { index, shape ->
                         ShapeRow(
                             shape = shape,
                             folderName = shape.folderId?.let { folderNames[it] },
@@ -298,6 +301,7 @@ fun LibraryScreen(onOpenShape: (Long) -> Unit) {
                             onDelete = { dialog = LibDialog.Delete(setOf(shape.id)) },
                         )
                         HorizontalDivider()
+                        if (showAd && index == 3) com.fieldmate.app.ads.NativeAdCard()
                     }
                 }
             }

@@ -18,9 +18,16 @@ val mapsApiKey: String = localProps.getProperty("MAPS_API_KEY") ?: System.getenv
 fun secret(name: String): String? = localProps.getProperty(name) ?: System.getenv(name)
 val releaseKeystore: String? = secret("RELEASE_KEYSTORE_FILE")
 
+// AdMob. Test builds always use Google's sample IDs, so taps on our own ads never count.
+// The Play build reads the real IDs from local.properties or CI secrets (ADMOB_APP_ID,
+// ADMOB_NATIVE_ID, ADMOB_BANNER_ID, ADMOB_INTERSTITIAL_ID). Without them it shows no ads.
+val testAdmobAppId = "ca-app-pub-3940256099942544~3347511713"
+val admobAppId: String = secret("ADMOB_APP_ID")?.takeIf { it.isNotBlank() } ?: testAdmobAppId
+fun adUnit(name: String): String = secret(name)?.takeIf { it.isNotBlank() } ?: ""
+
 // App version: bump these for every release and add an entry to CHANGELOG.md.
-val appVersionCode = 8
-val appVersionName = "0.6.1"
+val appVersionCode = 9
+val appVersionName = "0.7.0"
 
 android {
     namespace = "com.fieldmate.app"
@@ -57,9 +64,17 @@ android {
     buildTypes {
         debug {
             signingConfig = signingConfigs.getByName("debug")
+            manifestPlaceholders["ADMOB_APP_ID"] = testAdmobAppId
+            buildConfigField("String", "ADMOB_NATIVE_ID", "\"ca-app-pub-3940256099942544/2247696110\"")
+            buildConfigField("String", "ADMOB_BANNER_ID", "\"ca-app-pub-3940256099942544/9214589741\"")
+            buildConfigField("String", "ADMOB_INTERSTITIAL_ID", "\"ca-app-pub-3940256099942544/1033173712\"")
         }
         release {
             signingConfigs.findByName("release")?.let { signingConfig = it }
+            manifestPlaceholders["ADMOB_APP_ID"] = admobAppId
+            buildConfigField("String", "ADMOB_NATIVE_ID", "\"${adUnit("ADMOB_NATIVE_ID")}\"")
+            buildConfigField("String", "ADMOB_BANNER_ID", "\"${adUnit("ADMOB_BANNER_ID")}\"")
+            buildConfigField("String", "ADMOB_INTERSTITIAL_ID", "\"${adUnit("ADMOB_INTERSTITIAL_ID")}\"")
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
@@ -121,6 +136,12 @@ dependencies {
     implementation("androidx.camera:camera-camera2:$cameraX")
     implementation("androidx.camera:camera-lifecycle:$cameraX")
     implementation("androidx.camera:camera-view:$cameraX")
+
+    // Ads (AdMob) with Google's consent form, and Google Play Billing for the ad-free FieldMate Pro.
+    // 25.x is built with Kotlin 2.3+ and needs a newer Kotlin than this project uses; 24.4 works with Kotlin 2.1.
+    implementation("com.google.android.gms:play-services-ads:24.4.0")
+    implementation("com.google.android.ump:user-messaging-platform:3.2.0")
+    implementation("com.android.billingclient:billing:8.3.0")
 
     testImplementation("junit:junit:4.13.2")
 }

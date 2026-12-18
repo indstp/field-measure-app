@@ -2,6 +2,8 @@
 
 package com.fieldmate.app.ui.map
 
+import com.fieldmate.app.ui.pro.findActivity
+import kotlinx.coroutines.launch
 import androidx.compose.material.icons.filled.Description
 import com.fieldmate.app.i18n.tr
 import androidx.compose.material.icons.filled.Check
@@ -140,6 +142,7 @@ private enum class StartMethod { TAP, GPS, COORDINATES }
 fun MapScreen(shapeId: Long?) {
     val context = LocalContext.current
     val app = context.applicationContext as FieldMateApp
+    val adScope = androidx.compose.runtime.rememberCoroutineScope()
     val vm: MapViewModel = viewModel(factory = viewModelFactory {
         initializer { MapViewModel(app.database.dao(), app.transfer) }
     })
@@ -934,6 +937,8 @@ fun MapScreen(shapeId: Long?) {
     }
 
     if (showSave) {
+        // Get a full-screen ad ready in the background in case this save may show one (rarely; see Ads).
+        LaunchedEffect(Unit) { com.fieldmate.app.ads.Ads.preloadAfterSave(context, app.pro.isPro.value) }
         SaveDialog(
             editingName = state.editingShape?.name,
             initialFolderId = state.editingShape?.folderId,
@@ -947,6 +952,16 @@ fun MapScreen(shapeId: Long?) {
             onSave = { name, folderId, newFolder, tags, notes, asCopy ->
                 vm.save(name, folderId, newFolder, tags, notes, color, asCopy)
                 showSave = false
+                // Saving ends any GPS walk, so the field work is done; an ad never interrupts measuring.
+                // The practice lesson never shows one.
+                if (!com.fieldmate.app.ui.tour.MeasureLesson.active && com.fieldmate.app.ui.tour.Tour.current == null) {
+                    context.findActivity()?.let { activity ->
+                        adScope.launch {
+                            kotlinx.coroutines.delay(1200) // let "Saved" show first
+                            com.fieldmate.app.ads.Ads.maybeShowAfterSave(activity, app.pro.isPro.value)
+                        }
+                    }
+                }
             },
         )
     }
