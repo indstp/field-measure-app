@@ -26,8 +26,8 @@ val admobAppId: String = secret("ADMOB_APP_ID")?.takeIf { it.isNotBlank() } ?: t
 fun adUnit(name: String): String = secret(name)?.takeIf { it.isNotBlank() } ?: ""
 
 // App version: bump these for every release and add an entry to CHANGELOG.md.
-val appVersionCode = 8
-val appVersionName = "0.6.1"
+val appVersionCode = 9
+val appVersionName = "0.7.0"
 
 android {
     namespace = "com.fieldmate.app"
