@@ -138,7 +138,8 @@ dependencies {
     implementation("androidx.camera:camera-view:$cameraX")
 
     // Ads (AdMob) with Google's consent form, and Google Play Billing for the ad-free FieldMate Pro.
-    implementation("com.google.android.gms:play-services-ads:25.6.0")
+    // 25.x is built with Kotlin 2.3+ and needs a newer Kotlin than this project uses; 24.4 works with Kotlin 2.1.
+    implementation("com.google.android.gms:play-services-ads:24.4.0")
     implementation("com.google.android.ump:user-messaging-platform:3.2.0")
     implementation("com.android.billingclient:billing:8.3.0")
 
