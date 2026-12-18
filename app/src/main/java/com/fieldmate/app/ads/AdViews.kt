@@ -1,0 +1,191 @@
+package com.fieldmate.app.ads
+
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.text.TextUtils
+import android.util.TypedValue
+import android.view.Gravity
+import android.view.ViewGroup.LayoutParams.MATCH_PARENT
+import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+import android.widget.Button
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.fieldmate.app.FieldMateApp
+import com.fieldmate.app.i18n.tr
+import com.fieldmate.app.ui.pro.ProUi
+import com.google.android.gms.ads.AdListener
+import com.google.android.gms.ads.AdLoader
+import com.google.android.gms.ads.AdRequest
+import com.google.android.gms.ads.AdSize
+import com.google.android.gms.ads.AdView
+import com.google.android.gms.ads.LoadAdError
+import com.google.android.gms.ads.nativead.NativeAd
+import com.google.android.gms.ads.nativead.NativeAdOptions
+import com.google.android.gms.ads.nativead.NativeAdView
+
+/** True when this person should see ads: no Pro, consent given and the SDK running. */
+@Composable
+fun adsOn(): Boolean {
+    val app = LocalContext.current.applicationContext as FieldMateApp
+    val pro by app.pro.isPro.collectAsStateWithLifecycle()
+    val ready by Ads.ready.collectAsStateWithLifecycle()
+    return ready && !pro
+}
+
+/** One small banner, sized to the screen width. Shows nothing until an ad has loaded. */
+@Composable
+fun BannerAd(modifier: Modifier = Modifier) {
+    if (!adsOn() || Ads.bannerId.isBlank()) return
+    val widthDp = LocalConfiguration.current.screenWidthDp
+    var loaded by remember { mutableStateOf(false) }
+    Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        AndroidView(
+            factory = { ctx ->
+                AdView(ctx).apply {
+                    adUnitId = Ads.bannerId
+                    setAdSize(AdSize.getCurrentOrientationAnchoredAdaptiveBannerSize(ctx, widthDp))
+                    adListener = object : AdListener() {
+                        override fun onAdLoaded() { loaded = true }
+                    }
+                    loadAd(AdRequest.Builder().build())
+                }
+            },
+            onRelease = { it.destroy() },
+        )
+        if (loaded) RemoveAdsLink()
+    }
+}
+
+/**
+ * One native ad drawn like a row of My files, clearly marked "Ad", with a Remove ads link.
+ * Shows nothing until an ad has loaded, so the list never jumps around an empty box.
+ */
+@Composable
+fun NativeAdCard(modifier: Modifier = Modifier) {
+    if (!adsOn() || Ads.nativeId.isBlank()) return
+    val context = LocalContext.current
+    var ad by remember { mutableStateOf<NativeAd?>(null) }
+    DisposableEffect(Unit) {
+        var disposed = false
+        AdLoader.Builder(context, Ads.nativeId)
+            .forNativeAd { loaded -> if (disposed) loaded.destroy() else ad = loaded }
+            .withAdListener(object : AdListener() {
+                override fun onAdFailedToLoad(error: LoadAdError) = Unit
+            })
+            .withNativeAdOptions(NativeAdOptions.Builder().setAdChoicesPlacement(NativeAdOptions.ADCHOICES_TOP_RIGHT).build())
+            .build()
+            .loadAd(AdRequest.Builder().build())
+        onDispose { disposed = true; ad?.destroy() }
+    }
+    val current = ad ?: return
+    val colors = MaterialTheme.colorScheme
+    val onSurface = colors.onSurface.toArgb()
+    val muted = colors.onSurfaceVariant.toArgb()
+    val badgeBg = colors.secondaryContainer.toArgb()
+    val badgeFg = colors.onSecondaryContainer.toArgb()
+    val ctaBg = colors.primary.toArgb()
+    val ctaFg = colors.onPrimary.toArgb()
+    val adLabel = tr("Ad")
+    Column(modifier.fillMaxWidth()) {
+        AndroidView(
+            modifier = Modifier.fillMaxWidth(),
+            factory = { ctx ->
+                fun dp(v: Int) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), ctx.resources.displayMetrics).toInt()
+                val view = NativeAdView(ctx)
+                val row = LinearLayout(ctx).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    setPadding(dp(16), dp(10), dp(16), dp(6))
+                }
+                val icon = ImageView(ctx).apply { layoutParams = LinearLayout.LayoutParams(dp(40), dp(40)).apply { marginEnd = dp(12) } }
+                val texts = LinearLayout(ctx).apply {
+                    orientation = LinearLayout.VERTICAL
+                    layoutParams = LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f)
+                }
+                val top = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+                val badge = TextView(ctx).apply {
+                    text = adLabel
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
+                    setTypeface(typeface, Typeface.BOLD)
+                    setTextColor(badgeFg)
+                    background = GradientDrawable().apply { setColor(badgeBg); cornerRadius = dp(4).toFloat() }
+                    setPadding(dp(6), dp(1), dp(6), dp(1))
+                    layoutParams = LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { marginEnd = dp(8) }
+                }
+                val headline = TextView(ctx).apply {
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+                    setTextColor(onSurface)
+                    maxLines = 1; ellipsize = TextUtils.TruncateAt.END
+                }
+                top.addView(badge); top.addView(headline)
+                val body = TextView(ctx).apply {
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+                    setTextColor(muted)
+                    maxLines = 2; ellipsize = TextUtils.TruncateAt.END
+                }
+                texts.addView(top); texts.addView(body)
+                val cta = Button(ctx).apply {
+                    isAllCaps = false
+                    setTextColor(ctaFg)
+                    background = GradientDrawable().apply { setColor(ctaBg); cornerRadius = dp(18).toFloat() }
+                    minHeight = dp(36); minimumHeight = dp(36)
+                    setPadding(dp(14), 0, dp(14), 0)
+                    layoutParams = LinearLayout.LayoutParams(WRAP_CONTENT, dp(36)).apply { marginStart = dp(8) }
+                }
+                row.addView(icon); row.addView(texts); row.addView(cta)
+                view.addView(row, MATCH_PARENT, WRAP_CONTENT)
+                view.iconView = icon
+                view.headlineView = headline
+                view.bodyView = body
+                view.callToActionView = cta
+                view.tag = Triple(icon, headline, Pair(body, cta))
+                view
+            },
+            update = { view ->
+                @Suppress("UNCHECKED_CAST")
+                val (icon, headline, rest) = view.tag as Triple<ImageView, TextView, Pair<TextView, Button>>
+                val (body, cta) = rest
+                headline.text = current.headline
+                body.text = current.body ?: ""
+                body.visibility = if (current.body.isNullOrBlank()) android.view.View.GONE else android.view.View.VISIBLE
+                cta.text = current.callToAction ?: ""
+                cta.visibility = if (current.callToAction.isNullOrBlank()) android.view.View.GONE else android.view.View.VISIBLE
+                icon.setImageDrawable(current.icon?.drawable)
+                icon.visibility = if (current.icon == null) android.view.View.GONE else android.view.View.VISIBLE
+                view.setNativeAd(current)
+            },
+        )
+        RemoveAdsLink(Modifier.padding(start = 8.dp))
+    }
+}
+
+@Composable
+private fun RemoveAdsLink(modifier: Modifier = Modifier) {
+    Row(modifier) {
+        TextButton(onClick = { ProUi.open() }) {
+            Text(tr("Remove ads"), style = MaterialTheme.typography.labelMedium)
+        }
+    }
+}

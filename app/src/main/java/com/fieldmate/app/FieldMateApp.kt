@@ -26,6 +26,9 @@ class FieldMateApp : Application() {
         private set
     lateinit var geoPhotos: com.fieldmate.app.data.GeoPhotoStore
         private set
+    /** FieldMate Pro (ad-free), bought through Google Play. */
+    lateinit var pro: com.fieldmate.app.billing.ProStore
+        private set
 
     /** Files waiting to be previewed on the import screen. */
     val pendingImport = MutableStateFlow<List<Uri>>(emptyList())
@@ -43,6 +46,9 @@ class FieldMateApp : Application() {
         geoPhotos = com.fieldmate.app.data.GeoPhotoStore(this)
         transfer = FileTransfer(this, database.dao(), settings, photos)
         fx = FxRates(this)
+        pro = com.fieldmate.app.billing.ProStore(this)
+        pro.start()
+        com.fieldmate.app.ads.Ads.noteFirstUse(this)
         com.fieldmate.app.i18n.I18n.init(this, settings.settings.value.language)
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             runCatching { photos.cleanUp(database.dao()) }
@@ -52,6 +58,10 @@ class FieldMateApp : Application() {
         // Language changes in Settings apply at once.
         CoroutineScope(SupervisorJob() + Dispatchers.Main).launch {
             settings.settings.collect { com.fieldmate.app.i18n.I18n.apply(it.language) }
+        }
+        // Buying Pro turns ads off at once.
+        CoroutineScope(SupervisorJob() + Dispatchers.Main).launch {
+            pro.isPro.collect { if (it) com.fieldmate.app.ads.Ads.onPro() }
         }
     }
 }

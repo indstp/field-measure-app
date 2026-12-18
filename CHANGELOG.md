@@ -3,6 +3,12 @@
 All notable changes to FieldMate are listed here. Newest first.
 Versions follow MAJOR.MINOR.PATCH. Every release bumps `appVersionCode` and `appVersionName` in `app/build.gradle.kts`.
 
+## Unreleased
+### Added
+- A few quiet ads (Google AdMob): one card in My files once you have 5 or more fields, one banner at the bottom of Settings, and a full-screen ad after saving a field at most once every 15 minutes and twice a day (never in your first 3 days or first 5 saves). No ads on the map while measuring or walking, in the GPS camera, import, sharing, the tour or when the app opens. Every tool stays free.
+- FieldMate Pro removes all ads: monthly, yearly or once for life, through Google Play. Settings › Remove ads, or the Remove ads link under an ad. Restore purchase brings it back on a new phone.
+- Google's consent form where the law needs it, and Settings › Ad privacy choices to change it.
+
 ## 0.6.1 — 2026-12-18
 ### Fixed
 - Map was blank in the Google Play build: the app now uses the Maps key from the Cloud project that allows the Play package name `com.himoralabs.fieldmate`.

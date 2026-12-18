@@ -49,6 +49,8 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
 import com.fieldmate.app.ui.tour.tourTarget
 import androidx.compose.material.icons.filled.School
+import androidx.compose.material.icons.filled.WorkspacePremium
+import com.fieldmate.app.ui.pro.findActivity
 import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.Icon
@@ -84,6 +86,18 @@ fun SettingsScreen() {
                 .verticalScroll(scroll)
                 .padding(16.dp)
         ) {
+            // FieldMate Pro: remove ads.
+            val isPro by app.pro.isPro.collectAsStateWithLifecycle()
+            ListItem(
+                headlineContent = { Text(if (isPro) tr("FieldMate Pro") else tr("Remove ads")) },
+                supportingContent = {
+                    Text(if (isPro) tr("Thank you! There are no ads in the app.") else tr("Get FieldMate Pro: no ads, and every tool stays free."))
+                },
+                leadingContent = { Icon(Icons.Filled.WorkspacePremium, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
+                modifier = Modifier.clickable { com.fieldmate.app.ui.pro.ProUi.open() },
+            )
+            HorizontalDivider(Modifier.padding(vertical = 12.dp))
+
             Section(tr("Language"))
             var pickLang by remember { mutableStateOf(false) }
             ListItem(
@@ -316,6 +330,15 @@ fun SettingsScreen() {
                     )
                 }) { Text(tr("Privacy policy")) }
             }
+            // Google's consent form asks apps to let people change their ad choices later.
+            val privacyChoices by com.fieldmate.app.ads.Ads.privacyOptionsRequired.collectAsStateWithLifecycle()
+            if (privacyChoices) {
+                TextButton(onClick = {
+                    context.findActivity()
+                        ?.let { com.fieldmate.app.ads.Ads.showPrivacyOptions(it) }
+                }) { Text(tr("Ad privacy choices")) }
+            }
+            com.fieldmate.app.ads.BannerAd(Modifier.padding(top = 16.dp))
             if (showChanges) {
                 val text = remember {
                     runCatching { context.assets.open("CHANGELOG.md").bufferedReader().readText() }

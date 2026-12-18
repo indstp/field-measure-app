@@ -1,6 +1,6 @@
 # FieldMate privacy policy
 
-_Last updated: 17 December 2026_
+_Last updated: 18 December 2026_
 
 FieldMate is a land-measuring app. This policy explains what happens to your data.
 
@@ -22,7 +22,10 @@ FieldMate is a land-measuring app. This policy explains what happens to your dat
 - Files you import are read on the phone and saved into your library.
 
 ## Advertising
-- The current version shows no ads. If ads are added later (for example Google AdMob), this policy will be updated before that release to explain what data the ad provider uses and how to control it.
+- FieldMate shows a few ads from **Google AdMob**: one card in My files, one banner at the bottom of Settings, and now and then a full-screen ad after saving a field. There are never ads on the map while you measure, in the GPS camera, or when the app opens.
+- To show and measure ads, Google may collect your device's advertising ID, IP address, approximate location (from the IP address, not GPS), and how ads are viewed and tapped, as described in [How Google uses information from apps that use its services](https://policies.google.com/technologies/partner-sites). FieldMate never sends your fields, photos or GPS location to the ad provider.
+- Where the law requires it (for example in the EU and UK), FieldMate asks for your consent with Google's consent form before any ads load. You can change your choice any time in Settings › About › Ad privacy choices. You can also reset or delete your advertising ID in your phone's settings (Settings › Google › Ads, or Settings › Privacy › Ads).
+- **FieldMate Pro** removes all ads. When you have Pro, the ad SDK is not started. Purchases go through Google Play; FieldMate never sees your payment details, only whether your Google account owns Pro.
 
 ## Children
 - FieldMate is not directed at children under 13.
