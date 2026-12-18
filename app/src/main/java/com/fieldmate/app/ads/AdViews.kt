@@ -65,7 +65,8 @@ fun BannerAd(modifier: Modifier = Modifier) {
             factory = { ctx ->
                 AdView(ctx).apply {
                     adUnitId = Ads.bannerId
-                    setAdSize(AdSize.getCurrentOrientationAnchoredAdaptiveBannerSize(ctx, widthDp))
+                    // A short banner sized to the screen width (at most 60 dp tall), so Settings stays calm.
+                    setAdSize(AdSize.getInlineAdaptiveBannerAdSize(widthDp, 60))
                     adListener = object : AdListener() {
                         override fun onAdLoaded() { loaded = true }
                     }
@@ -160,13 +161,13 @@ fun NativeAdCard(modifier: Modifier = Modifier) {
                 view.headlineView = headline
                 view.bodyView = body
                 view.callToActionView = cta
-                view.tag = Triple(icon, headline, Pair(body, cta))
                 view
             },
             update = { view ->
-                @Suppress("UNCHECKED_CAST")
-                val (icon, headline, rest) = view.tag as Triple<ImageView, TextView, Pair<TextView, Button>>
-                val (body, cta) = rest
+                val icon = view.iconView as ImageView
+                val headline = view.headlineView as TextView
+                val body = view.bodyView as TextView
+                val cta = view.callToActionView as Button
                 headline.text = current.headline
                 body.text = current.body ?: ""
                 body.visibility = if (current.body.isNullOrBlank()) android.view.View.GONE else android.view.View.VISIBLE
