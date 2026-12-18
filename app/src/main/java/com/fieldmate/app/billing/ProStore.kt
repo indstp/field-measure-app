@@ -19,9 +19,7 @@ import kotlinx.coroutines.flow.asStateFlow
 /**
  * FieldMate Pro: the ad-free upgrade, sold through Google Play.
  *
- * Play Console products:
- * - subscription [SUB_ID] with base plans "monthly" and "yearly"
- * - one-time product [LIFETIME_ID]
+ * Play Console product: subscription [SUB_ID] with base plans "monthly" and "yearly".
  *
  * [isPro] is remembered on the phone, so Pro stays ad-free without internet, and is checked
  * again with Google Play every time the app starts (this also restores it on a new phone).
@@ -29,8 +27,7 @@ import kotlinx.coroutines.flow.asStateFlow
 class ProStore(context: Context) {
     companion object {
         const val SUB_ID = "fieldmate_pro"
-        const val LIFETIME_ID = "fieldmate_pro_lifetime"
-        private val PRO_PRODUCTS = setOf(SUB_ID, LIFETIME_ID)
+        private val PRO_PRODUCTS = setOf(SUB_ID)
     }
 
     /** One thing to buy, as shown on the Pro screen. */
@@ -42,7 +39,7 @@ class ProStore(context: Context) {
         val offerToken: String?,
     )
 
-    enum class Period { MONTH, YEAR, LIFETIME }
+    enum class Period { MONTH, YEAR }
 
     private val prefs = context.getSharedPreferences("pro", Context.MODE_PRIVATE)
     private val _isPro = MutableStateFlow(prefs.getBoolean("pro", false))
@@ -82,19 +79,10 @@ class ProStore(context: Context) {
     /** Asks Google Play which Pro purchases this account owns. */
     fun refresh() {
         if (!client.isReady) return
-        val found = mutableListOf<Purchase>()
-        var answered = 0
-        var allOk = true
-        listOf(BillingClient.ProductType.SUBS, BillingClient.ProductType.INAPP).forEach { type ->
-            client.queryPurchasesAsync(QueryPurchasesParams.newBuilder().setProductType(type).build()) { result, list ->
-                synchronized(found) {
-                    if (result.responseCode == BillingClient.BillingResponseCode.OK) found += list else allOk = false
-                    answered++
-                    // Only turn Pro off when Google Play answered both questions; never on a network error.
-                    if (answered == 2 && allOk) handle(found, replaceAll = true)
-                    else if (answered == 2) found.takeIf { it.isNotEmpty() }?.let { handle(it, replaceAll = false) }
-                }
-            }
+        val params = QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.SUBS).build()
+        client.queryPurchasesAsync(params) { result, list ->
+            // Only turn Pro off when Google Play answered; never on a network error.
+            if (result.responseCode == BillingClient.BillingResponseCode.OK) handle(list, replaceAll = true)
         }
     }
 
@@ -122,37 +110,18 @@ class ProStore(context: Context) {
         val subs = QueryProductDetailsParams.newBuilder().setProductList(listOf(
             QueryProductDetailsParams.Product.newBuilder().setProductId(SUB_ID).setProductType(BillingClient.ProductType.SUBS).build()
         )).build()
-        val inapp = QueryProductDetailsParams.newBuilder().setProductList(listOf(
-            QueryProductDetailsParams.Product.newBuilder().setProductId(LIFETIME_ID).setProductType(BillingClient.ProductType.INAPP).build()
-        )).build()
-        val collected = mutableListOf<Offer>()
-        var answered = 0
-        fun done() {
-            answered++
-            if (answered == 2) _offers.value = collected.sortedBy { it.period.ordinal }
-        }
         client.queryProductDetailsAsync(subs) { result, details ->
-            synchronized(collected) {
-                if (result.responseCode == BillingClient.BillingResponseCode.OK) details.productDetailsList.forEach { d ->
-                    d.subscriptionOfferDetails.orEmpty()
-                        // The plain base plans only; no intro offers here, to keep the screen simple.
-                        .filter { it.offerId == null }
-                        .forEach { o ->
-                            val phase = o.pricingPhases.pricingPhaseList.lastOrNull() ?: return@forEach
-                            val period = if (phase.billingPeriod.contains("Y")) Period.YEAR else Period.MONTH
-                            collected += Offer(o.basePlanId, phase.formattedPrice, period, d, o.offerToken)
-                        }
-                }
-                done()
-            }
-        }
-        client.queryProductDetailsAsync(inapp) { result, details ->
-            synchronized(collected) {
-                if (result.responseCode == BillingClient.BillingResponseCode.OK) details.productDetailsList.forEach { d ->
-                    d.oneTimePurchaseOfferDetails?.let { collected += Offer(d.productId, it.formattedPrice, Period.LIFETIME, d, null) }
-                }
-                done()
-            }
+            if (result.responseCode != BillingClient.BillingResponseCode.OK) return@queryProductDetailsAsync
+            _offers.value = details.productDetailsList.flatMap { d ->
+                d.subscriptionOfferDetails.orEmpty()
+                    // The plain base plans only; no intro offers here, to keep the screen simple.
+                    .filter { it.offerId == null }
+                    .mapNotNull { o ->
+                        val phase = o.pricingPhases.pricingPhaseList.lastOrNull() ?: return@mapNotNull null
+                        val period = if (phase.billingPeriod.contains("Y")) Period.YEAR else Period.MONTH
+                        Offer(o.basePlanId, phase.formattedPrice, period, d, o.offerToken)
+                    }
+            }.sortedBy { it.period.ordinal }
         }
     }
 

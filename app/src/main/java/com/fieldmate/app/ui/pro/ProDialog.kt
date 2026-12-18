@@ -84,7 +84,6 @@ fun ProDialogHost() {
                         val label = when (offer.period) {
                             ProStore.Period.MONTH -> offer.price + " " + tr("per month")
                             ProStore.Period.YEAR -> offer.price + " " + tr("per year")
-                            ProStore.Period.LIFETIME -> offer.price + " " + tr("once, for life")
                         }
                         val buy = { context.findActivity()?.let { app.pro.buy(it, offer) }; Unit }
                         if (offer.period == ProStore.Period.YEAR) {
@@ -93,7 +92,7 @@ fun ProDialogHost() {
                             OutlinedButton(onClick = buy, modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)) { Text(label) }
                         }
                     }
-                    if (offers.any { it.period != ProStore.Period.LIFETIME }) {
+                    if (offers.isNotEmpty()) {
                         Text(
                             tr("Subscriptions renew automatically. Cancel any time in Google Play › Subscriptions."),
                             style = MaterialTheme.typography.bodySmall,
