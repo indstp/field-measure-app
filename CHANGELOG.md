@@ -3,6 +3,10 @@
 All notable changes to FieldMate are listed here. Newest first.
 Versions follow MAJOR.MINOR.PATCH. Every release bumps `appVersionCode` and `appVersionName` in `app/build.gradle.kts`.
 
+## 0.6.1 — 2026-12-18
+### Fixed
+- Map was blank in the Google Play build: the app now uses the Maps key from the Cloud project that allows the Play package name `com.himoralabs.fieldmate`.
+
 ## 0.6.0 — 2026-12-17
 ### Added
 - GPS camera with a live viewfinder: the stamp is shown over the camera view while you frame the shot, with flash, front/back camera, pinch to zoom and tap to focus. Take photos stamped with a small map, the place name and address, latitude and longitude, and the date and time with time zone, plus an optional note. The GPS position, time and address are also written inside the photo file (EXIF), so other apps can read them. Open it from the camera button on the map or Create new › GPS photo.
