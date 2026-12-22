@@ -3,6 +3,10 @@
 All notable changes to FieldMate are listed here. Newest first.
 Versions follow MAJOR.MINOR.PATCH. Every release bumps `appVersionCode` and `appVersionName` in `app/build.gradle.kts`.
 
+## 0.7.2 — 2026-12-22
+### Fixed
+- Ads now show in the Google Play build: it is built with FieldMate's own AdMob app and ad units.
+
 ## 0.7.1 — 2026-12-18
 ### Changed
 - FieldMate Pro is now monthly or yearly only; the one-time lifetime option is gone.
