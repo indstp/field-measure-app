@@ -5,7 +5,7 @@ Versions follow MAJOR.MINOR.PATCH. Every release bumps `appVersionCode` and `app
 
 ## 0.8.0 — 2026-12-23
 ### Added
-- Open a village map PDF and get the area of any plot: type its number, or tap it on the map. Each plot shows its area in your unit plus square metres, cents (decimals), acres and square feet, and its perimeter. If the map holds two sets of plots, such as red and blue lines, both answers show and you can pick one set. Save puts the plot in My files at its real place on the map. Open the PDF from the open file button, or share it to FieldMate from WhatsApp or Files.
+- Open a village map PDF and get the area of any plot: type its number, or tap it on the map. Each plot shows its area in your unit plus square metres, cents (decimals), acres and square feet, and its perimeter. If the map holds two sets of plots, such as red and blue lines, both answers show and you can pick one set. Save puts the plot in My files at its real place on the map. Open the PDF with New measurement › Open map PDF, or the Open map PDF button in My files, or share it to FieldMate from WhatsApp or Files.
 - Works with map PDFs that are drawn with lines and carry their map location, as ArcGIS makes them. Scanned pictures and PDFs without a location get a clear message instead. Areas are measured from the drawing; the official land record may differ.
 
 ## 0.7.3 — 2026-12-23

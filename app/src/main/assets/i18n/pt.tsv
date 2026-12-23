@@ -445,3 +445,5 @@ This PDF is locked with a password. Please use a copy without a password.	Este P
 This PDF has no map location inside, so FieldMate can't measure plots in it.	Este PDF não contém a localização do mapa, por isso o FieldMate não consegue medir os lotes.
 FieldMate can't find plot lines in this map PDF. It may be a scanned picture.	O FieldMate não encontrou linhas de lotes neste PDF de mapa. Pode ser uma imagem escaneada.
 This PDF is too large	Este PDF é grande demais
+Open map PDF	Abrir PDF de mapa
+Find a plot by its number and see its area	Encontre um lote pelo número e veja a área
