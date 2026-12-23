@@ -25,7 +25,7 @@ val testAdmobAppId = "ca-app-pub-3940256099942544~3347511713"
 val fieldmateAdmob = mapOf(
     "ADMOB_APP_ID" to "ca-app-pub-6116083305609886~7360514913",
     "ADMOB_BANNER_ID" to "ca-app-pub-6116083305609886/1313981314",
-    "ADMOB_NATIVE_ID" to "",
+    "ADMOB_NATIVE_ID" to "ca-app-pub-6116083305609886/5416877857",
     "ADMOB_INTERSTITIAL_ID" to "ca-app-pub-6116083305609886/4491322347",
 )
 fun adSetting(name: String): String = secret(name)?.takeIf { it.isNotBlank() } ?: fieldmateAdmob[name].orEmpty()
