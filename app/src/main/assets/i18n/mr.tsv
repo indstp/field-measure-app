@@ -425,3 +425,23 @@ Tap Undo to take back your last change, and Redo next to it to bring it back. To
 Save, or throw away	जतन करा, किंवा टाकून द्या
 Tap Save to keep this practice field, or the cross at the top left to throw it away. You're ready to measure your own land!	हे सराव शेत ठेवण्यासाठी जतन करा दाबा, किंवा टाकून देण्यासाठी वर डावीकडचा क्रॉस दाबा. आता तुम्ही तुमची जमीन मोजायला तयार आहात!
 Practice field	सराव शेत
+Map PDF	नकाशा PDF
+Plot number	प्लॉट क्रमांक
+Type a plot number, or tap a plot on the map.	प्लॉट क्रमांक लिहा, किंवा नकाशावर प्लॉटला स्पर्श करा.
+No plot with this number on this map.	या नकाशावर या क्रमांकाचा प्लॉट नाही.
+Plot	प्लॉट
+Plot without a number	क्रमांक नसलेला प्लॉट
+Measured from the map drawing. The official land record may differ.	नकाशावरील रेषांवरून मोजले आहे. अधिकृत जमीन नोंद वेगळी असू शकते.
+Show the whole map	पूर्ण नकाशा दाखवा
+Red lines	लाल रेषा
+Orange lines	नारंगी रेषा
+Yellow lines	पिवळ्या रेषा
+Green lines	हिरव्या रेषा
+Blue lines	निळ्या रेषा
+Purple lines	जांभळ्या रेषा
+Grey lines	राखाडी रेषा
+Black lines	काळ्या रेषा
+This PDF is locked with a password. Please use a copy without a password.	या PDF ला पासवर्ड आहे. कृपया पासवर्ड नसलेली प्रत वापरा.
+This PDF has no map location inside, so FieldMate can't measure plots in it.	या PDF मध्ये नकाशाचे स्थान नाही, त्यामुळे FieldMate त्यातील प्लॉट मोजू शकत नाही.
+FieldMate can't find plot lines in this map PDF. It may be a scanned picture.	FieldMate ला या नकाशा PDF मध्ये प्लॉटच्या रेषा सापडल्या नाहीत. हे स्कॅन केलेले चित्र असू शकते.
+This PDF is too large	ही PDF खूप मोठी आहे

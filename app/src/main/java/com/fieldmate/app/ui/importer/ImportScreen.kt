@@ -5,6 +5,7 @@ package com.fieldmate.app.ui.importer
 import com.fieldmate.app.i18n.tr
 
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -60,6 +61,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -107,6 +109,24 @@ fun ImportScreen(onClose: () -> Unit, onDone: () -> Unit) {
             Toast.makeText(context, (tr("Imported") + " $it item(s)"), Toast.LENGTH_SHORT).show()
             onDone()
         }
+    }
+
+    state.plotFiles.firstOrNull()?.let { file ->
+        // Once the last map is closed, only other files or problems are left to show, if any.
+        val close = {
+            if (state.plotFiles.size == 1 && state.items.isEmpty() && state.files.none { it.error != null }) onClose() else vm.closePlotFile()
+        }
+        BackHandler(onBack = close)
+        key(file) {
+            PlotMapScreen(
+                fileName = file.name, map = file.plotMap!!, settings = settings,
+                isSaved = { vm.isSaved(it, state.savedKeys) },
+                onSave = { plot -> vm.savePlot(file, plot); Toast.makeText(context, tr("Saved"), Toast.LENGTH_SHORT).show() },
+                onOpenFiles = onDone,
+                onClose = close,
+            )
+        }
+        return
     }
 
     var showAssign by remember { mutableStateOf(false) }
@@ -170,7 +190,7 @@ fun ImportScreen(onClose: () -> Unit, onDone: () -> Unit) {
                         Spacer(Modifier.width(8.dp))
                         Column {
                             Text(f.name, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(f.error ?: "", style = MaterialTheme.typography.bodySmall)
+                            Text(tr(f.error ?: ""), style = MaterialTheme.typography.bodySmall)
                         }
                     }
                 }
@@ -181,7 +201,7 @@ fun ImportScreen(onClose: () -> Unit, onDone: () -> Unit) {
                 }
                 return@Column
             }
-            val okFiles = state.files.filter { it.error == null }
+            val okFiles = state.files.filter { it.error == null && it.plotMap == null }
             Text(
                 "${state.items.size} item(s) found in ${okFiles.size} file(s)" +
                     state.items.count { it.duplicate }.let { if (it > 0) " · $it already in My files (not selected)" else "" },

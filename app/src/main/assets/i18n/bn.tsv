@@ -425,3 +425,23 @@ Tap Undo to take back your last change, and Redo next to it to bring it back. To
 Save, or throw away	সংরক্ষণ করুন, বা ফেলে দিন
 Tap Save to keep this practice field, or the cross at the top left to throw it away. You're ready to measure your own land!	এই অনুশীলনের জমি রাখতে সংরক্ষণ চাপুন, বা ফেলে দিতে উপরে বাঁয়ের ক্রস চাপুন। এবার আপনি নিজের জমি মাপতে তৈরি!
 Practice field	অনুশীলনের জমি
+Map PDF	ম্যাপ PDF
+Plot number	প্লট নম্বর
+Type a plot number, or tap a plot on the map.	প্লট নম্বর লিখুন, অথবা ম্যাপে কোনো প্লটে ট্যাপ করুন।
+No plot with this number on this map.	এই ম্যাপে এই নম্বরের কোনো প্লট নেই।
+Plot	প্লট
+Plot without a number	নম্বর ছাড়া প্লট
+Measured from the map drawing. The official land record may differ.	ম্যাপের রেখা থেকে মাপা। সরকারি জমির রেকর্ড আলাদা হতে পারে।
+Show the whole map	পুরো ম্যাপ দেখান
+Red lines	লাল রেখা
+Orange lines	কমলা রেখা
+Yellow lines	হলুদ রেখা
+Green lines	সবুজ রেখা
+Blue lines	নীল রেখা
+Purple lines	বেগুনি রেখা
+Grey lines	ধূসর রেখা
+Black lines	কালো রেখা
+This PDF is locked with a password. Please use a copy without a password.	এই PDF পাসওয়ার্ড দিয়ে লক করা। পাসওয়ার্ড ছাড়া একটি কপি ব্যবহার করুন।
+This PDF has no map location inside, so FieldMate can't measure plots in it.	এই PDF-এ ম্যাপের অবস্থান নেই, তাই FieldMate এর প্লট মাপতে পারে না।
+FieldMate can't find plot lines in this map PDF. It may be a scanned picture.	FieldMate এই ম্যাপ PDF-এ প্লটের রেখা খুঁজে পায়নি। এটি স্ক্যান করা ছবি হতে পারে।
+This PDF is too large	এই PDF খুব বড়
