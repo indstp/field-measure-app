@@ -30,6 +30,10 @@ val fieldmateAdmob = mapOf(
 )
 fun adSetting(name: String): String = secret(name)?.takeIf { it.isNotBlank() } ?: fieldmateAdmob[name].orEmpty()
 val admobAppId: String = adSetting("ADMOB_APP_ID").ifBlank { testAdmobAppId }
+if (gradle.startParameter.taskNames.any { it.contains("Release") }) {
+    val blank = listOf("ADMOB_NATIVE_ID", "ADMOB_BANNER_ID", "ADMOB_INTERSTITIAL_ID").filter { adSetting(it).isBlank() }
+    if (blank.isNotEmpty()) logger.warn("w: Play build has no AdMob ID for ${blank.joinToString()}; that ad spot stays empty.")
+}
 fun adUnit(name: String): String = adSetting(name)
 
 // App version: bump these for every release and add an entry to CHANGELOG.md.
