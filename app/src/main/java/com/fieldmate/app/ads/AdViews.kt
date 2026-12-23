@@ -11,6 +11,7 @@ import android.widget.Button
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -57,7 +58,7 @@ fun adsOn(): Boolean {
 
 /** One small banner, sized to the screen width. Shows nothing until an ad has loaded. */
 @Composable
-fun BannerAd(modifier: Modifier = Modifier) {
+fun BannerAd(modifier: Modifier = Modifier, compact: Boolean = false) {
     if (!adsOn() || Ads.bannerId.isBlank()) return
     val widthDp = LocalConfiguration.current.screenWidthDp
     var loaded by remember { mutableStateOf(false) }
@@ -76,7 +77,17 @@ fun BannerAd(modifier: Modifier = Modifier) {
             },
             onRelease = { it.destroy() },
         )
-        if (loaded) RemoveAdsLink()
+        if (loaded) {
+            if (compact) {
+                // A pinned banner keeps its Remove ads link small, so the list loses as little room as possible.
+                Text(
+                    tr("Remove ads"),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.clickable { ProUi.open() }.padding(horizontal = 12.dp, vertical = 4.dp),
+                )
+            } else RemoveAdsLink()
+        }
     }
 }
 
