@@ -3,6 +3,10 @@
 All notable changes to FieldMate are listed here. Newest first.
 Versions follow MAJOR.MINOR.PATCH. Every release bumps `appVersionCode` and `appVersionName` in `app/build.gradle.kts`.
 
+## 0.7.3 — 2026-12-23
+### Fixed
+- The ad card in My files shows the ad's picture or video the way AdMob requires.
+
 ## 0.7.2 — 2026-12-22
 ### Fixed
 - Ads now show in the Google Play build: it is built with FieldMate's own AdMob app and ad units.
