@@ -19,11 +19,22 @@ fun secret(name: String): String? = localProps.getProperty(name) ?: System.geten
 val releaseKeystore: String? = secret("RELEASE_KEYSTORE_FILE")
 
 // AdMob. Test builds always use Google's sample IDs, so taps on our own ads never count.
-// The Play build reads the real IDs from local.properties or CI secrets (ADMOB_APP_ID,
-// ADMOB_NATIVE_ID, ADMOB_BANNER_ID, ADMOB_INTERSTITIAL_ID). Without them it shows no ads.
+// The Play build uses FieldMate's own IDs below. These are not secret (they ship inside every app);
+// local.properties or CI secrets with the same names override them. A blank unit shows no ad there.
 val testAdmobAppId = "ca-app-pub-3940256099942544~3347511713"
-val admobAppId: String = secret("ADMOB_APP_ID")?.takeIf { it.isNotBlank() } ?: testAdmobAppId
-fun adUnit(name: String): String = secret(name)?.takeIf { it.isNotBlank() } ?: ""
+val fieldmateAdmob = mapOf(
+    "ADMOB_APP_ID" to "ca-app-pub-6116083305609886~7360514913",
+    "ADMOB_BANNER_ID" to "ca-app-pub-6116083305609886/1313981314",
+    "ADMOB_NATIVE_ID" to "ca-app-pub-6116083305609886/5416877857",
+    "ADMOB_INTERSTITIAL_ID" to "ca-app-pub-6116083305609886/4491322347",
+)
+fun adSetting(name: String): String = secret(name)?.takeIf { it.isNotBlank() } ?: fieldmateAdmob[name].orEmpty()
+val admobAppId: String = adSetting("ADMOB_APP_ID").ifBlank { testAdmobAppId }
+if (gradle.startParameter.taskNames.any { it.contains("Release") }) {
+    val blank = listOf("ADMOB_NATIVE_ID", "ADMOB_BANNER_ID", "ADMOB_INTERSTITIAL_ID").filter { adSetting(it).isBlank() }
+    if (blank.isNotEmpty()) logger.warn("w: Play build has no AdMob ID for ${blank.joinToString()}; that ad spot stays empty.")
+}
+fun adUnit(name: String): String = adSetting(name)
 
 // App version: bump these for every release and add an entry to CHANGELOG.md.
 val appVersionCode = 11
