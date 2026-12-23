@@ -62,6 +62,7 @@ import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material.icons.filled.Pentagon
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.PhotoCamera
+import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import com.fieldmate.app.geo.AreaUnit
 import com.fieldmate.app.geo.Money
@@ -808,6 +809,7 @@ fun MapScreen(shapeId: Long?) {
                 Triple(Icons.Filled.Straighten, tr("Distance"), tr("Measure a line or path")),
                 Triple(Icons.Filled.Place, tr("Marker"), tr("Save a single location")),
                 Triple(Icons.Filled.PhotoCamera, tr("GPS photo"), tr("Take a photo stamped with the map, address and time")),
+                Triple(Icons.Filled.PictureAsPdf, tr("Open map PDF"), tr("Find a plot by its number and see its area")),
                 Triple(Icons.Filled.FileOpen, tr("Import"), tr("Open KML or KMZ files")),
             ),
             onDismiss = { showCreate = false },
@@ -818,6 +820,7 @@ fun MapScreen(shapeId: Long?) {
                     1 -> methodFor = ShapeType.DISTANCE
                     2 -> methodFor = ShapeType.POINT
                     3 -> withLocation { showGpsCamera = true }
+                    4 -> importLauncher.launch(arrayOf("application/pdf"))
                     else -> importLauncher.launch(arrayOf("*/*"))
                 }
             },
@@ -1140,7 +1143,7 @@ private fun PickDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
-            Column {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
                 options.forEachIndexed { i, (icon, label, desc) ->
                     ListItem(
                         modifier = Modifier.clickable { onPick(i) },

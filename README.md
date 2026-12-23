@@ -67,6 +67,7 @@ where it was taken, and a copy goes to your phone's gallery.
 ### 5. Open, find and share files (KML and more)
 - Go to **My files** (bottom of the screen). Every saved field is kept here, on your phone.
 - The **open file** button at the top imports **KML**, **KMZ**, GeoJSON, GPX, zipped Shapefile, CSV and WKT, with a preview first.
+  Tap **Open map PDF** in My files or under **New measurement** (a village map drawn with lines and its location inside) to type a plot number or tap a plot and see its area.
   Files sent to you on WhatsApp, email or Files open in FieldMate too.
 - **Search** by name, note or tag. Use **Filter** (type, folders, tags, notes, dates, area and length), **Folders** and **Sort** at the top.
 - **Press and hold** a file to select it (or several), then **share** it in 14 formats: KML, KMZ, GeoJSON, Shapefile, CSV,

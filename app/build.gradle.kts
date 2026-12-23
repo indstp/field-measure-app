@@ -37,8 +37,8 @@ if (gradle.startParameter.taskNames.any { it.contains("Release") }) {
 fun adUnit(name: String): String = adSetting(name)
 
 // App version: bump these for every release and add an entry to CHANGELOG.md.
-val appVersionCode = 12
-val appVersionName = "0.7.3"
+val appVersionCode = 13
+val appVersionName = "0.8.0"
 
 android {
     namespace = "com.fieldmate.app"

@@ -425,3 +425,25 @@ Tap Undo to take back your last change, and Redo next to it to bring it back. To
 Save, or throw away	ସଞ୍ଚୟ କରନ୍ତୁ, କିମ୍ବା ଫିଙ୍ଗିଦିଅନ୍ତୁ
 Tap Save to keep this practice field, or the cross at the top left to throw it away. You're ready to measure your own land!	ଏହି ଅଭ୍ୟାସ ଜମି ରଖିବାକୁ ସଞ୍ଚୟ କରନ୍ତୁ ଦବାନ୍ତୁ, କିମ୍ବା ଫିଙ୍ଗିବାକୁ ଉପର ବାମର କ୍ରସ୍ ଦବାନ୍ତୁ। ଏବେ ଆପଣ ନିଜ ଜମି ମାପିବାକୁ ପ୍ରସ୍ତୁତ!
 Practice field	ଅଭ୍ୟାସ ଜମି
+Map PDF	ମାନଚିତ୍ର PDF
+Plot number	ପ୍ଲଟ ନମ୍ବର
+Type a plot number, or tap a plot on the map.	ପ୍ଲଟ ନମ୍ବର ଲେଖନ୍ତୁ, କିମ୍ବା ମାନଚିତ୍ରରେ ଏକ ପ୍ଲଟକୁ ଛୁଅନ୍ତୁ।
+No plot with this number on this map.	ଏହି ମାନଚିତ୍ରରେ ଏହି ନମ୍ବରର କୌଣସି ପ୍ଲଟ ନାହିଁ।
+Plot	ପ୍ଲଟ
+Plot without a number	ବିନା ନମ୍ବରର ପ୍ଲଟ
+Measured from the map drawing. The official land record may differ.	ମାନଚିତ୍ରର ରେଖାରୁ ମପାଯାଇଛି। ସରକାରୀ ଜମି ରେକର୍ଡ ଅଲଗା ହୋଇପାରେ।
+Show the whole map	ପୂରା ମାନଚିତ୍ର ଦେଖାନ୍ତୁ
+Red lines	ନାଲି ରେଖା
+Orange lines	କମଳା ରେଖା
+Yellow lines	ହଳଦିଆ ରେଖା
+Green lines	ସବୁଜ ରେଖା
+Blue lines	ନୀଳ ରେଖା
+Purple lines	ବାଇଗଣୀ ରେଖା
+Grey lines	ଧୂସର ରେଖା
+Black lines	କଳା ରେଖା
+This PDF is locked with a password. Please use a copy without a password.	ଏହି PDF ପାସୱାର୍ଡରେ ଲକ୍ ଅଛି। ଦୟାକରି ପାସୱାର୍ଡ ନଥିବା କପି ବ୍ୟବହାର କରନ୍ତୁ।
+This PDF has no map location inside, so FieldMate can't measure plots in it.	ଏହି PDF ରେ ମାନଚିତ୍ରର ଅବସ୍ଥାନ ନାହିଁ, ତେଣୁ FieldMate ଏହାର ପ୍ଲଟ ମାପିପାରିବ ନାହିଁ।
+FieldMate can't find plot lines in this map PDF. It may be a scanned picture.	FieldMate ଏହି ମାନଚିତ୍ର PDF ରେ ପ୍ଲଟର ରେଖା ପାଇଲା ନାହିଁ। ଏହା ସ୍କାନ୍ ହୋଇଥିବା ଛବି ହୋଇପାରେ।
+This PDF is too large	ଏହି PDF ବହୁତ ବଡ଼
+Open map PDF	ମାନଚିତ୍ର PDF ଖୋଲନ୍ତୁ
+Find a plot by its number and see its area	ନମ୍ବରରେ ପ୍ଲଟ ଖୋଜନ୍ତୁ ଓ ତାହାର କ୍ଷେତ୍ରଫଳ ଦେଖନ୍ତୁ
