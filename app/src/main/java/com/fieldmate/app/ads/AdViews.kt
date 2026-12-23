@@ -44,6 +44,7 @@ import com.google.android.gms.ads.LoadAdError
 import com.google.android.gms.ads.nativead.NativeAd
 import com.google.android.gms.ads.nativead.NativeAdOptions
 import com.google.android.gms.ads.nativead.NativeAdView
+import com.google.android.gms.ads.nativead.MediaView
 
 /** True when this person should see ads: no Pro, consent given and the SDK running. */
 @Composable
@@ -95,7 +96,13 @@ fun NativeAdCard(modifier: Modifier = Modifier) {
             .withAdListener(object : AdListener() {
                 override fun onAdFailedToLoad(error: LoadAdError) = Unit
             })
-            .withNativeAdOptions(NativeAdOptions.Builder().setAdChoicesPlacement(NativeAdOptions.ADCHOICES_TOP_RIGHT).build())
+            .withNativeAdOptions(
+                NativeAdOptions.Builder()
+                    .setAdChoicesPlacement(NativeAdOptions.ADCHOICES_TOP_RIGHT)
+                    // Wide pictures and videos suit a card under the list row best.
+                    .setMediaAspectRatio(NativeAdOptions.NATIVE_MEDIA_ASPECT_RATIO_LANDSCAPE)
+                    .build()
+            )
             .build()
             .loadAd(AdRequest.Builder().build())
         onDispose { disposed = true; ad?.destroy() }
@@ -156,7 +163,18 @@ fun NativeAdCard(modifier: Modifier = Modifier) {
                     layoutParams = LinearLayout.LayoutParams(WRAP_CONTENT, dp(36)).apply { marginStart = dp(8) }
                 }
                 row.addView(icon); row.addView(texts); row.addView(cta)
-                view.addView(row, MATCH_PARENT, WRAP_CONTENT)
+                // AdMob requires the ad's main picture or video to be shown in a MediaView.
+                val media = MediaView(ctx).apply {
+                    layoutParams = LinearLayout.LayoutParams(MATCH_PARENT, dp(180)).apply {
+                        setMargins(dp(16), dp(4), dp(16), dp(6))
+                    }
+                    setImageScaleType(ImageView.ScaleType.CENTER_CROP)
+                }
+                val column = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+                column.addView(row, MATCH_PARENT, WRAP_CONTENT)
+                column.addView(media)
+                view.addView(column, MATCH_PARENT, WRAP_CONTENT)
+                view.mediaView = media
                 view.iconView = icon
                 view.headlineView = headline
                 view.bodyView = body
@@ -175,6 +193,17 @@ fun NativeAdCard(modifier: Modifier = Modifier) {
                 cta.visibility = if (current.callToAction.isNullOrBlank()) android.view.View.GONE else android.view.View.VISIBLE
                 icon.setImageDrawable(current.icon?.drawable)
                 icon.visibility = if (current.icon == null) android.view.View.GONE else android.view.View.VISIBLE
+                view.mediaView?.let { media ->
+                    val content = current.mediaContent
+                    media.visibility = if (content == null) android.view.View.GONE else android.view.View.VISIBLE
+                    // Keep the picture's own shape, at most 180 dp tall, so the card stays small.
+                    val ratio = content?.aspectRatio ?: 0f
+                    val width = view.width.takeIf { it > 0 } ?: view.resources.displayMetrics.widthPixels
+                    val maxH = (180 * view.resources.displayMetrics.density).toInt()
+                    media.layoutParams = media.layoutParams.apply {
+                        height = if (ratio > 0f) minOf(maxH, (width / ratio).toInt()) else maxH
+                    }
+                }
                 view.setNativeAd(current)
             },
         )
