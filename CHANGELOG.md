@@ -6,6 +6,9 @@ Versions follow MAJOR.MINOR.PATCH. Every release bumps `appVersionCode` and `app
 ## 0.8.1 — 2026-12-27
 ### Changed
 - Builds for Google Play testing tracks can now show only Google's test ads, so testers never see or tap real ads. The production release keeps FieldMate's own ads exactly as before.
+### Fixed
+- The ad at the bottom of Settings now fits inside the screen's margins; its right edge was cut off.
+- My files: when the ad card does not load, the app asks for it again a few times instead of leaving it out until you come back to the screen.
 
 ## 0.8.0 — 2026-12-23
 ### Added
