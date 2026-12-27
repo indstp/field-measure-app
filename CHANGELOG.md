@@ -3,7 +3,7 @@
 All notable changes to FieldMate are listed here. Newest first.
 Versions follow MAJOR.MINOR.PATCH. Every release bumps `appVersionCode` and `appVersionName` in `app/build.gradle.kts`.
 
-## 0.8.1 — 2026-12-23
+## 0.8.2 — 2026-12-23
 ### Changed
 - My files shows one small banner at the bottom, above the tabs (hidden while selecting files). FieldMate Pro removes it.
 
