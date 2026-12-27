@@ -22,6 +22,11 @@ val releaseKeystore: String? = secret("RELEASE_KEYSTORE_FILE")
 // The Play build uses FieldMate's own IDs below. These are not secret (they ship inside every app);
 // local.properties or CI secrets with the same names override them. A blank unit shows no ad there.
 val testAdmobAppId = "ca-app-pub-3940256099942544~3347511713"
+val testAdmobUnits = mapOf(
+    "ADMOB_NATIVE_ID" to "ca-app-pub-3940256099942544/2247696110",
+    "ADMOB_BANNER_ID" to "ca-app-pub-3940256099942544/9214589741",
+    "ADMOB_INTERSTITIAL_ID" to "ca-app-pub-3940256099942544/1033173712",
+)
 val fieldmateAdmob = mapOf(
     "ADMOB_APP_ID" to "ca-app-pub-6116083305609886~7360514913",
     "ADMOB_BANNER_ID" to "ca-app-pub-6116083305609886/1313981314",
@@ -30,15 +35,31 @@ val fieldmateAdmob = mapOf(
 )
 fun adSetting(name: String): String = secret(name)?.takeIf { it.isNotBlank() } ?: fieldmateAdmob[name].orEmpty()
 val admobAppId: String = adSetting("ADMOB_APP_ID").ifBlank { testAdmobAppId }
-if (gradle.startParameter.taskNames.any { it.contains("Release") }) {
+
+// Tester build: a Play-signed release build for the internal or closed testing track that shows
+// only Google's test ads, so testers' views and taps never count as real ad traffic.
+// Turn it on with `-PtesterBuild=true`, or TESTER_BUILD=true in local.properties or the environment.
+// Never promote a tester build to production: build production again without the flag.
+// Its version name ends in "-testads" so it is easy to tell apart in Play Console.
+val testerBuild: Boolean = listOf(
+    findProperty("testerBuild")?.toString(),
+    secret("TESTER_BUILD"),
+).any { it?.trim().equals("true", ignoreCase = true) }
+
+val releaseTask = gradle.startParameter.taskNames.any { it.contains("Release") }
+if (releaseTask && testerBuild) {
+    logger.warn("w: TESTER BUILD: this release build shows Google's test ads only. Upload it to a testing track, never to production.")
+} else if (releaseTask) {
     val blank = listOf("ADMOB_NATIVE_ID", "ADMOB_BANNER_ID", "ADMOB_INTERSTITIAL_ID").filter { adSetting(it).isBlank() }
     if (blank.isNotEmpty()) logger.warn("w: Play build has no AdMob ID for ${blank.joinToString()}; that ad spot stays empty.")
 }
 fun adUnit(name: String): String = adSetting(name)
+fun releaseAdUnit(name: String): String = if (testerBuild) testAdmobUnits.getValue(name) else adUnit(name)
+val releaseAdmobAppId: String = if (testerBuild) testAdmobAppId else admobAppId
 
 // App version: bump these for every release and add an entry to CHANGELOG.md.
-val appVersionCode = 13
-val appVersionName = "0.8.0"
+val appVersionCode = 14
+val appVersionName = "0.8.1"
 
 android {
     namespace = "com.fieldmate.app"
@@ -76,16 +97,17 @@ android {
         debug {
             signingConfig = signingConfigs.getByName("debug")
             manifestPlaceholders["ADMOB_APP_ID"] = testAdmobAppId
-            buildConfigField("String", "ADMOB_NATIVE_ID", "\"ca-app-pub-3940256099942544/2247696110\"")
-            buildConfigField("String", "ADMOB_BANNER_ID", "\"ca-app-pub-3940256099942544/9214589741\"")
-            buildConfigField("String", "ADMOB_INTERSTITIAL_ID", "\"ca-app-pub-3940256099942544/1033173712\"")
+            buildConfigField("String", "ADMOB_NATIVE_ID", "\"${testAdmobUnits.getValue("ADMOB_NATIVE_ID")}\"")
+            buildConfigField("String", "ADMOB_BANNER_ID", "\"${testAdmobUnits.getValue("ADMOB_BANNER_ID")}\"")
+            buildConfigField("String", "ADMOB_INTERSTITIAL_ID", "\"${testAdmobUnits.getValue("ADMOB_INTERSTITIAL_ID")}\"")
         }
         release {
             signingConfigs.findByName("release")?.let { signingConfig = it }
-            manifestPlaceholders["ADMOB_APP_ID"] = admobAppId
-            buildConfigField("String", "ADMOB_NATIVE_ID", "\"${adUnit("ADMOB_NATIVE_ID")}\"")
-            buildConfigField("String", "ADMOB_BANNER_ID", "\"${adUnit("ADMOB_BANNER_ID")}\"")
-            buildConfigField("String", "ADMOB_INTERSTITIAL_ID", "\"${adUnit("ADMOB_INTERSTITIAL_ID")}\"")
+            if (testerBuild) versionNameSuffix = "-testads"
+            manifestPlaceholders["ADMOB_APP_ID"] = releaseAdmobAppId
+            buildConfigField("String", "ADMOB_NATIVE_ID", "\"${releaseAdUnit("ADMOB_NATIVE_ID")}\"")
+            buildConfigField("String", "ADMOB_BANNER_ID", "\"${releaseAdUnit("ADMOB_BANNER_ID")}\"")
+            buildConfigField("String", "ADMOB_INTERSTITIAL_ID", "\"${releaseAdUnit("ADMOB_INTERSTITIAL_ID")}\"")
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }

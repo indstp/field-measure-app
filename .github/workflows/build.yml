@@ -6,6 +6,11 @@ on:
     branches: ["**"]
   pull_request:
   workflow_dispatch:
+    inputs:
+      tester_build:
+        description: "Tester build: Play bundle with Google's test ads only, for testing tracks. Never upload it to production."
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -61,6 +66,8 @@ jobs:
           ADMOB_NATIVE_ID: ${{ secrets.ADMOB_NATIVE_ID }}
           ADMOB_BANNER_ID: ${{ secrets.ADMOB_BANNER_ID }}
           ADMOB_INTERSTITIAL_ID: ${{ secrets.ADMOB_INTERSTITIAL_ID }}
+          # Tester build: test ads only (see docs/RELEASING.md). Off unless chosen when running the workflow.
+          TESTER_BUILD: ${{ github.event_name == 'workflow_dispatch' && inputs.tester_build && 'true' || 'false' }}
         if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
         run: |
           if [ -z "$RELEASE_KEYSTORE_BASE64" ]; then
@@ -76,7 +83,7 @@ jobs:
         if: steps.release.outputs.built == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: FieldMate-release-aab
+          name: ${{ github.event_name == 'workflow_dispatch' && inputs.tester_build && 'FieldMate-tester-testads-aab' || 'FieldMate-release-aab' }}
           path: app/build/outputs/bundle/release/app-release.aab
 
       # For a version tag (v1.2.3), attach the signed Play Store bundle and a signed APK to that GitHub release.

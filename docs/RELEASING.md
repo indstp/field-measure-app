@@ -23,6 +23,15 @@
 2. In Play Console, create the app, complete the store listing (suggested title "FieldMate: Area Measure & KML", short description "Your field companion: measure land, mark corners and manage KML files."), content rating, data safety form (location is used on device only, no data collected by the developer) and the privacy policy link (`PRIVACY.md` on GitHub).
 3. Upload the `.aab` to the **Internal testing** track first, then Closed testing, then Production. New personal developer accounts must run a closed test with at least 12 testers for 14 days before production.
 
+## Tester builds (test ads only)
+Builds for the internal or closed testing track should show only Google's test ads, so testers never see or tap FieldMate's real ads (AdMob can count those as invalid traffic).
+
+- **On a computer:** `./gradlew bundleRelease -PtesterBuild=true`, or put `TESTER_BUILD=true` in `local.properties` while you build it (remove it again afterwards). The bundle is `app/build/outputs/bundle/release/app-release.aab`, and Gradle prints a `TESTER BUILD` warning.
+- **On GitHub Actions:** run the **Build APK** workflow manually and tick **Tester build**. The bundle is attached to the run as `FieldMate-tester-testads-aab`.
+- Its version name ends in `-testads` (for example `0.8.1-testads`), so you can tell it apart in Play Console.
+- **Never promote a tester build to production.** For production, build again without the flag (plain `./gradlew bundleRelease`, or a version tag) with a higher `appVersionCode`. That build uses FieldMate's real AdMob IDs.
+- Debug builds always use test ads, with or without the flag.
+
 ## Platform requirements
 - New apps and updates must target the Android API level Google Play requires (API 36 from 31 August 2026). `compileSdk`/`targetSdk` are 36.
 - New personal developer accounts need a closed test with at least 12 testers opted in for 14 days in a row before production.
