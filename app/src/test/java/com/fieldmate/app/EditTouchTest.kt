@@ -1,6 +1,7 @@
 package com.fieldmate.app
 
 import com.fieldmate.app.ui.map.EditTouch
+import com.fieldmate.app.ui.map.TapSensitivity
 import com.fieldmate.app.ui.map.EditTouch.Grab
 import com.fieldmate.app.ui.map.EditTouch.Spot
 import com.fieldmate.app.ui.map.EditTouch.Tap
@@ -37,6 +38,20 @@ class EditTouchTest {
     fun tapOnADotPicksTheNearestOne() {
         assertEquals(Tap.Pick(0), tap(108f, 100f, corner))
         assertEquals(Tap.Pick(1), tap(112f, 100f, listOf(at(100f, 100f), at(118f, 100f))))
+    }
+
+    @Test
+    fun sensitivityDecidesHowNearATapAddsACorner() {
+        fun at(level: TapSensitivity, dp: Float): Tap {
+            touch.sensitivity = level
+            return tap(100f + dp, 100f, corner)
+        }
+        assertEquals(Tap.Pick(0), at(TapSensitivity.HIGH, 6f))
+        assertEquals(Tap.Add, at(TapSensitivity.HIGH, 11f))
+        assertEquals(Tap.Pick(0), at(TapSensitivity.NORMAL, 11f))
+        assertEquals(Tap.Add, at(TapSensitivity.NORMAL, 20f))
+        assertEquals(Tap.Pick(0), at(TapSensitivity.LOW, 20f))
+        assertEquals(Tap.Add, at(TapSensitivity.LOW, 30f))
     }
 
     @Test

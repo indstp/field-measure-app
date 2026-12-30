@@ -448,3 +448,10 @@ This PDF is too large	இந்த PDF மிகப் பெரியது
 Open map PDF	வரைபட PDF-ஐத் திற
 Find a plot by its number and see its area	எண்ணால் மனையைத் தேடி அதன் பரப்பளவைப் பாருங்கள்
 You tapped a corner. To add a new corner this close, zoom in first.	நீங்கள் ஒரு மூலையைத் தட்டினீர்கள். இவ்வளவு அருகில் புதிய மூலை சேர்க்க முதலில் பெரிதாக்கவும்.
+Touch sensitivity	தொடு உணர்திறன்
+High	அதிகம்
+Normal	இயல்பு
+Low	குறைவு
+Tap very close to a corner to add a new one	புதிய மூலை சேர்க்க ஒரு மூலைக்கு மிக அருகில் தட்டவும்
+Tap beside a corner to add a new one	புதிய மூலை சேர்க்க ஒரு மூலையின் பக்கத்தில் தட்டவும்
+Taps near a corner pick that corner. Fewer corners added by mistake	மூலைக்கு அருகில் தட்டினால் அந்த மூலையே தேர்வாகும். தவறுதலாக குறைவான மூலைகள் சேரும்

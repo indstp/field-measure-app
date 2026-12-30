@@ -798,6 +798,7 @@ class MapController(private val context: Context) {
 
     // ---- Touch handling for dragging ----
     private val touch = EditTouch(density)
+    var tapSensitivity: TapSensitivity by touch::sensitivity
     private var grab: EditTouch.Grab? = null
     private var dragIndex = -1
     private var dragStarted = false

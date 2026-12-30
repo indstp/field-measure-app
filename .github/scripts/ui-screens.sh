@@ -77,6 +77,27 @@ x=$((x + $(px 48))); y=$((y + $(px 48))); tap_adds on_handle $x $y 1
 tap_adds same_corner $((x + $(px 4))) $y 0
 if screen_text | grep -q "zoom in first"; then echo "PASS zoom hint shown"; else echo "FAIL zoom hint not shown"; fail=1; fi
 
+# Touch sensitivity, picked from the measuring screen. 11dp from a corner: High adds, Normal picks. 20dp: Low picks.
+restart_lesson() { adb shell am force-stop $PKG; adb shell am start -n $PKG/com.fieldmate.app.MainActivity --ei demo_lesson_step 1; sleep 14; }
+centre_of_text() { screen_text | tr '>' '\n' | grep " text=\"$1\"" | head -1 | sed -E 's/.*bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]".*/\1 \2 \3 \4/' | awk '{print int(($1+$3)/2), int(($2+$4)/2)}'; }
+pick_level() {
+  local xy; xy=$(centre_of "Touch sensitivity"); [ -n "$xy" ] && adb shell input tap $xy; sleep 2
+  adb exec-out screencap -p > "shots/level_menu_$1.png"
+  xy=$(centre_of_text "$1"); if [ -n "$xy" ]; then adb shell input tap $xy; else echo "FAIL level $1 not in the menu"; fail=1; fi
+  sleep 2
+}
+restart_lesson
+x=300; y=1100
+tap_adds level_start $x $y 1
+tap_adds normal_11dp $((x - $(px 11))) $y 0
+pick_level High
+x=$((x - $(px 11))); tap_adds high_11dp $x $y 1
+restart_lesson
+x=300; tap_adds level_restart $x $y 1
+x=$((x - $(px 11))); tap_adds high_remembered $x $y 1
+pick_level Low
+tap_adds low_20dp $((x - $(px 20))) $y 0
+
 adb shell am force-stop $PKG
 adb shell am start -n $PKG/com.fieldmate.app.MainActivity --ei demo_lesson_step 5
 sleep 14

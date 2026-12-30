@@ -6,6 +6,7 @@ import com.fieldmate.app.geo.DistanceUnit
 import com.fieldmate.app.geo.Money
 import com.fieldmate.app.geo.Units
 import com.fieldmate.app.ui.map.MapLayer
+import com.fieldmate.app.ui.map.TapSensitivity
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -27,6 +28,8 @@ data class UserSettings(
     val theme: ThemeMode = ThemeMode.SYSTEM,
     /** App language code ("hi", "es", …), or "" to follow the phone. */
     val language: String = "",
+    /** How near a corner a tap still adds a new corner while measuring. */
+    val tapSensitivity: TapSensitivity = TapSensitivity.NORMAL,
 )
 
 enum class ThemeMode(val label: String) { SYSTEM("Same as phone"), LIGHT("Light"), DARK("Dark") }
@@ -53,6 +56,7 @@ class SettingsStore(context: Context) {
             ?: prefs.getString("currency", null)?.let { Money.codeFor(it) } ?: Money.defaultCode(),
         theme = runCatching { ThemeMode.valueOf(prefs.getString("theme", null)!!) }.getOrDefault(ThemeMode.SYSTEM),
         language = prefs.getString("language", "") ?: "",
+        tapSensitivity = runCatching { TapSensitivity.valueOf(prefs.getString("tapSensitivity", null)!!) }.getOrDefault(TapSensitivity.NORMAL),
     )
 
     fun update(transform: (UserSettings) -> UserSettings) {
@@ -69,6 +73,7 @@ class SettingsStore(context: Context) {
             .putString("currencyCode", next.currencyCode)
             .putString("theme", next.theme.name)
             .putString("language", next.language)
+            .putString("tapSensitivity", next.tapSensitivity.name)
             .apply()
         _settings.value = next
     }

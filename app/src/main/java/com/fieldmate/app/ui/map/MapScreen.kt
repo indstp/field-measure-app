@@ -50,6 +50,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material.icons.filled.CropFree
@@ -382,6 +383,7 @@ fun MapScreen(shapeId: Long?) {
                 holder.onGeoPhotoTap = { id -> viewingGeo = geoPhotos.firstOrNull { it.id == id } }
                 holder.renderGeoPhotos(if (pinsOnMap && !state.editing && state.tool == MapTool.NONE) geoPins else emptyList())
                 holder.onPlacemarkMoved = { id, p -> vm.movePlacemark(id, p) }
+                holder.tapSensitivity = settings.tapSensitivity
                 holder.moveMode = state.tool == MapTool.MOVE
                 val practicing = com.fieldmate.app.ui.tour.MeasureLesson.practice && com.fieldmate.app.ui.tour.MeasureLesson.active && state.editing
                 holder.renderPractice(
@@ -458,6 +460,11 @@ fun MapScreen(shapeId: Long?) {
                     (tr("Corner") + " ${state.selectedVertex + 1}: ") + com.fieldmate.app.geo.CoordFormat.decimal(it)
                 },
                 menu = {
+                    // A marker has one spot, so there are no corners to tap apart.
+                    if (state.mode != ShapeType.POINT) TapSensitivityButton(settings.tapSensitivity) { v ->
+                        closeTap = null
+                        app.settings.update { it.copy(tapSensitivity = v) }
+                    }
                     var open by remember { mutableStateOf(false) }
                     Box {
                         IconButton(onClick = { open = true }) { Icon(Icons.Filled.MoreVert, tr("Tools")) }
@@ -1025,6 +1032,38 @@ private fun EditTopBar(
                     style = MaterialTheme.typography.bodySmall,
                     color = if (hintIsAlert) Color(0xFFC62828) else MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 6.dp),
+                )
+            }
+        }
+    }
+}
+
+/** Lets the user choose, while measuring, how close to a corner a tap may add a new one. */
+@Composable
+private fun TapSensitivityButton(current: TapSensitivity, onPick: (TapSensitivity) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { open = true }) { Icon(Icons.Filled.TouchApp, tr("Touch sensitivity")) }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            Text(
+                tr("Touch sensitivity"),
+                style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            )
+            TapSensitivity.entries.forEach { s ->
+                DropdownMenuItem(
+                    text = {
+                        Column(Modifier.padding(vertical = 4.dp)) {
+                            Text(tr(s.label))
+                            Text(
+                                tr(s.detail),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    },
+                    trailingIcon = { if (s == current) Icon(Icons.Filled.Check, tr("Selected")) },
+                    onClick = { open = false; onPick(s) },
                 )
             }
         }

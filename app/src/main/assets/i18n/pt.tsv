@@ -448,3 +448,10 @@ This PDF is too large	Este PDF é grande demais
 Open map PDF	Abrir PDF de mapa
 Find a plot by its number and see its area	Encontre um lote pelo número e veja a área
 You tapped a corner. To add a new corner this close, zoom in first.	Você tocou em um canto. Para adicionar outro tão perto, aproxime o mapa primeiro.
+Touch sensitivity	Sensibilidade do toque
+High	Alta
+Normal	Normal
+Low	Baixa
+Tap very close to a corner to add a new one	Toque bem perto de um canto para adicionar outro
+Tap beside a corner to add a new one	Toque ao lado de um canto para adicionar outro
+Taps near a corner pick that corner. Fewer corners added by mistake	Tocar perto de um canto seleciona esse canto. Menos cantos adicionados por engano

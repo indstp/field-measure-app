@@ -448,3 +448,10 @@ This PDF is too large	Ce PDF est trop volumineux
 Open map PDF	Ouvrir une carte PDF
 Find a plot by its number and see its area	Trouvez une parcelle par son numéro et voyez sa surface
 You tapped a corner. To add a new corner this close, zoom in first.	Vous avez touché un coin. Pour en ajouter un autre aussi près, zoomez d'abord.
+Touch sensitivity	Sensibilité tactile
+High	Élevée
+Normal	Normale
+Low	Faible
+Tap very close to a corner to add a new one	Touchez tout près d'un coin pour en ajouter un autre
+Tap beside a corner to add a new one	Touchez à côté d'un coin pour en ajouter un autre
+Taps near a corner pick that corner. Fewer corners added by mistake	Toucher près d'un coin le sélectionne. Moins de coins ajoutés par erreur

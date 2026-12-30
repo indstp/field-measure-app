@@ -3,12 +3,25 @@ package com.fieldmate.app.ui.map
 import kotlin.math.hypot
 
 /**
+ * How near a corner a tap may land and still add a new one, chosen by the user.
+ * [dot] is the distance in dp within which a tap picks the corner instead.
+ */
+enum class TapSensitivity(val label: String, val detail: String, val dot: Float) {
+    HIGH("High", "Tap very close to a corner to add a new one", 8f),
+    /** The size of a drawn corner dot. */
+    NORMAL("Normal", "Tap beside a corner to add a new one", 14f),
+    LOW("Low", "Taps near a corner pick that corner. Fewer corners added by mistake", 28f),
+}
+
+/**
  * Decides what a finger on the map means while a shape is being edited. Distances are in dp-scaled pixels.
  *
- * Grabbing is generous, so a corner is easy to drag. Tapping is strict: only a tap right on a dot picks
- * that dot, and any other tap adds a corner exactly there, however near the other corners are.
+ * Grabbing is generous, so a corner is easy to drag. Tapping is strict: only a tap on a dot (see
+ * [TapSensitivity]) picks it, and any other tap adds a corner exactly there.
  */
 class EditTouch(private val density: Float) {
+    var sensitivity = TapSensitivity.NORMAL
+
     data class Spot(val x: Float, val y: Float)
 
     /** What a drag starting here would move. */
@@ -44,7 +57,7 @@ class EditTouch(private val density: Float) {
     }
 
     fun tap(x: Float, y: Float, corners: List<Spot>, middles: List<Spot?>): Tap {
-        corners.nearest(x, y, DOT)?.let { return Tap.Pick(it) }
+        corners.nearest(x, y, sensitivity.dot)?.let { return Tap.Pick(it) }
         middles.nearest(x, y, DOT_MIDDLE)?.let { return Tap.Insert(it) }
         return Tap.Add
     }
@@ -52,15 +65,13 @@ class EditTouch(private val density: Float) {
     /** How far the finger must move, in pixels, before it drags [grab] instead of tapping. */
     fun slop(x: Float, y: Float, grab: Grab, corners: List<Spot>): Float {
         // Beside a dot a slightly shaky tap is more likely a new corner than a drag.
-        val beside = grab is Grab.Corner && corners[grab.index].to(x, y) > DOT
+        val beside = grab is Grab.Corner && corners[grab.index].to(x, y) > sensitivity.dot
         return density * if (beside) 12f else 6f
     }
 
     private companion object {
         const val GRAB = 28f
         const val GRAB_MIDDLE = 22f
-        /** Radius of a drawn corner dot. */
-        const val DOT = 14f
         const val DOT_MIDDLE = 11f
     }
 }

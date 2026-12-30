@@ -288,6 +288,12 @@ fun SettingsScreen() {
             if (showConverter) UnitConverterDialog(settings.areaUnit, settings.bighaSqFt, onDismiss = { showConverter = false })
             HorizontalDivider(Modifier.padding(vertical = 12.dp))
 
+            Section(tr("Touch sensitivity"))
+            com.fieldmate.app.ui.map.TapSensitivity.entries.forEach { s ->
+                Choice(tr(s.label) + ": " + tr(s.detail), settings.tapSensitivity == s) { app.settings.update { it.copy(tapSensitivity = s) } }
+            }
+            HorizontalDivider(Modifier.padding(vertical = 12.dp))
+
             Section(tr("Placemarks"))
             Row(
                 Modifier.fillMaxWidth().clickable {

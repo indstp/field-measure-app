@@ -45,6 +45,7 @@ Both are also in **Settings › Help**, and you can open them as often as you li
    - **Drag** any corner dot to the exact spot (a zoomed view helps).
    - Drag a **small dot between two corners** to add a corner there.
    - **Undo** / **Redo** take back or repeat a change.
+   - Corners close together? The **hand** button at the top sets the touch sensitivity: High, Normal or Low.
    - Tap a corner and press the **minus** button to delete it; the **bin** clears all corners.
    - The **⋮** menu has the coordinates list, move whole shape, merge with another field and trim overlaps.
 5. Tap **Save** and give the field a name.

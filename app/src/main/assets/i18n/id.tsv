@@ -448,3 +448,10 @@ This PDF is too large	PDF ini terlalu besar
 Open map PDF	Buka PDF peta
 Find a plot by its number and see its area	Cari petak dengan nomornya dan lihat luasnya
 You tapped a corner. To add a new corner this close, zoom in first.	Anda mengetuk sebuah sudut. Untuk menambah sudut baru sedekat ini, perbesar peta dulu.
+Touch sensitivity	Sensitivitas sentuhan
+High	Tinggi
+Normal	Normal
+Low	Rendah
+Tap very close to a corner to add a new one	Ketuk sangat dekat dengan sudut untuk menambah sudut baru
+Tap beside a corner to add a new one	Ketuk di samping sudut untuk menambah sudut baru
+Taps near a corner pick that corner. Fewer corners added by mistake	Ketukan di dekat sudut memilih sudut itu. Lebih sedikit sudut yang tertambah tanpa sengaja

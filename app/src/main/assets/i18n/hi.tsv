@@ -467,3 +467,10 @@ This PDF is too large	यह PDF बहुत बड़ी है
 Open map PDF	नक्शा PDF खोलें
 Find a plot by its number and see its area	नंबर से प्लॉट खोजें और उसका क्षेत्रफल देखें
 You tapped a corner. To add a new corner this close, zoom in first.	आपने एक कोने पर टैप किया। इतने पास नया कोना जोड़ने के लिए पहले ज़ूम इन करें।
+Touch sensitivity	टच संवेदनशीलता
+High	ज़्यादा
+Normal	सामान्य
+Low	कम
+Tap very close to a corner to add a new one	नया कोना जोड़ने के लिए किसी कोने के बहुत पास टैप करें
+Tap beside a corner to add a new one	नया कोना जोड़ने के लिए किसी कोने के बगल में टैप करें
+Taps near a corner pick that corner. Fewer corners added by mistake	कोने के पास टैप करने पर वही कोना चुना जाता है। गलती से कम कोने जुड़ते हैं

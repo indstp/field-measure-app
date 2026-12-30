@@ -448,3 +448,10 @@ This PDF is too large	ಈ PDF ತುಂಬಾ ದೊಡ್ಡದು
 Open map PDF	ನಕ್ಷೆ PDF ತೆರೆಯಿರಿ
 Find a plot by its number and see its area	ಸಂಖ್ಯೆಯಿಂದ ಪ್ಲಾಟ್ ಹುಡುಕಿ ಅದರ ವಿಸ್ತೀರ್ಣ ನೋಡಿ
 You tapped a corner. To add a new corner this close, zoom in first.	ನೀವು ಒಂದು ಮೂಲೆಯನ್ನು ಟ್ಯಾಪ್ ಮಾಡಿದ್ದೀರಿ. ಇಷ್ಟು ಹತ್ತಿರ ಹೊಸ ಮೂಲೆ ಸೇರಿಸಲು ಮೊದಲು ಜೂಮ್ ಇನ್ ಮಾಡಿ.
+Touch sensitivity	ಸ್ಪರ್ಶ ಸಂವೇದನೆ
+High	ಹೆಚ್ಚು
+Normal	ಸಾಮಾನ್ಯ
+Low	ಕಡಿಮೆ
+Tap very close to a corner to add a new one	ಹೊಸ ಮೂಲೆ ಸೇರಿಸಲು ಮೂಲೆಗೆ ತುಂಬಾ ಹತ್ತಿರ ಟ್ಯಾಪ್ ಮಾಡಿ
+Tap beside a corner to add a new one	ಹೊಸ ಮೂಲೆ ಸೇರಿಸಲು ಮೂಲೆಯ ಪಕ್ಕದಲ್ಲಿ ಟ್ಯಾಪ್ ಮಾಡಿ
+Taps near a corner pick that corner. Fewer corners added by mistake	ಮೂಲೆಯ ಹತ್ತಿರ ಟ್ಯಾಪ್ ಮಾಡಿದರೆ ಅದೇ ಮೂಲೆ ಆಯ್ಕೆಯಾಗುತ್ತದೆ. ತಪ್ಪಾಗಿ ಕಡಿಮೆ ಮೂಲೆಗಳು ಸೇರುತ್ತವೆ

@@ -8,6 +8,7 @@ Versions follow MAJOR.MINOR.PATCH. Every release bumps `appVersionCode` and `app
 - Corners can be tapped close together without zooming in first. A tap beside a corner, or on the red handle, now adds a corner exactly where you tapped; before, it was ignored or put a hidden second corner on top of the last one.
 - While measuring, tapping a saved field's name adds the corner where you tapped, not at the middle of the name.
 ### Added
+- Touch sensitivity: the hand button at the top while measuring sets how close to a corner a tap may add a new one: High, Normal or Low. FieldMate remembers it, and it is also in Settings.
 - When a tap lands right on an existing corner, the top panel says to zoom in to add a new corner that close.
 
 ## 0.8.0 — 2026-12-23
