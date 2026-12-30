@@ -86,6 +86,13 @@ class EditTouchTest {
         assertEquals(Grab.Middle(1), grab(164f, 385f, second, middles(second)))
     }
 
+    /** Near a sharp corner another side can pass closer to the finger than the side whose dot was missed. */
+    @Test
+    fun nearMissPrefersTheMiddleDotOverACloserSide() {
+        val c = listOf(at(100f, 0f), at(300f, 50f), at(536f, 110f), at(300f, 400f), at(360f, 400f), at(300f, 480f))
+        assertEquals(Tap.Insert(3, true), tap(330f, 383f, c, middles(c)))
+    }
+
     @Test
     fun thirdCornerCanBeCloseToTheFirstSide() {
         val c = listOf(at(0f, 0f), at(100f, 0f))

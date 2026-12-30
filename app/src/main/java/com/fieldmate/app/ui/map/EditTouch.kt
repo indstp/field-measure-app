@@ -65,22 +65,25 @@ class EditTouch(private val density: Float) {
             return if (next) Tap.Add else Tap.Insert(middle.first, true)
         }
         if (corner != null) return Tap.Pick(corner.first)
-        if (closed) sideMeant(Spot(x, y), corners)?.let { side ->
-            return Tap.Insert(side, middles.getOrNull(side)?.let { it.to(x, y) <= NEAR_SIDE } == true)
-        }
+        if (closed) sideMeant(Spot(x, y), corners, middles)?.let { return it }
         return Tap.Add
     }
 
     /**
      * The side a tap right beside it was meant for: adding the corner at the end would fold the outline
-     * over itself, and adding it to this side would not.
+     * over itself, and adding it to this side would not. A side whose middle dot is near comes first,
+     * even when another side passes closer to the finger.
      */
-    private fun sideMeant(p: Spot, corners: List<Spot>): Int? {
+    private fun sideMeant(p: Spot, corners: List<Spot>, middles: List<Spot?>): Tap.Insert? {
         val n = corners.size
         if (!crosses(corners + p, n)) return null
+        middles.withIndex().mapNotNull { (e, s) -> s?.let { e to it.to(p.x, p.y) } }
+            .filter { it.second <= NEAR_SIDE }.sortedBy { it.second }
+            .firstOrNull { (e, _) -> !crosses(corners.toMutableList().also { it.add(e + 1, middles[e]!!) }, e + 1) }
+            ?.let { return Tap.Insert(it.first, true) }
         return (0 until n).map { it to sideDistance(p, corners[it], corners[(it + 1) % n]) / density }
             .filter { it.second <= NEAR_SIDE }.sortedBy { it.second }.map { it.first }
-            .firstOrNull { e -> !crosses(corners.toMutableList().also { it.add(e + 1, p) }, e + 1) }
+            .firstOrNull { e -> !crosses(corners.toMutableList().also { it.add(e + 1, p) }, e + 1) }?.let { Tap.Insert(it, false) }
     }
 
     /** True when one of the two sides at corner [i] of a closed outline crosses another side. */
