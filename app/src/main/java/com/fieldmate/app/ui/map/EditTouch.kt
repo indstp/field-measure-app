@@ -4,7 +4,7 @@ import kotlin.math.hypot
 
 /**
  * How near a corner a tap may land and still add a new one, chosen by the user. Distances are in dp.
- * A tap within [dot] of a corner picks it; a tap within [side] of a side's middle dot goes into that side.
+ * A tap within [dot] of a corner picks it; a tap within [side] of a side's middle dot counts as a tap on that dot.
  */
 enum class TapSensitivity(val label: String, val detail: String, val dot: Float, val side: Float) {
     HIGH("High", "Tap very close to a corner to add a new one", 8f, 11f),
@@ -36,7 +36,7 @@ class EditTouch(private val density: Float) {
     /** What a tap here does. */
     sealed interface Tap {
         data class Pick(val index: Int) : Tap
-        /** Adds a corner to side number [edge]: in its middle when [onDot], otherwise at the touched spot. */
+        /** Adds a corner to side number [edge]: on its middle dot when [onDot], otherwise at the touched spot. */
         data class Insert(val edge: Int, val onDot: Boolean) : Tap
         data object Add : Tap
     }
@@ -57,14 +57,17 @@ class EditTouch(private val density: Float) {
     /** [closed] is true for a field with three or more corners, whose last side runs back to the first corner. */
     fun tap(x: Float, y: Float, corners: List<Spot>, middles: List<Spot?>, closed: Boolean): Tap {
         val corner = corners.nearest(x, y, sensitivity.dot)
-        val middle = middles.nearest(x, y, sensitivity.side)
+        // With only two corners, a tap near the line is far more likely the third corner.
+        val middle = middles.nearest(x, y, if (corners.size < 3) MIDDLE_DOT else sensitivity.side)
         if (middle != null && (corner == null || middle.second < corner.second)) {
-            val onDot = middle.second <= MIDDLE_DOT
-            // The side back to the first corner is where the next corner goes anyway.
-            return if (!onDot && closed && middle.first == corners.lastIndex) Tap.Add else Tap.Insert(middle.first, onDot)
+            // Beside the side back to the first corner is where the next corner goes anyway.
+            val next = closed && middle.first == corners.lastIndex && middle.second > MIDDLE_DOT
+            return if (next) Tap.Add else Tap.Insert(middle.first, true)
         }
         if (corner != null) return Tap.Pick(corner.first)
-        if (closed) sideMeant(Spot(x, y), corners)?.let { return Tap.Insert(it, false) }
+        if (closed) sideMeant(Spot(x, y), corners)?.let { side ->
+            return Tap.Insert(side, middles.getOrNull(side)?.let { it.to(x, y) <= NEAR_SIDE } == true)
+        }
         return Tap.Add
     }
 
@@ -76,7 +79,7 @@ class EditTouch(private val density: Float) {
         val n = corners.size
         if (!crosses(corners + p, n)) return null
         return (0 until n).map { it to sideDistance(p, corners[it], corners[(it + 1) % n]) / density }
-            .filter { it.second <= sensitivity.side }.sortedBy { it.second }.map { it.first }
+            .filter { it.second <= NEAR_SIDE }.sortedBy { it.second }.map { it.first }
             .firstOrNull { e -> !crosses(corners.toMutableList().also { it.add(e + 1, p) }, e + 1) }
     }
 
@@ -112,6 +115,8 @@ class EditTouch(private val density: Float) {
     companion object {
         private const val GRAB = 28f
         private const val MIDDLE_DOT = 11f
+        /** How far off a side a thick or hurried finger may land when the corner can't belong at the end. */
+        private const val NEAR_SIDE = 28f
         /** Sides shorter than this on the screen have no room for a middle dot between the corner dots. */
         const val MIN_SIDE = 36f
     }

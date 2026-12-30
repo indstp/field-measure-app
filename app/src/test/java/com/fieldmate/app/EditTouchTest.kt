@@ -60,8 +60,8 @@ class EditTouchTest {
         val corners = listOf(at(0f, 0f), at(100f, 0f), at(100f, 100f))
         val middles = listOf(null, at(100f, 50f), at(50f, 50f))
         assertEquals(Tap.Insert(1, true), tap(104f, 50f, corners, middles))
-        // A near miss still goes into that side, where it was tapped.
-        assertEquals(Tap.Insert(1, false), tap(114f, 50f, corners, middles))
+        // A near miss still uses the dot.
+        assertEquals(Tap.Insert(1, true), tap(114f, 50f, corners, middles))
         assertEquals(Tap.Add, tap(130f, 50f, corners, middles))
         assertEquals(Grab.Middle(1), grab(116f, 50f, corners, middles))
     }
@@ -72,16 +72,26 @@ class EditTouchTest {
         if (hypot(b.x - a.x, b.y - a.y) <= EditTouch.MIN_SIDE * density) null else Spot((a.x + b.x) / 2, (a.y + b.y) / 2)
     }
 
-    /** A real case from a phone: a small triangle, and a tap 11 dp right of the middle dot between corners 2 and 3. */
+    /** Real cases from a phone: small triangles, and taps 11 and 17 dp right of the middle dot between corners 2 and 3. */
     @Test
-    fun nearMissOnAMiddleDotGoesIntoThatSide() {
-        val c = listOf(at(134f, 398f), at(179f, 392f), at(149f, 432f))
+    fun nearMissOnAMiddleDotUsesThatDot() {
+        val first = listOf(at(134f, 398f), at(179f, 392f), at(149f, 432f))
+        val second = listOf(at(119f, 355f), at(163f, 344f), at(134f, 413f))
         for (level in TapSensitivity.entries) {
             touch.sensitivity = level
-            val t = tap(175f, 413f, c, middles(c))
-            assertTrue("$level: $t", t is Tap.Insert && t.edge == 1)
+            assertEquals("$level", Tap.Insert(1, true), tap(175f, 413f, first, middles(first)))
+            assertEquals("$level", Tap.Insert(1, true), tap(164f, 385f, second, middles(second)))
         }
-        assertEquals(Grab.Middle(1), grab(175f, 413f, c, middles(c)))
+        assertEquals(Grab.Middle(1), grab(175f, 413f, first, middles(first)))
+        assertEquals(Grab.Middle(1), grab(164f, 385f, second, middles(second)))
+    }
+
+    @Test
+    fun thirdCornerCanBeCloseToTheFirstSide() {
+        val c = listOf(at(0f, 0f), at(100f, 0f))
+        val middle = listOf(at(50f, 0f))
+        assertEquals(Tap.Add, tap(50f, 14f, c, middle))
+        assertEquals(Tap.Insert(0, true), tap(50f, 8f, c, middle))
     }
 
     @Test

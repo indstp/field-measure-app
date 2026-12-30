@@ -105,7 +105,7 @@ x=300; y=1150
 tap_adds side_start $x $y 1
 tap_adds side_end $((x + $(px 60))) $y 1
 tap_adds side_next $x $((y + $(px 80))) 1
-tap_adds near_miss $((x + $(px 30))) $((y - $(px 14))) 1
+tap_adds near_miss $((x + $(px 30))) $((y - $(px 17))) 1
 n=$(screen_text | grep -oE 'Corner [0-9]+: ' | head -1 | grep -o '[0-9]*')
 if [ "$n" = 6 ]; then echo "PASS near miss went into the side"; else echo "FAIL near miss became corner $n"; fail=1; fi
 
