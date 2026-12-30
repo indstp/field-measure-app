@@ -52,6 +52,26 @@ if [ -n "$xy" ]; then
 else echo "FAIL Undo button not found"; fail=1; fi
 adb exec-out screencap -p > shots/gestures.png
 
+# Corners close together, without zooming. Distances are in dp from the last corner, which is selected.
+adb shell am force-stop $PKG
+adb shell am start -n $PKG/.MainActivity --ei demo_lesson_step 1
+sleep 14
+density=$(adb shell wm density | grep -o '[0-9]*' | tail -1)
+px() { echo $(( $1 * density / 160 )); }
+tap_adds() { # what, x, y, corners expected to be added
+  local b a; b=$(corners); adb shell input tap $2 $3; sleep 2; a=$(corners)
+  adb exec-out screencap -p > "shots/near_$1.png"
+  echo "near $1: corners before=$b after=$a"
+  if [ -n "$a" ] && [ "$a" -eq $((${b:-99} + $4)) ]; then echo "PASS near $1"; else echo "FAIL near $1"; fail=1; fi
+}
+x=300; y=1100
+tap_adds first $x $y 1
+x=$((x - $(px 20))); tap_adds beside_corner $x $y 1
+x=$((x + $(px 24))); y=$((y + $(px 24))); tap_adds handle_line $x $y 1
+x=$((x + $(px 48))); y=$((y + $(px 48))); tap_adds on_handle $x $y 1
+tap_adds same_corner $((x + $(px 4))) $y 0
+if screen_text | grep -q "zoom in first"; then echo "PASS zoom hint shown"; else echo "FAIL zoom hint not shown"; fail=1; fi
+
 adb shell am force-stop $PKG
 adb shell am start -n $PKG/.MainActivity --ei demo_lesson_step 5
 sleep 14

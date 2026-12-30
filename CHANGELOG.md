@@ -3,6 +3,13 @@
 All notable changes to FieldMate are listed here. Newest first.
 Versions follow MAJOR.MINOR.PATCH. Every release bumps `appVersionCode` and `appVersionName` in `app/build.gradle.kts`.
 
+## 0.8.4 — 2026-12-30
+### Fixed
+- Corners can be tapped close together without zooming in first. A tap beside a corner, or on the red handle, now adds a corner exactly where you tapped; before, it was ignored or put a hidden second corner on top of the last one.
+- While measuring, tapping a saved field's name adds the corner where you tapped, not at the middle of the name.
+### Added
+- When a tap lands right on an existing corner, the top panel says to zoom in to add a new corner that close.
+
 ## 0.8.0 — 2026-12-23
 ### Added
 - Open a village map PDF and get the area of any plot: type its number, or tap it on the map. Each plot shows its area in your unit plus square metres, cents (decimals), acres and square feet, and its perimeter. If the map holds two sets of plots, such as red and blue lines, both answers show and you can pick one set. Save puts the plot in My files at its real place on the map. Open the PDF with New measurement › Open map PDF, or the Open map PDF button in My files, or share it to FieldMate from WhatsApp or Files.

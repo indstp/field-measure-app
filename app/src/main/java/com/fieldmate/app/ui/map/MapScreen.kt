@@ -98,10 +98,12 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.filled.School
@@ -280,9 +282,18 @@ fun MapScreen(shapeId: Long?) {
     val magSide = remember { mutableStateOf<Boolean?>(null) }
     remember(holder) { holder.onCamera = { camera.value = it }; holder.onMagnifier = { magSide.value = it }; true }
     var showSearch by remember { mutableStateOf(false) }
+    // Set when a tap picks a corner: a new corner that close needs a closer zoom. Cleared by any change.
+    var closeTap by remember(state.points, state.editing) { mutableStateOf<CloseTap?>(null) }
+    val showCloseTap by remember(state.points, state.editing) {
+        derivedStateOf { closeTap?.let { it.zoom < 20f && camera.value.zoom < it.zoom + 0.5f } == true }
+    }
+    val onCloseTap by rememberUpdatedState { again: Boolean -> closeTap = CloseTap(camera.value.zoom, again) }
     val editListener = remember(vm) {
         object : EditListener {
-            override fun onSelect(index: Int) = vm.selectVertex(index)
+            override fun onSelect(index: Int) {
+                onCloseTap(vm.state.value.selectedVertex == index)
+                vm.selectVertex(index)
+            }
             override fun onDragStart() = vm.beginDrag()
             override fun onDrag(index: Int, p: LatLng) = vm.dragVertex(index, p)
             override fun onInsert(index: Int, p: LatLng) = vm.insertVertex(index, p)
@@ -434,13 +445,15 @@ fun MapScreen(shapeId: Long?) {
                 },
                 hint = when {
                     state.tool == MapTool.MOVE -> tr("Move mode: drag anywhere to move the whole shape. Choose Stop moving in the menu when done.")
+                    showCloseTap -> tr("You tapped a corner. To add a new corner this close, zoom in first.")
                     state.gpsOn -> null
                     state.points.isEmpty() && state.mode == ShapeType.POINT -> tr("Tap the map to place the marker.")
                     state.points.isEmpty() -> tr("Tap the map to add corners.")
                     state.selectedVertex >= 0 -> tr("Drag a corner, or the red handle for precise placing. Drag a small dot to add a corner.")
                     else -> null
                 },
-                hintIsAlert = state.tool == MapTool.MOVE,
+                // In red when the corner was already picked, since the tap then changed nothing.
+                hintIsAlert = state.tool == MapTool.MOVE || (showCloseTap && closeTap?.again == true),
                 cornerInfo = state.points.getOrNull(state.selectedVertex)?.let {
                     (tr("Corner") + " ${state.selectedVertex + 1}: ") + com.fieldmate.app.geo.CoordFormat.decimal(it)
                 },
@@ -1017,6 +1030,9 @@ private fun EditTopBar(
         }
     }
 }
+
+/** A tap that picked a corner at map zoom [zoom]; [again] when that corner was already picked. */
+private data class CloseTap(val zoom: Float, val again: Boolean)
 
 @Composable
 private fun EditToolbar(
