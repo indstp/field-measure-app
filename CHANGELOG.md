@@ -13,6 +13,15 @@ Versions follow MAJOR.MINOR.PATCH. Every release bumps `appVersionCode` and `app
 - Touch sensitivity: the hand button at the top while measuring sets how close to a corner a tap may add a new one: High, Normal or Low. FieldMate remembers it, and it is also in Settings.
 - When a tap lands right on an existing corner, the top panel says to zoom in to add a new corner that close.
 
+## 0.8.2 — 2026-12-28
+### Fixed
+- The ad at the bottom of Settings now fits inside the screen's margins; its right edge was cut off.
+- My files: when the ad card does not load, the app asks for it again a few times instead of leaving it out until you come back to the screen.
+
+## 0.8.1 — 2026-12-27
+### Changed
+- Builds for Google Play testing tracks can now show only Google's test ads, so testers never see or tap real ads. The production release keeps FieldMate's own ads exactly as before.
+
 ## 0.8.0 — 2026-12-23
 ### Added
 - Open a village map PDF and get the area of any plot: type its number, or tap it on the map. Each plot shows its area in your unit plus square metres, cents (decimals), acres and square feet, and its perimeter. If the map holds two sets of plots, such as red and blue lines, both answers show and you can pick one set. Save puts the plot in My files at its real place on the map. Open the PDF with New measurement › Open map PDF, or the Open map PDF button in My files, or share it to FieldMate from WhatsApp or Files.

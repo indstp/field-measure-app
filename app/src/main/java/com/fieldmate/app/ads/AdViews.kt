@@ -3,6 +3,7 @@ package com.fieldmate.app.ads
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.text.TextUtils
+import android.util.Log
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
@@ -11,6 +12,7 @@ import android.widget.Button
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,14 +22,16 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -45,6 +49,7 @@ import com.google.android.gms.ads.nativead.NativeAd
 import com.google.android.gms.ads.nativead.NativeAdOptions
 import com.google.android.gms.ads.nativead.NativeAdView
 import com.google.android.gms.ads.nativead.MediaView
+import kotlinx.coroutines.delay
 
 /** True when this person should see ads: no Pro, consent given and the SDK running. */
 @Composable
@@ -55,46 +60,72 @@ fun adsOn(): Boolean {
     return ready && !pro
 }
 
-/** One small banner, sized to the screen width. Shows nothing until an ad has loaded. */
+/** One small banner, sized to the space it is given. Shows nothing until an ad has loaded. */
 @Composable
 fun BannerAd(modifier: Modifier = Modifier) {
     if (!adsOn() || Ads.bannerId.isBlank()) return
-    val widthDp = LocalConfiguration.current.screenWidthDp
-    var loaded by remember { mutableStateOf(false) }
-    Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        AndroidView(
-            factory = { ctx ->
-                AdView(ctx).apply {
-                    adUnitId = Ads.bannerId
-                    // A short banner sized to the screen width (at most 60 dp tall), so Settings stays calm.
-                    setAdSize(AdSize.getInlineAdaptiveBannerAdSize(widthDp, 60))
-                    adListener = object : AdListener() {
-                        override fun onAdLoaded() { loaded = true }
-                    }
-                    loadAd(AdRequest.Builder().build())
-                }
-            },
-            onRelease = { it.destroy() },
-        )
-        if (loaded) RemoveAdsLink()
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        // The width inside the screen's margins, not the whole screen, so no part of the ad is cut off.
+        val widthDp = maxWidth.value.toInt()
+        key(widthDp) {
+            var loaded by remember { mutableStateOf(false) }
+            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                AndroidView(
+                    factory = { ctx ->
+                        AdView(ctx).apply {
+                            adUnitId = Ads.bannerId
+                            // A short banner (at most 60 dp tall), so Settings stays calm.
+                            setAdSize(AdSize.getInlineAdaptiveBannerAdSize(widthDp, 60))
+                            adListener = object : AdListener() {
+                                override fun onAdLoaded() { loaded = true }
+                                override fun onAdFailedToLoad(error: LoadAdError) = logAdFailure("Banner", error)
+                            }
+                            loadAd(AdRequest.Builder().build())
+                        }
+                    },
+                    onRelease = { it.destroy() },
+                )
+                if (loaded) RemoveAdsLink()
+            }
+        }
     }
 }
+
+private fun logAdFailure(place: String, error: LoadAdError) {
+    Log.w("FieldMateAds", "$place ad did not load: code ${error.code}, ${error.message}")
+}
+
+/** Waits before asking again for a My files ad that did not load. After the last one, it stops asking. */
+private val NATIVE_RETRY_MS = longArrayOf(10_000, 30_000, 60_000)
 
 /**
  * One native ad drawn like a row of My files, clearly marked "Ad", with a Remove ads link.
  * Shows nothing until an ad has loaded, so the list never jumps around an empty box.
+ * If an ad does not load, it asks again a few times while the card's place is on screen.
  */
 @Composable
 fun NativeAdCard(modifier: Modifier = Modifier) {
     if (!adsOn() || Ads.nativeId.isBlank()) return
     val context = LocalContext.current
     var ad by remember { mutableStateOf<NativeAd?>(null) }
-    DisposableEffect(Unit) {
+    var attempt by remember { mutableIntStateOf(0) }
+    var failed by remember { mutableStateOf(false) }
+    LaunchedEffect(failed) {
+        if (failed && attempt < NATIVE_RETRY_MS.size) {
+            delay(NATIVE_RETRY_MS[attempt])
+            failed = false
+            attempt++
+        }
+    }
+    DisposableEffect(attempt) {
         var disposed = false
         AdLoader.Builder(context, Ads.nativeId)
             .forNativeAd { loaded -> if (disposed) loaded.destroy() else ad = loaded }
             .withAdListener(object : AdListener() {
-                override fun onAdFailedToLoad(error: LoadAdError) = Unit
+                override fun onAdFailedToLoad(error: LoadAdError) {
+                    logAdFailure("My files", error)
+                    if (!disposed) failed = true
+                }
             })
             .withNativeAdOptions(
                 NativeAdOptions.Builder()
