@@ -24,7 +24,7 @@ titles=("Your practice field" "Tap corners 2 to 9" "Read the area" "Bend a side"
 for step in 0 1 2 3 4 5 6; do
   adb logcat -c
   adb shell am force-stop $PKG
-  adb shell am start -n $PKG/.MainActivity --ei demo_lesson_step $step
+  adb shell am start -n $PKG/com.fieldmate.app.MainActivity --ei demo_lesson_step $step
   sleep 14
   for f in 1 2 3; do adb exec-out screencap -p > shots/step${step}_${f}.png; sleep 0.6; done
   check $step "${titles[$step]}"
@@ -33,7 +33,7 @@ done
 
 # Real gestures: at step 5, drag a corner then tap Undo; the lesson should move on to the last step by itself.
 adb shell am force-stop $PKG
-adb shell am start -n $PKG/.MainActivity --ei demo_lesson_step 1
+adb shell am start -n $PKG/com.fieldmate.app.MainActivity --ei demo_lesson_step 1
 sleep 14
 # Tap the map twice: corners are added and the "Corners: n / 9" counter follows. (A tap that lands on
 # an existing corner or in-between dot selects it instead, so at least one new corner is expected.)
@@ -54,7 +54,7 @@ adb exec-out screencap -p > shots/gestures.png
 
 # Corners close together, without zooming. Distances are in dp from the last corner, which is selected.
 adb shell am force-stop $PKG
-adb shell am start -n $PKG/.MainActivity --ei demo_lesson_step 1
+adb shell am start -n $PKG/com.fieldmate.app.MainActivity --ei demo_lesson_step 1
 sleep 14
 density=$(adb shell wm density | grep -o '[0-9]*' | tail -1)
 px() { echo $(( $1 * density / 160 )); }
@@ -73,7 +73,7 @@ tap_adds same_corner $((x + $(px 4))) $y 0
 if screen_text | grep -q "zoom in first"; then echo "PASS zoom hint shown"; else echo "FAIL zoom hint not shown"; fail=1; fi
 
 adb shell am force-stop $PKG
-adb shell am start -n $PKG/.MainActivity --ei demo_lesson_step 5
+adb shell am start -n $PKG/com.fieldmate.app.MainActivity --ei demo_lesson_step 5
 sleep 14
 xy=$(centre_of "Undo")
 [ -n "$xy" ] && adb shell input tap $xy; sleep 2
