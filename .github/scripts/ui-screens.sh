@@ -15,9 +15,11 @@ adb emu geo fix 79.6643 29.6073 || true
 screen_text() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml; }
 # Centre of the element whose content-desc is $1, as "x y".
 centre_of() { screen_text | tr '>' '\n' | grep "content-desc=\"$1\"" | head -1 | sed -E 's/.*bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]".*/\1 \2 \3 \4/' | awk '{print int(($1+$3)/2), int(($2+$4)/2)}'; }
+# Why the app or the emulator's Android stopped: crashes, native signals, low memory kills.
+why_died() { adb logcat -d -b main,system,crash,events | grep -E "am_proc_died|am_kill|am_crash|am_anr|Fatal signal|FATAL EXCEPTION|lowmemorykiller|lmkd|DeadSystem|has died|Force stopping|backtrace:|  #0[0-9] pc" | tail -40 | sed 's/^/WHY /'; }
 check() { # step, expected title
   if screen_text | grep -q "$2"; then echo "PASS step $1: \"$2\" shown"; else echo "FAIL step $1: \"$2\" not shown"; fail=1; fi
-  if ! adb shell pidof $PKG >/dev/null; then echo "FAIL step $1: app is not running (crash?)"; fail=1; fi
+  if ! adb shell pidof $PKG >/dev/null; then echo "FAIL step $1: app is not running (crash?)"; fail=1; why_died; fi
 }
 
 titles=("Your practice field" "Tap corners 2 to 9" "Read the area" "Bend a side" "Move a corner" "Undo or delete" "Save, or throw away")
