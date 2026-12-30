@@ -137,6 +137,9 @@ fun LibraryScreen(onOpenShape: (Long) -> Unit) {
     BackHandler(enabled = selecting) { vm.clearSelection() }
 
     Scaffold(
+        // One banner pinned under the list, above the tabs. The Scaffold keeps it from covering any row.
+        // Hidden while selecting files, so the selection tools have the screen to themselves.
+        bottomBar = { if (!selecting) com.fieldmate.app.ads.BannerAd(compact = true) },
         topBar = {
             if (selecting) {
                 SelectionBar(

@@ -13,6 +13,10 @@ Versions follow MAJOR.MINOR.PATCH. Every release bumps `appVersionCode` and `app
 - Touch sensitivity: the hand button at the top while measuring sets how close to a corner a tap may add a new one: High, Normal or Low. FieldMate remembers it, and it is also in Settings.
 - When a tap lands right on an existing corner, the top panel says to zoom in to add a new corner that close.
 
+## 0.8.3 — 2026-12-23
+### Changed
+- My files shows one small banner at the bottom, above the tabs (hidden while selecting files). FieldMate Pro removes it.
+
 ## 0.8.2 — 2026-12-28
 ### Fixed
 - The ad at the bottom of Settings now fits inside the screen's margins; its right edge was cut off.
