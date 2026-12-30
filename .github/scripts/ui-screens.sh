@@ -58,11 +58,16 @@ adb shell am start -n $PKG/com.fieldmate.app.MainActivity --ei demo_lesson_step 
 sleep 14
 density=$(adb shell wm density | grep -o '[0-9]*' | tail -1)
 px() { echo $(( $1 * density / 160 )); }
+# Coordinates of the selected corner, from the top panel.
+place() { screen_text | grep -oE 'Corner [0-9]+: [-0-9.]+, [-0-9.]+' | head -1 | sed 's/^[^:]*: //'; }
 tap_adds() { # what, x, y, corners expected to be added
-  local b a; b=$(corners); adb shell input tap $2 $3; sleep 2; a=$(corners)
+  local b a p q; b=$(corners); p=$(place); adb shell input tap $2 $3; sleep 2; a=$(corners)
   adb exec-out screencap -p > "shots/near_$1.png"
   echo "near $1: corners before=$b after=$a"
   if [ -n "$a" ] && [ "$a" -eq $((${b:-99} + $4)) ]; then echo "PASS near $1"; else echo "FAIL near $1"; fail=1; fi
+  # A new corner must be somewhere new, not stacked on the one before it.
+  q=$(place); echo "place $1: before=$p after=$q"
+  if [ "$4" -gt 0 ] && { [ -z "$q" ] || [ "$p" = "$q" ]; }; then echo "FAIL place $1: stacked or unknown"; fail=1; fi
 }
 x=300; y=1100
 tap_adds first $x $y 1
