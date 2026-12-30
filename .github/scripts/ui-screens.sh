@@ -12,7 +12,14 @@ adb shell pm grant $PKG android.permission.ACCESS_COARSE_LOCATION || true
 adb emu geo fix 79.6643 29.6073 || true
 
 # What the screen says, as text (Compose text is in the accessibility tree).
-screen_text() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml; }
+# uiautomator sometimes can't read a busy screen and leaves no file (or an old one), so remove it first and try again.
+screen_text() {
+  local t; for t in 1 2 3 4; do
+    adb shell rm -f /sdcard/ui.xml; adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+    adb shell ls /sdcard/ui.xml >/dev/null 2>&1 && break; sleep 2
+  done
+  adb shell cat /sdcard/ui.xml
+}
 # Centre of the element whose content-desc is $1, as "x y".
 centre_of() { screen_text | tr '>' '\n' | grep "content-desc=\"$1\"" | head -1 | sed -E 's/.*bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]".*/\1 \2 \3 \4/' | awk '{print int(($1+$3)/2), int(($2+$4)/2)}'; }
 # Why the app or the emulator's Android stopped: crashes, native signals, low memory kills.
@@ -31,6 +38,15 @@ for step in 0 1 2 3 4 5 6; do
   for f in 1 2 3; do adb exec-out screencap -p > shots/step${step}_${f}.png; sleep 0.6; done
   check $step "${titles[$step]}"
   if adb logcat -d | grep -q "FATAL EXCEPTION"; then echo "FAIL step $step: crash in log"; adb logcat -d | grep -A20 "FATAL EXCEPTION" | head -40; fail=1; fi
+done
+
+# Opening a lesson step again and again must never stop the app.
+for n in 1 2 3 4 5 6 7 8; do
+  adb logcat -c
+  adb shell am force-stop $PKG
+  adb shell am start -n $PKG/com.fieldmate.app.MainActivity --ei demo_lesson_step 3
+  sleep 12
+  if adb shell pidof $PKG >/dev/null; then echo "PASS reopen $n"; else echo "FAIL reopen $n: app is not running"; fail=1; why_died; fi
 done
 
 # Real gestures: at step 5, drag a corner then tap Undo; the lesson should move on to the last step by itself.
