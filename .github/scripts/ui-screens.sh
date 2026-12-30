@@ -98,6 +98,17 @@ x=$((x - $(px 11))); tap_adds high_remembered $x $y 1
 pick_level Low
 tap_adds low_20dp $((x - $(px 20))) $y 0
 
+# Just missing the middle dot between corners 5 and 6 adds the corner to that side, as corner 6, not at the end.
+pick_level Normal
+restart_lesson
+x=300; y=1150
+tap_adds side_start $x $y 1
+tap_adds side_end $((x + $(px 60))) $y 1
+tap_adds side_next $x $((y + $(px 80))) 1
+tap_adds near_miss $((x + $(px 30))) $((y - $(px 14))) 1
+n=$(screen_text | grep -oE 'Corner [0-9]+: ' | head -1 | grep -o '[0-9]*')
+if [ "$n" = 6 ]; then echo "PASS near miss went into the side"; else echo "FAIL near miss became corner $n"; fail=1; fi
+
 adb shell am force-stop $PKG
 adb shell am start -n $PKG/com.fieldmate.app.MainActivity --ei demo_lesson_step 5
 sleep 14

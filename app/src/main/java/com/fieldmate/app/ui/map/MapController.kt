@@ -211,7 +211,10 @@ class MapController(private val context: Context) {
             )
             reportCamera(m)
             m.setOnCameraMoveListener { reportCamera(m) }
-            m.setOnMapClickListener { p -> onTap(p.f(), hitSaved(p)) }
+            m.setOnMapClickListener { p ->
+                val at = m.projection.toScreenLocation(p)
+                if (editingCorners) onEditTap(m, at.x.toFloat(), at.y.toFloat(), false) else onTap(p.f(), hitSaved(p))
+            }
             m.setOnMarkerClickListener { mk ->
                 val tag = mk.tag
                 if (tag is String && tag.startsWith("pm:")) {
@@ -224,8 +227,9 @@ class MapController(private val context: Context) {
                     val id = tag as? Long
                     // Use the spot that was touched, not the marker's own position: snapping to it would
                     // stack corners on top of each other. Only the lesson's numbered dots pull the tap in.
-                    val at = if (tag == "practice") null else view.lastDown?.let { m.projection.fromScreenLocation(it) }
-                    onTap((at ?: mk.position).f(), id ?: hitSaved(mk.position))
+                    val at = if (tag == "practice") null else view.lastDown
+                    if (at != null && editingCorners) onEditTap(m, at.x.toFloat(), at.y.toFloat(), false)
+                    else onTap((at?.let { m.projection.fromScreenLocation(it) } ?: mk.position).f(), id ?: hitSaved(mk.position))
                 }
                 true
             }
@@ -585,7 +589,7 @@ class MapController(private val context: Context) {
                 mk.tag = "edit"
                 midMarkers.add(mk)
             }
-            midMarkers[k].apply { position = mid; isVisible = len > dp(44f) }
+            midMarkers[k].apply { position = mid; isVisible = len > dp(EditTouch.MIN_SIDE) }
 
             val text = r.formatLength(Geo.distance(r.points[a], r.points[b]))
             var angle = Math.toDegrees(atan2((pb.y - pa.y).toDouble(), (pb.x - pa.x).toDouble())).toFloat()
@@ -817,30 +821,33 @@ class MapController(private val context: Context) {
         val corners = r.points.map { p -> pj.toScreenLocation(p.g()).let { EditTouch.Spot(it.x.toFloat(), it.y.toFloat()) } }
         val middles = edges(r.points, r.type).map { (a, b) ->
             val pa = corners[a]; val pb = corners[b]
-            if (hypot(pb.x - pa.x, pb.y - pa.y) <= dp(44f)) null else EditTouch.Spot((pa.x + pb.x) / 2f, (pa.y + pb.y) / 2f)
+            if (hypot(pb.x - pa.x, pb.y - pa.y) <= dp(EditTouch.MIN_SIDE)) null else EditTouch.Spot((pa.x + pb.x) / 2f, (pa.y + pb.y) / 2f)
         }
         val off = icons.handleOffset
         val handle = if (r.type == ShapeType.POINT) null else corners.getOrNull(r.selected)?.let { EditTouch.Spot(it.x + off, it.y + off) }
         return ScreenDots(corners, middles, handle)
     }
 
-    /** Adds a corner in the middle of side number [edge] and returns its index. */
-    private fun insertInMiddle(edge: Int): Int {
+    /** True while taps add or pick corners of a shape that already has some. */
+    private val editingCorners get() = edit.active && !moveMode && edit.points.isNotEmpty() && edit.type != ShapeType.POINT
+
+    /** Adds a corner to side number [edge], at [at] or in its middle, and returns its index. */
+    private fun insertInSide(edge: Int, at: LatLng? = null): Int {
         val (a, b) = edges(edit.points, edit.type)[edge]
         val pa = edit.points[a]; val pb = edit.points[b]
-        editListener?.onInsert(a + 1, LatLng((pa.lat + pb.lat) / 2, (pa.lng + pb.lng) / 2))
+        editListener?.onInsert(a + 1, at ?: LatLng((pa.lat + pb.lat) / 2, (pa.lng + pb.lng) / 2))
         return a + 1
     }
 
-    /** A touch near the shape ended without dragging anything. */
-    private fun onEditTap(m: GoogleMap, heldLong: Boolean) {
-        val spot = m.projection.fromScreenLocation(Point(downX.toInt(), downY.toInt())).f()
+    /** A tap at [x], [y] while editing; nothing was dragged. */
+    private fun onEditTap(m: GoogleMap, x: Float, y: Float, heldLong: Boolean) {
+        val spot = m.projection.fromScreenLocation(Point(x.toInt(), y.toInt())).f()
         // A marker has one spot: every tap moves it.
         if (edit.type == ShapeType.POINT) { if (heldLong) onLongPress(spot) else onTap(spot, null); return }
         val dots = screenDots(m)
-        when (val tap = touch.tap(downX, downY, dots.corners, dots.middles)) {
+        when (val tap = touch.tap(x, y, dots.corners, dots.middles, edit.type == ShapeType.AREA && edit.points.size >= 3)) {
             is EditTouch.Tap.Pick -> editListener?.onSelect(tap.index)
-            is EditTouch.Tap.Insert -> insertInMiddle(tap.edge)
+            is EditTouch.Tap.Insert -> insertInSide(tap.edge, if (tap.onDot) null else spot)
             EditTouch.Tap.Add -> when {
                 !heldLong -> onTap(spot, null)
                 grab != EditTouch.Grab.Handle -> onLongPress(spot)
@@ -902,7 +909,7 @@ class MapController(private val context: Context) {
                     when (g) {
                         EditTouch.Grab.Handle -> { dragIndex = edit.selected; editListener?.onDragStart() }
                         is EditTouch.Grab.Corner -> { dragIndex = g.index; editListener?.onDragStart() }
-                        is EditTouch.Grab.Middle -> dragIndex = insertInMiddle(g.edge)
+                        is EditTouch.Grab.Middle -> dragIndex = insertInSide(g.edge)
                     }
                 }
                 val off = if (g == EditTouch.Grab.Handle) icons.handleOffset else 0f
@@ -913,7 +920,7 @@ class MapController(private val context: Context) {
             MotionEvent.ACTION_POINTER_DOWN -> singleFinger = false
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                 if (e.actionMasked == MotionEvent.ACTION_UP && !dragStarted && singleFinger) {
-                    onEditTap(m, e.eventTime - e.downTime >= ViewConfiguration.getLongPressTimeout())
+                    onEditTap(m, downX, downY, e.eventTime - e.downTime >= ViewConfiguration.getLongPressTimeout())
                 }
                 grab = null; dragIndex = -1; hideMagnifier()
             }
