@@ -54,7 +54,8 @@ if [ -n "$(centre_of "Hide my other fields")" ]; then echo "FAIL eye button with
 adb shell input keyevent BACK; sleep 2; screen_text | grep -q "Discard" && tap "Discard\""; close_card
 
 # Circle, then its corners, undo, and leaving.
-new_shape "Circle"; tap "Place on the map"; sleep 4; shot circle; sees "circle area" "Area 0.019 ac"
+# The unit picked last time is remembered; the numbers stay as typed when it changes.
+new_shape "Circle"; sees "unit remembered" "\"17\""; tap "Metres"; adb shell input tap $(centre_of "17\""); adb shell input keyevent KEYCODE_MOVE_END KEYCODE_DEL KEYCODE_DEL; adb shell input text 5; sleep 1; tap "Place on the map"; sleep 4; shot circle; sees "circle area" "Area 0.019 ac"
 tap "Hide my other fields"; shot others_hidden; sees "eye button" "Show my other fields"
 tap "Edit corners"; sleep 2; shot circle_corners; sees "circle corners" "Area 0.019 ac"
 tap "Undo"; sleep 1; sees "undo goes back to the start" "Shapes"
@@ -84,6 +85,20 @@ sleep 2; shot drawn; sees "drawn field" "Area [0-9]"
 tap "Undo"; sees "drawing undone" "Shapes"; adb shell input tap 300 900; sleep 1; adb shell input tap 750 900; sleep 1; adb shell input tap 600 1250; sleep 2; shot tapped
 sees "tapping corners" "Area [0-9.,]*[1-9]"; if [ -n "$(centre_of "Shapes")" ]; then echo "FAIL Shapes button still there"; fail=1; fi
 adb shell input keyevent BACK; sleep 1; tap "Discard\""
+
+# One small picture of every screen in the job log, for places where the artifact can't be downloaded.
+pip install -q pillow >/dev/null 2>&1 && python3 - <<'PY'
+import base64, glob, io, math, textwrap
+from PIL import Image, ImageDraw
+files = sorted(glob.glob("shots/new_*.png"))
+sheet = Image.new("RGB", (8 * 330, math.ceil(len(files) / 8) * 740), "white")
+for i, f in enumerate(files):
+    im = Image.open(f).convert("RGB").resize((324, 720))
+    x, y = i % 8 * 330, i // 8 * 740
+    sheet.paste(im, (x, y + 16)); ImageDraw.Draw(sheet).text((x + 4, y + 2), f[10:-4], fill="black")
+b = io.BytesIO(); sheet.save(b, "JPEG", quality=62)
+for line in textwrap.wrap(base64.b64encode(b.getvalue()).decode(), 4000): print("SHEET " + line)
+PY
 
 adb logcat -d | grep -A20 "FATAL EXCEPTION" | grep -A20 "$PKG" && fail=1
 exit $fail
