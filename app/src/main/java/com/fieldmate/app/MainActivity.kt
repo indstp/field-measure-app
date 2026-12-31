@@ -73,6 +73,12 @@ class MainActivity : ComponentActivity() {
                     var showIntro by remember { mutableStateOf(!prefs.getBoolean("done", false)) }
                     // Only a brand-new install gets the tour by itself; people updating the app don't.
                     val newUser by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(!prefs.getBoolean("done", false)) }
+                    // Ads (and the consent form where the law needs it) start only after the first-run screens.
+                    val isPro by (application as FieldMateApp).pro.isPro.collectAsStateWithLifecycle()
+                    androidx.compose.runtime.LaunchedEffect(showIntro, isPro) {
+                        if (!showIntro && !isPro) com.fieldmate.app.ads.Ads.start(this@MainActivity, isPro = false)
+                    }
+                    com.fieldmate.app.ui.pro.ProDialogHost()
                     if (showIntro) com.fieldmate.app.ui.Onboarding(onDone = {
                         prefs.edit().putBoolean("done", true).apply(); showIntro = false
                     })

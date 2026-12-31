@@ -2,6 +2,8 @@
 
 package com.fieldmate.app.ui.map
 
+import com.fieldmate.app.ui.pro.findActivity
+import kotlinx.coroutines.launch
 import androidx.compose.material.icons.filled.Description
 import com.fieldmate.app.i18n.tr
 import androidx.compose.material.icons.filled.Check
@@ -60,6 +62,7 @@ import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material.icons.filled.Pentagon
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.PhotoCamera
+import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import com.fieldmate.app.geo.AreaUnit
 import com.fieldmate.app.geo.Money
@@ -140,6 +143,7 @@ private enum class StartMethod { TAP, GPS, COORDINATES }
 fun MapScreen(shapeId: Long?) {
     val context = LocalContext.current
     val app = context.applicationContext as FieldMateApp
+    val adScope = androidx.compose.runtime.rememberCoroutineScope()
     val vm: MapViewModel = viewModel(factory = viewModelFactory {
         initializer { MapViewModel(app.database.dao(), app.transfer) }
     })
@@ -805,6 +809,7 @@ fun MapScreen(shapeId: Long?) {
                 Triple(Icons.Filled.Straighten, tr("Distance"), tr("Measure a line or path")),
                 Triple(Icons.Filled.Place, tr("Marker"), tr("Save a single location")),
                 Triple(Icons.Filled.PhotoCamera, tr("GPS photo"), tr("Take a photo stamped with the map, address and time")),
+                Triple(Icons.Filled.PictureAsPdf, tr("Open map PDF"), tr("Find a plot by its number and see its area")),
                 Triple(Icons.Filled.FileOpen, tr("Import"), tr("Open KML or KMZ files")),
             ),
             onDismiss = { showCreate = false },
@@ -815,6 +820,7 @@ fun MapScreen(shapeId: Long?) {
                     1 -> methodFor = ShapeType.DISTANCE
                     2 -> methodFor = ShapeType.POINT
                     3 -> withLocation { showGpsCamera = true }
+                    4 -> importLauncher.launch(arrayOf("application/pdf"))
                     else -> importLauncher.launch(arrayOf("*/*"))
                 }
             },
@@ -934,6 +940,8 @@ fun MapScreen(shapeId: Long?) {
     }
 
     if (showSave) {
+        // Get a full-screen ad ready in the background in case this save may show one (rarely; see Ads).
+        LaunchedEffect(Unit) { com.fieldmate.app.ads.Ads.preloadAfterSave(context, app.pro.isPro.value) }
         SaveDialog(
             editingName = state.editingShape?.name,
             initialFolderId = state.editingShape?.folderId,
@@ -947,6 +955,16 @@ fun MapScreen(shapeId: Long?) {
             onSave = { name, folderId, newFolder, tags, notes, asCopy ->
                 vm.save(name, folderId, newFolder, tags, notes, color, asCopy)
                 showSave = false
+                // Saving ends any GPS walk, so the field work is done; an ad never interrupts measuring.
+                // The practice lesson never shows one.
+                if (!com.fieldmate.app.ui.tour.MeasureLesson.active && com.fieldmate.app.ui.tour.Tour.current == null) {
+                    context.findActivity()?.let { activity ->
+                        adScope.launch {
+                            kotlinx.coroutines.delay(1200) // let "Saved" show first
+                            com.fieldmate.app.ads.Ads.maybeShowAfterSave(activity, app.pro.isPro.value)
+                        }
+                    }
+                }
             },
         )
     }
@@ -1125,7 +1143,7 @@ private fun PickDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
-            Column {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
                 options.forEachIndexed { i, (icon, label, desc) ->
                     ListItem(
                         modifier = Modifier.clickable { onPick(i) },

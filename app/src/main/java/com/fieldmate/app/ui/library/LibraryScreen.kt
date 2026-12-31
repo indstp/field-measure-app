@@ -23,11 +23,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.Close
@@ -198,6 +201,14 @@ fun LibraryScreen(onOpenShape: (Long) -> Unit) {
                 },
                 singleLine = true,
             )
+            FilledTonalButton(
+                onClick = { importLauncher.launch(arrayOf("application/pdf")) },
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(top = 8.dp),
+            ) {
+                Icon(Icons.Filled.PictureAsPdf, contentDescription = null)
+                Spacer(Modifier.width(8.dp))
+                Text(tr("Open map PDF"))
+            }
             LazyRow(
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -281,8 +292,10 @@ fun LibraryScreen(onOpenShape: (Long) -> Unit) {
                     )
                 }
                 val folderNames = state.folders.associate { it.id to it.name }
+                // One ad card after the 4th field, only once there are 5 or more, never while selecting.
+                val showAd = !selecting && state.shapes.size >= 5
                 LazyColumn(Modifier.fillMaxSize()) {
-                    items(state.shapes, key = { it.id }) { shape ->
+                    itemsIndexed(state.shapes, key = { _, it -> it.id }) { index, shape ->
                         ShapeRow(
                             shape = shape,
                             folderName = shape.folderId?.let { folderNames[it] },
@@ -298,6 +311,7 @@ fun LibraryScreen(onOpenShape: (Long) -> Unit) {
                             onDelete = { dialog = LibDialog.Delete(setOf(shape.id)) },
                         )
                         HorizontalDivider()
+                        if (showAd && index == 3) com.fieldmate.app.ads.NativeAdCard()
                     }
                 }
             }

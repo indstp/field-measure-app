@@ -56,6 +56,11 @@ jobs:
           RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
           RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
           RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+          # AdMob IDs for the Play build. Without them the Play build shows no ads.
+          ADMOB_APP_ID: ${{ secrets.ADMOB_APP_ID }}
+          ADMOB_NATIVE_ID: ${{ secrets.ADMOB_NATIVE_ID }}
+          ADMOB_BANNER_ID: ${{ secrets.ADMOB_BANNER_ID }}
+          ADMOB_INTERSTITIAL_ID: ${{ secrets.ADMOB_INTERSTITIAL_ID }}
         if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
         run: |
           if [ -z "$RELEASE_KEYSTORE_BASE64" ]; then
@@ -64,7 +69,7 @@ jobs:
           fi
           echo "$RELEASE_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.jks"
           export RELEASE_KEYSTORE_FILE="$RUNNER_TEMP/upload.jks"
-          ./gradlew --no-daemon bundleRelease
+          ./gradlew --no-daemon bundleRelease assembleRelease
           echo "built=true" >> "$GITHUB_OUTPUT"
 
       - name: Upload release bundle
@@ -73,3 +78,16 @@ jobs:
         with:
           name: FieldMate-release-aab
           path: app/build/outputs/bundle/release/app-release.aab
+
+      # For a version tag (v1.2.3), attach the signed Play Store bundle and a signed APK to that GitHub release.
+      - name: Attach signed builds to the release
+        if: steps.release.outputs.built == 'true' && startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          cp app/build/outputs/bundle/release/app-release.aab "FieldMate-${VERSION}.aab"
+          cp app/build/outputs/apk/release/app-release.apk "FieldMate-${VERSION}.apk"
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || \
+            gh release create "$GITHUB_REF_NAME" --verify-tag --title "FieldMate ${VERSION}" --notes "See CHANGELOG.md."
+          gh release upload "$GITHUB_REF_NAME" "FieldMate-${VERSION}.aab" "FieldMate-${VERSION}.apk" --clobber

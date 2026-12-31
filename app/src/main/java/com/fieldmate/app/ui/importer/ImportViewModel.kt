@@ -8,9 +8,11 @@ import com.fieldmate.app.data.FolderEntity
 import com.fieldmate.app.data.ShapeType
 import com.fieldmate.app.formats.FileTransfer
 import com.fieldmate.app.formats.FolderChoice
+import com.fieldmate.app.formats.MapPlot
 import com.fieldmate.app.formats.ParsedFile
 import com.fieldmate.app.formats.ParsedShape
 import com.fieldmate.app.geo.Geo
+import com.fieldmate.app.i18n.tr
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -47,6 +49,10 @@ data class ImportState(
     val folderCounts: Map<Long?, Int> = emptyMap(),
     val importing: Boolean = false,
     val doneCount: Int? = null,
+    /** Shapes already in My files, as [FileTransfer.duplicateKey]. */
+    val savedKeys: Set<String> = emptySet(),
+    /** Files with a map PDF that is still open. */
+    val plotFiles: List<ParsedFile> = emptyList(),
 ) {
     val selectedItems get() = items.filter { it.key in selected }
     val fileFolders: List<String> get() = selectedItems.mapNotNull { it.shape.folderName }.distinctBy { it.lowercase() }
@@ -62,6 +68,8 @@ private data class Local(
     val hideDuplicates: Boolean = false,
     val importing: Boolean = false,
     val doneCount: Int? = null,
+    val savedKeys: Set<String> = emptySet(),
+    val plotFiles: List<ParsedFile> = emptyList(),
 )
 
 class ImportViewModel(private val dao: FieldDao, private val transfer: FileTransfer) : ViewModel() {
@@ -88,6 +96,8 @@ class ImportViewModel(private val dao: FieldDao, private val transfer: FileTrans
             folderCounts = shapes.groupingBy { it.folderId }.eachCount(),
             importing = l.importing,
             doneCount = l.doneCount,
+            savedKeys = l.savedKeys,
+            plotFiles = l.plotFiles,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), ImportState())
 
@@ -105,8 +115,29 @@ class ImportViewModel(private val dao: FieldDao, private val transfer: FileTrans
             local.value = Local(
                 loading = false, files = files, items = items,
                 selected = items.filter { !it.duplicate }.map { it.key }.toSet(),
+                savedKeys = existing, plotFiles = files.filter { it.plotMap != null },
             )
         }
+    }
+
+    fun closePlotFile() = local.update { it.copy(plotFiles = it.plotFiles.drop(1)) }
+
+    fun isSaved(plot: MapPlot, savedKeys: Set<String>) = FileTransfer.duplicateKey(plotName(plot), plot.points) in savedKeys
+
+    /** Saves one plot of a map PDF as a field, in a folder named after the PDF. */
+    fun savePlot(file: ParsedFile, plot: MapPlot) {
+        val map = file.plotMap ?: return
+        val shape = ParsedShape(
+            name = plotName(plot),
+            description = file.name + " · " + setName(map, plot.set) + "\n" + tr("Measured from the map drawing. The official land record may differ."),
+            type = ShapeType.AREA, points = plot.points,
+            folderName = file.name.replace(Regex("\\.pdf$", RegexOption.IGNORE_CASE), "").trim().ifEmpty { null },
+            color = map.sets[plot.set].color, tags = "", surveyNo = plot.number.orEmpty(),
+        )
+        val key = FileTransfer.duplicateKey(shape.name, shape.points)
+        if (key in local.value.savedKeys) return
+        local.update { it.copy(savedKeys = it.savedKeys + key) }
+        viewModelScope.launch { transfer.importShapes(listOf(shape), FolderChoice.KeepFromFile, "") }
     }
 
     fun setQuery(q: String) = local.update { it.copy(query = q) }

@@ -3,6 +3,33 @@
 All notable changes to FieldMate are listed here. Newest first.
 Versions follow MAJOR.MINOR.PATCH. Every release bumps `appVersionCode` and `appVersionName` in `app/build.gradle.kts`.
 
+## 0.8.0 — 2026-12-23
+### Added
+- Open a village map PDF and get the area of any plot: type its number, or tap it on the map. Each plot shows its area in your unit plus square metres, cents (decimals), acres and square feet, and its perimeter. If the map holds two sets of plots, such as red and blue lines, both answers show and you can pick one set. Save puts the plot in My files at its real place on the map. Open the PDF with New measurement › Open map PDF, or the Open map PDF button in My files, or share it to FieldMate from WhatsApp or Files.
+- Works with map PDFs that are drawn with lines and carry their map location, as ArcGIS makes them. Scanned pictures and PDFs without a location get a clear message instead. Areas are measured from the drawing; the official land record may differ.
+
+## 0.7.3 — 2026-12-23
+### Fixed
+- The ad card in My files shows the ad's picture or video the way AdMob requires.
+
+## 0.7.2 — 2026-12-22
+### Fixed
+- Ads now show in the Google Play build: it is built with FieldMate's own AdMob app and ad units.
+
+## 0.7.1 — 2026-12-18
+### Changed
+- FieldMate Pro is now monthly or yearly only; the one-time lifetime option is gone.
+
+## 0.7.0 — 2026-12-18
+### Added
+- A few quiet ads (Google AdMob): one card in My files once you have 5 or more fields, one banner at the bottom of Settings, and a full-screen ad after saving a field at most once every 15 minutes and twice a day (never in your first 3 days or first 5 saves). No ads on the map while measuring or walking, in the GPS camera, import, sharing, the tour or when the app opens. Every tool stays free.
+- FieldMate Pro removes all ads: monthly, yearly or once for life, through Google Play. Settings › Remove ads, or the Remove ads link under an ad. Restore purchase brings it back on a new phone.
+- Google's consent form where the law needs it, and Settings › Ad privacy choices to change it.
+
+## 0.6.1 — 2026-12-18
+### Fixed
+- Map was blank in the Google Play build: the app now uses the Maps key from the Cloud project that allows the Play package name `com.himoralabs.fieldmate`.
+
 ## 0.6.0 — 2026-12-17
 ### Added
 - GPS camera with a live viewfinder: the stamp is shown over the camera view while you frame the shot, with flash, front/back camera, pinch to zoom and tap to focus. Take photos stamped with a small map, the place name and address, latitude and longitude, and the date and time with time zone, plus an optional note. The GPS position, time and address are also written inside the photo file (EXIF), so other apps can read them. Open it from the camera button on the map or Create new › GPS photo.

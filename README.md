@@ -1,6 +1,8 @@
 # FieldMate
 
-An Android app to measure land on a map and manage the KML files you create.
+**Your field companion.** An Android app to measure land on a map, take GPS-stamped photos and manage
+the KML files you create, with a built-in guided tour and a hands-on practice field for new users.
+Available in 18 languages. Everything is stored on your phone.
 Current version: see `appVersionName` in `app/build.gradle.kts` and [CHANGELOG.md](CHANGELOG.md).
 
 ## Features
@@ -65,6 +67,7 @@ where it was taken, and a copy goes to your phone's gallery.
 ### 5. Open, find and share files (KML and more)
 - Go to **My files** (bottom of the screen). Every saved field is kept here, on your phone.
 - The **open file** button at the top imports **KML**, **KMZ**, GeoJSON, GPX, zipped Shapefile, CSV and WKT, with a preview first.
+  Tap **Open map PDF** in My files or under **New measurement** (a village map drawn with lines and its location inside) to type a plot number or tap a plot and see its area.
   Files sent to you on WhatsApp, email or Files open in FieldMate too.
 - **Search** by name, note or tag. Use **Filter** (type, folders, tags, notes, dates, area and length), **Folders** and **Sort** at the top.
 - **Press and hold** a file to select it (or several), then **share** it in 14 formats: KML, KMZ, GeoJSON, Shapefile, CSV,
@@ -83,9 +86,11 @@ where it was taken, and a copy goes to your phone's gallery.
 
 ## Getting the app
 
-Every change to `main` is built by GitHub Actions. Download `FieldMate.apk` from the
-[latest build release](../../releases/tag/latest-build) on your phone and open it to install
-(allow "install unknown apps" when Android asks).
+- **Stable version**: download `FieldMate-<version>.apk` from the [latest release](../../releases/latest) on your phone
+  and open it to install (allow "install unknown apps" when Android asks). The same release has the signed
+  `.aab` bundle for the Play Store.
+- **Test build**: every change is also built by GitHub Actions as `FieldMate.apk` in the
+  [latest build](../../releases/tag/latest-build) pre-release.
 
 ## Building yourself
 

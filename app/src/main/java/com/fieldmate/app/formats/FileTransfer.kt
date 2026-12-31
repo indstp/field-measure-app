@@ -34,7 +34,13 @@ sealed interface ExportResult {
 }
 
 /** One file chosen for import and what was found in it. */
-data class ParsedFile(val name: String, val shapes: List<ParsedShape>, val error: String?)
+data class ParsedFile(
+    val name: String,
+    val shapes: List<ParsedShape>,
+    val error: String?,
+    /** Set for a map PDF: its plots are looked up on the map instead of imported all at once. */
+    val plotMap: PlotMap? = null,
+)
 
 /** Where imported shapes should go. */
 sealed interface FolderChoice {
@@ -234,6 +240,7 @@ class FileTransfer(
             val name = displayName(uri) ?: uri.lastPathSegment ?: "file"
             try {
                 val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: error("Cannot read the file")
+                if (PdfPlotReader.isPdf(bytes)) return@map ParsedFile(name, emptyList(), null, PdfPlotReader.read(bytes))
                 val shapes = Readers.read(name, bytes).filter { it.points.isNotEmpty() }
                 ParsedFile(name, shapes, if (shapes.isEmpty()) "No shapes found" else null)
             } catch (e: Readers.UnsupportedFile) {
