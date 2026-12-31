@@ -761,7 +761,8 @@ fun MapScreen(shapeId: Long?) {
             } else {
                 ExtendedFloatingActionButton(
                     onClick = { showCreate = true },
-                    icon = { Icon(Icons.Filled.Add, null) },
+                    // This kind of button hides its text from screen readers, so the icon carries the name.
+                    icon = { Icon(Icons.Filled.Add, tr("New measurement")) },
                     text = { Text(tr("New measurement")) },
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
