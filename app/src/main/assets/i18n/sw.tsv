@@ -495,3 +495,48 @@ Save {percent}% compared with paying monthly ({total} a year).	Okoa {percent}% u
 About {price} a month, paid once a year.	Takriban {price} kwa mwezi, hulipwa mara moja kwa mwaka.
 Choose yearly	Chagua ya mwaka
 Ad privacy choices	Chaguo za faragha za matangazo
+Width	Upana
+Length	Urefu
+Side	Upande
+Radius	Nusu kipenyo
+Road between rows	Barabara kati ya safu
+Plots side by side	Viwanja kando kwa kando
+Rows	Safu
+Number of sides	Idadi ya pande
+Number of points	Idadi ya ncha
+Angle	Pembe
+Rectangle	Mstatili
+Square	Mraba
+Circle	Duara
+Plots	Viwanja
+Ellipse	Duaradufu
+Sector	Sehemu ya duara
+Polygon	Pembenyingi
+Star	Nyota
+Arrow	Mshale
+Text	Maandishi
+Shapes	Maumbo
+Draw with a finger	Chora kwa kidole
+Stop drawing	Acha kuchora
+Choose a shape	Chagua umbo
+Metres	Mita
+Feet	Futi
+Yards (gaj)	Yadi
+Each plot is saved as its own field. Up to 100 plots at a time.	Kila kiwanja huhifadhiwa kama shamba lake. Hadi viwanja 100 kwa mara moja.
+Place on the map	Weka kwenye ramani
+Words to show on the map	Maneno ya kuonyesha kwenye ramani
+Turn	Zungusha
+Turn left	Zungusha kushoto
+Turn right	Zungusha kulia
+Change size	Badilisha ukubwa
+Edit corners	Hariri kona
+Save plots	Hifadhi viwanja
+Ready-made shape	Umbo tayari
+Circle, rectangle, plots and more	Duara, mstatili, viwanja na zaidi
+Trace the edge on the map in one go	Chora ukingo kwenye ramani kwa mara moja
+Drag the shape to move it, or tap the map where it should go.	Buruta umbo kulisogeza, au gusa ramani mahali linapotakiwa kuwa.
+Draw around the edge with one finger. Use two fingers to zoom.	Chora kuzunguka ukingo kwa kidole kimoja. Tumia vidole viwili kukuza.
+Tap the map where the text should go.	Gusa ramani mahali maandishi yanapotakiwa kuwa.
+Total	Jumla
+Show my other fields	Onyesha mashamba yangu mengine
+Hide my other fields	Ficha mashamba yangu mengine

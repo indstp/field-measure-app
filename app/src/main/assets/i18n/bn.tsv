@@ -495,3 +495,48 @@ Save {percent}% compared with paying monthly ({total} a year).	মাসে ম�
 About {price} a month, paid once a year.	মাসে প্রায় {price}, বছরে একবার পেমেন্ট।
 Choose yearly	বার্ষিক বাছুন
 Ad privacy choices	বিজ্ঞাপন গোপনীয়তার বিকল্প
+Width	প্রস্থ
+Length	দৈর্ঘ্য
+Side	বাহু
+Radius	ব্যাসার্ধ
+Road between rows	সারির মাঝের রাস্তা
+Plots side by side	পাশাপাশি প্লট
+Rows	সারি
+Number of sides	বাহুর সংখ্যা
+Number of points	কোণার সংখ্যা
+Angle	কোণ
+Rectangle	আয়তক্ষেত্র
+Square	বর্গক্ষেত্র
+Circle	বৃত্ত
+Plots	প্লট
+Ellipse	উপবৃত্ত
+Sector	বৃত্তকলা
+Polygon	বহুভুজ
+Star	তারা
+Arrow	তীর
+Text	লেখা
+Shapes	আকৃতি
+Draw with a finger	আঙুল দিয়ে আঁকুন
+Stop drawing	আঁকা বন্ধ করুন
+Choose a shape	আকৃতি বেছে নিন
+Metres	মিটার
+Feet	ফুট
+Yards (gaj)	গজ
+Each plot is saved as its own field. Up to 100 plots at a time.	প্রতিটি প্লট আলাদা জমি হিসেবে সেভ হয়। একবারে 100টি প্লট পর্যন্ত।
+Place on the map	মানচিত্রে রাখুন
+Words to show on the map	মানচিত্রে দেখানোর লেখা
+Turn	ঘোরান
+Turn left	বাঁয়ে ঘোরান
+Turn right	ডানে ঘোরান
+Change size	মাপ বদলান
+Edit corners	কোণা বদলান
+Save plots	প্লট সেভ করুন
+Ready-made shape	তৈরি আকৃতি
+Circle, rectangle, plots and more	বৃত্ত, আয়তক্ষেত্র, প্লট ও আরও অনেক কিছু
+Trace the edge on the map in one go	মানচিত্রে একবারেই সীমানা আঁকুন
+Drag the shape to move it, or tap the map where it should go.	আকৃতি সরাতে টানুন, অথবা যেখানে রাখতে চান মানচিত্রে সেখানে ট্যাপ করুন।
+Draw around the edge with one finger. Use two fingers to zoom.	এক আঙুলে সীমানা বরাবর আঁকুন। জুম করতে দুই আঙুল ব্যবহার করুন।
+Tap the map where the text should go.	লেখা যেখানে রাখতে চান মানচিত্রে সেখানে ট্যাপ করুন।
+Total	মোট
+Show my other fields	আমার অন্য জমি দেখান
+Hide my other fields	আমার অন্য জমি লুকান

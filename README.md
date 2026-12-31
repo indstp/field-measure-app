@@ -10,6 +10,7 @@ Current version: see `appVersionName` in `app/build.gradle.kts` and [CHANGELOG.m
 - **Beautiful map**: opens on Google Hybrid at your location, 3D tilt and rotate, compass, scale bar, and search for places or coordinates.
 - **Guided tour and measuring lesson**: a step-by-step guide inside the app that lights up each button and explains it, plus a hands-on lesson for measuring a field. Open them any time from the **?** button on the map or Settings.
 - **Measure** area, perimeter and distance by tapping corners, walking the boundary with GPS, or typing coordinates. Drop single markers too.
+- **Ready-made shapes**: type the size of a rectangle, circle or a whole grid of plots, place it on the map and turn it. Or draw the edge with a finger.
 - **Scan coordinates from a photo**: reads printed latitude and longitude from a paper on the phone itself (free, offline), and lets you check every number before adding the corners.
 - **Line headings**: the direction of each part of a line, in degrees from true north.
 - **Edit** with instant corner dragging, midpoint dots to add corners, side lengths, a coordinates list, move, duplicate, merge, split and trim tools.

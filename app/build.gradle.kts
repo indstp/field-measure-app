@@ -56,8 +56,8 @@ fun releaseAdUnit(name: String): String = if (testerBuild) testAdmobUnits.getVal
 val releaseAdmobAppId: String = if (testerBuild) testAdmobAppId else admobAppId
 
 // App version: bump these for every release and add an entry to CHANGELOG.md.
-val appVersionCode = 18
-val appVersionName = "0.9.0"
+val appVersionCode = 19
+val appVersionName = "0.10.0"
 
 android {
     namespace = "com.fieldmate.app"

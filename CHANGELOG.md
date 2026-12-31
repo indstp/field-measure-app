@@ -3,6 +3,14 @@
 All notable changes to FieldMate are listed here. Newest first.
 Versions follow MAJOR.MINOR.PATCH. Every release bumps `appVersionCode` and `appVersionName` in `app/build.gradle.kts`.
 
+## 0.10.0 — 2027-01-01
+### Added
+- Ready-made shapes, free for everyone: rectangle, square, circle, ellipse, sector, polygon, star and arrow. Type the size in metres, feet or yards, place the shape on the map, turn it, and save it like any field. Find them under New measurement › Field › Ready-made shape, or with the Shapes button while measuring.
+- Plots: type the size of one plot, how many side by side, how many rows and the road between them, and save up to 100 plots at once in their own folder.
+- Text: put words on the map. They are saved as a marker with that name.
+- Draw with a finger: trace the edge of a field or a path in one go.
+- The eye button while measuring hides your other saved fields until you finish.
+
 ## 0.9.0 — 2026-12-31
 ### Added
 - Scan coordinates from a photo: take or pick a photo of a paper with printed latitude and longitude, check the numbers beside the photo, and add them as corners. Find it under New measurement › Scan from a photo. It works offline, and the photo never leaves the phone.

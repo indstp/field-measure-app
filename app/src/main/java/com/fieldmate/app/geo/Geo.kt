@@ -10,7 +10,7 @@ data class LatLng(val lat: Double, val lng: Double)
 
 /** Measurements on the Earth's surface (spherical model, accurate enough for fields). */
 object Geo {
-    private const val EARTH_RADIUS_M = 6371008.8
+    const val EARTH_RADIUS_M = 6371008.8
 
     private fun rad(deg: Double) = Math.toRadians(deg)
 

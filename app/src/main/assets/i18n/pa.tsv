@@ -495,3 +495,48 @@ Save {percent}% compared with paying monthly ({total} a year).	ਹਰ ਮਹੀ�
 About {price} a month, paid once a year.	ਲਗਭਗ {price} ਪ੍ਰਤੀ ਮਹੀਨਾ, ਸਾਲ ਵਿੱਚ ਇੱਕ ਵਾਰ ਭੁਗਤਾਨ।
 Choose yearly	ਸਾਲਾਨਾ ਚੁਣੋ
 Ad privacy choices	ਇਸ਼ਤਿਹਾਰ ਪਰਦੇਦਾਰੀ ਵਿਕਲਪ
+Width	ਚੌੜਾਈ
+Length	ਲੰਬਾਈ
+Side	ਭੁਜਾ
+Radius	ਅਰਧ ਵਿਆਸ
+Road between rows	ਕਤਾਰਾਂ ਵਿਚਕਾਰ ਸੜਕ
+Plots side by side	ਨਾਲ-ਨਾਲ ਪਲਾਟ
+Rows	ਕਤਾਰਾਂ
+Number of sides	ਭੁਜਾਵਾਂ ਦੀ ਗਿਣਤੀ
+Number of points	ਨੋਕਾਂ ਦੀ ਗਿਣਤੀ
+Angle	ਕੋਣ
+Rectangle	ਆਇਤ
+Square	ਵਰਗ
+Circle	ਚੱਕਰ
+Plots	ਪਲਾਟ
+Ellipse	ਅੰਡਾਕਾਰ
+Sector	ਚੱਕਰ ਦਾ ਹਿੱਸਾ
+Polygon	ਬਹੁਭੁਜ
+Star	ਤਾਰਾ
+Arrow	ਤੀਰ
+Text	ਲਿਖਤ
+Shapes	ਆਕਾਰ
+Draw with a finger	ਉਂਗਲ ਨਾਲ ਬਣਾਓ
+Stop drawing	ਬਣਾਉਣਾ ਰੋਕੋ
+Choose a shape	ਆਕਾਰ ਚੁਣੋ
+Metres	ਮੀਟਰ
+Feet	ਫੁੱਟ
+Yards (gaj)	ਗਜ਼
+Each plot is saved as its own field. Up to 100 plots at a time.	ਹਰ ਪਲਾਟ ਵੱਖਰੇ ਖੇਤ ਵਜੋਂ ਸੰਭਾਲਿਆ ਜਾਂਦਾ ਹੈ। ਇੱਕ ਵਾਰ ਵਿੱਚ 100 ਪਲਾਟ ਤੱਕ।
+Place on the map	ਨਕਸ਼ੇ 'ਤੇ ਰੱਖੋ
+Words to show on the map	ਨਕਸ਼ੇ 'ਤੇ ਦਿਖਾਉਣ ਵਾਲੇ ਸ਼ਬਦ
+Turn	ਘੁਮਾਓ
+Turn left	ਖੱਬੇ ਘੁਮਾਓ
+Turn right	ਸੱਜੇ ਘੁਮਾਓ
+Change size	ਮਾਪ ਬਦਲੋ
+Edit corners	ਕੋਨੇ ਬਦਲੋ
+Save plots	ਪਲਾਟ ਸੰਭਾਲੋ
+Ready-made shape	ਤਿਆਰ ਆਕਾਰ
+Circle, rectangle, plots and more	ਚੱਕਰ, ਆਇਤ, ਪਲਾਟ ਅਤੇ ਹੋਰ
+Trace the edge on the map in one go	ਨਕਸ਼ੇ 'ਤੇ ਕਿਨਾਰਾ ਇੱਕੋ ਵਾਰ ਵਿੱਚ ਬਣਾਓ
+Drag the shape to move it, or tap the map where it should go.	ਆਕਾਰ ਨੂੰ ਖਿੱਚ ਕੇ ਹਿਲਾਓ, ਜਾਂ ਜਿੱਥੇ ਰੱਖਣਾ ਹੈ ਉੱਥੇ ਨਕਸ਼ੇ 'ਤੇ ਟੈਪ ਕਰੋ।
+Draw around the edge with one finger. Use two fingers to zoom.	ਇੱਕ ਉਂਗਲ ਨਾਲ ਕਿਨਾਰੇ ਦੇ ਦੁਆਲੇ ਬਣਾਓ। ਜ਼ੂਮ ਲਈ ਦੋ ਉਂਗਲਾਂ ਵਰਤੋ।
+Tap the map where the text should go.	ਜਿੱਥੇ ਲਿਖਤ ਰੱਖਣੀ ਹੈ ਉੱਥੇ ਨਕਸ਼ੇ 'ਤੇ ਟੈਪ ਕਰੋ।
+Total	ਕੁੱਲ
+Show my other fields	ਮੇਰੇ ਹੋਰ ਖੇਤ ਦਿਖਾਓ
+Hide my other fields	ਮੇਰੇ ਹੋਰ ਖੇਤ ਲੁਕਾਓ

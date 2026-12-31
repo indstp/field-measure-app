@@ -58,6 +58,13 @@ interface FieldDao {
     @Insert
     suspend fun insertShapes(shapes: List<ShapeEntity>): List<Long>
 
+    /** Saves [shapes] in a new folder, all or nothing, and returns their ids. */
+    @Transaction
+    suspend fun insertInNewFolder(folder: FolderEntity, shapes: List<ShapeEntity>): List<Long> {
+        val id = insertFolder(folder)
+        return insertShapes(shapes.map { it.copy(folderId = id) })
+    }
+
     @Update
     suspend fun updateShape(shape: ShapeEntity)
 

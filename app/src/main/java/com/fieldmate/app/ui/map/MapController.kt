@@ -92,6 +92,8 @@ data class EditRender(
 data class SavedRender(
     val shapes: List<ShapeEntity> = emptyList(),
     val hiddenId: Long? = null,
+    /** Hides every saved field while something new is measured. */
+    val hideAll: Boolean = false,
     val selectedId: Long? = null,
     val subtitle: (ShapeEntity) -> String = { "" },
     /** Changes when units change, so labels are redrawn. */
@@ -107,6 +109,17 @@ data class OverlayRender(
     val splitLine: List<LatLng> = emptyList(),
     val placemarks: List<com.fieldmate.app.data.PlacemarkEntity> = emptyList(),
     val placemarkColor: Int = 0xFF1A73E8.toInt(),
+)
+
+/** A ready-made shape being placed, or words being placed ([caption] at [captionAt]). */
+data class DraftRender(
+    val outlines: List<List<LatLng>> = emptyList(),
+    /** Around everything; a finger inside it drags the shape. */
+    val frame: List<LatLng> = emptyList(),
+    val center: LatLng? = null,
+    val color: Int = 0,
+    val caption: String = "",
+    val captionAt: LatLng? = null,
 )
 
 /** The practice field of the measuring lesson: a dashed outline with numbered dots to tap, and a mark to drag a side to. */
@@ -247,6 +260,7 @@ class MapController(private val context: Context) {
             drawOverlays()
             drawGeoPins()
             drawPractice()
+            drawDraft()
             if (locationEnabled) enableLocation()
             whenReady.forEach { it(m) }
             whenReady.clear()
@@ -429,7 +443,7 @@ class MapController(private val context: Context) {
 
     fun renderSaved(r: SavedRender) {
         val old = saved
-        if (r.shapes === old.shapes && r.hiddenId == old.hiddenId && r.selectedId == old.selectedId &&
+        if (r.shapes === old.shapes && r.hiddenId == old.hiddenId && r.hideAll == old.hideAll && r.selectedId == old.selectedId &&
             r.unitsKey == old.unitsKey && map != null && savedObjects.isNotEmpty() == r.shapes.isNotEmpty()
         ) return
         saved = r
@@ -469,7 +483,7 @@ class MapController(private val context: Context) {
                 o = SavedObjects(s.updatedAt, s.color, polygon, polyline, pin, label, s.name + "\u0000" + r.subtitle(s))
                 savedObjects[s.id] = o
             }
-            val visible = s.id != r.hiddenId
+            val visible = !r.hideAll && s.id != r.hiddenId
             val selected = s.id == r.selectedId
             o.polygon?.apply {
                 isVisible = visible
@@ -803,6 +817,151 @@ class MapController(private val context: Context) {
         }
     }
 
+    // ---- Ready-made shape being placed, and drawing with a finger ----
+    private var draft = DraftRender()
+    private val draftPolygons = mutableListOf<Polygon>()
+    private var draftCenter: Marker? = null
+    private var captionMarker: Marker? = null
+    private var captionText = ""
+    var onDraftMoved: (LatLng) -> Unit = {}
+    /** When true, the next one-finger stroke draws an outline and is given to [onDrawn]. */
+    var drawMode = false
+    var onDrawn: (List<LatLng>) -> Unit = {}
+    private val stroke = mutableListOf<Point>()
+    private var strokeLine: Polyline? = null
+    private var ownGesture = false
+    private var draftGrab: GLatLng? = null
+    private var draftFrom: LatLng? = null
+    private var pinchSpread = 0f
+    private var pinchZoom = 0f
+
+    /** Where the middle of the map is now. */
+    fun mapCenter(): LatLng = (map?.cameraPosition?.target ?: LastCamera.center).f()
+
+    fun renderDraft(r: DraftRender) {
+        if (r == draft && map != null) return
+        draft = r
+        drawDraft()
+    }
+
+    private fun drawDraft() {
+        val m = map ?: return
+        val r = draft
+        while (draftPolygons.size > r.outlines.size) draftPolygons.removeAt(draftPolygons.size - 1).remove()
+        r.outlines.forEachIndexed { i, o ->
+            val g = o.map { it.g() }
+            val p = draftPolygons.getOrNull(i) ?: m.addPolygon(PolygonOptions().addAll(g).zIndex(10f)).also { draftPolygons.add(it) }
+            p.points = g
+            p.strokeColor = r.color; p.strokeWidth = dp(3f); p.fillColor = (r.color and 0x00FFFFFF) or 0x55000000
+        }
+        // A dot in the middle, so that a shape too small to see from far away can still be found.
+        if (r.center != null && r.outlines.isNotEmpty()) {
+            val mk = draftCenter ?: m.addMarker(
+                MarkerOptions().position(r.center.g()).icon(icons.vertex(r.color, false)).anchor(0.5f, 0.5f).zIndex(20f)
+            )?.also { it.tag = "edit"; draftCenter = it }
+            mk?.position = r.center.g()
+        } else { draftCenter?.remove(); draftCenter = null }
+        if (r.captionAt != null && r.caption.isNotEmpty()) {
+            if (captionText != r.caption) { captionMarker?.remove(); captionMarker = null; captionText = r.caption }
+            val mk = captionMarker ?: m.addMarker(
+                MarkerOptions().position(r.captionAt.g()).icon(icons.fieldLabel(r.caption, "")).anchor(0.5f, -0.4f).zIndex(20f)
+            )?.also { it.tag = "edit"; captionMarker = it }
+            mk?.position = r.captionAt.g()
+        } else { captionMarker?.remove(); captionMarker = null; captionText = "" }
+    }
+
+    /** Takes the touch when it starts a drawn line, or lands on the shape being placed. */
+    private fun beginOwnGesture(m: GoogleMap, e: MotionEvent): Boolean {
+        val at = Point(e.x.toInt(), e.y.toInt())
+        if (drawMode) {
+            stroke.clear(); stroke.add(at)
+        } else {
+            val c = draft.center ?: return false
+            if (draft.outlines.isEmpty()) return false
+            val pj = m.projection
+            val middle = pj.toScreenLocation(c.g())
+            val inside = pointInPolygon(e.x, e.y, draft.frame.map { pj.toScreenLocation(it.g()) })
+            if (!inside && hypot(e.x - middle.x, e.y - middle.y) > dp(28f)) return false
+            draftGrab = pj.fromScreenLocation(at); draftFrom = c
+        }
+        downX = e.x; downY = e.y
+        dragStarted = false; singleFinger = true
+        return true
+    }
+
+    private fun spread(e: MotionEvent) = hypot(e.getX(0) - e.getX(1), e.getY(0) - e.getY(1))
+
+    private fun onOwnGesture(m: GoogleMap, e: MotionEvent) {
+        when (e.actionMasked) {
+            // A second finger zooms, as on the rest of the map, and ends the drawing or moving.
+            MotionEvent.ACTION_POINTER_DOWN -> if (e.pointerCount == 2) {
+                singleFinger = false
+                clearStroke()
+                pinchSpread = spread(e); pinchZoom = m.cameraPosition.zoom
+            }
+            MotionEvent.ACTION_MOVE -> {
+                if (!singleFinger) {
+                    if (e.pointerCount >= 2 && pinchSpread > 1f) {
+                        m.moveCamera(CameraUpdateFactory.zoomTo(pinchZoom + kotlin.math.log2(spread(e).coerceAtLeast(1f) / pinchSpread)))
+                    }
+                    return
+                }
+                if (drawMode) {
+                    // The points between two screen updates count too, so quick curves stay round.
+                    for (h in 0 until e.historySize) extendStroke(e.getHistoricalX(h), e.getHistoricalY(h))
+                    extendStroke(e.x, e.y)
+                    showStroke(m)
+                    return
+                }
+                if (!dragStarted && abs(e.x - downX) < dp(6f) && abs(e.y - downY) < dp(6f)) return
+                dragStarted = true
+                val start = draftGrab ?: return
+                val from = draftFrom ?: return
+                val now = m.projection.fromScreenLocation(Point(e.x.toInt(), e.y.toInt()))
+                onDraftMoved(LatLng(from.lat + now.latitude - start.latitude, from.lng + now.longitude - start.longitude))
+            }
+            MotionEvent.ACTION_UP -> {
+                val path = if (singleFinger && drawMode) strokePath(m) else emptyList()
+                endOwnGesture()
+                if (path.size >= 2) onDrawn(path)
+            }
+            MotionEvent.ACTION_CANCEL -> endOwnGesture()
+        }
+    }
+
+    private fun endOwnGesture() {
+        ownGesture = false; draftGrab = null; draftFrom = null
+        clearStroke()
+    }
+
+    private fun extendStroke(x: Float, y: Float) {
+        val last = stroke.lastOrNull() ?: return
+        if (hypot(x - last.x, y - last.y) >= dp(3f)) stroke.add(Point(x.toInt(), y.toInt()))
+    }
+
+    private fun showStroke(m: GoogleMap) {
+        if (stroke.size < 2) return
+        val g = stroke.map { m.projection.fromScreenLocation(it) }
+        val line = strokeLine ?: m.addPolyline(PolylineOptions().addAll(g).width(dp(3f)).color(edit.color).zIndex(12f)).also { strokeLine = it }
+        line.points = g
+    }
+
+    private fun clearStroke() { stroke.clear(); strokeLine?.remove(); strokeLine = null }
+
+    /** The drawn line with only the corners it needs, or nothing when the finger hardly moved. */
+    private fun strokePath(m: GoogleMap): List<LatLng> {
+        val first = stroke.firstOrNull() ?: return emptyList()
+        if (stroke.none { hypot((it.x - first.x).toFloat(), (it.y - first.y).toFloat()) > dp(24f) }) return emptyList()
+        // Coming back to the start closes the field; a second corner there would only be in the way.
+        val last = stroke.last()
+        if (edit.type == ShapeType.AREA && hypot((last.x - first.x).toFloat(), (last.y - first.y).toFloat()) < dp(16f)) stroke.removeAt(stroke.size - 1)
+        val pj = m.projection
+        val perPixel = Geo.distance(
+            pj.fromScreenLocation(first).f(), pj.fromScreenLocation(Point(first.x + 100, first.y)).f(),
+        ) / 100
+        return com.fieldmate.app.geo.ShapeDraft.simplify(stroke.map { pj.fromScreenLocation(it).f() }, perPixel * dp(2.5f))
+    }
+
     // ---- Touch handling for dragging ----
     private val touch = EditTouch(density)
     var tapSensitivity: TapSensitivity by touch::sensitivity
@@ -862,6 +1021,10 @@ class MapController(private val context: Context) {
     private var moveStart: GLatLng? = null
 
     private fun onTouchDown(e: MotionEvent): Boolean {
+        if (drawMode || draft.outlines.isNotEmpty()) {
+            ownGesture = map?.let { beginOwnGesture(it, e) } == true
+            return ownGesture
+        }
         if (moveMode && edit.active && edit.points.isNotEmpty()) {
             val m = map ?: return false
             moveStart = m.projection.fromScreenLocation(Point(e.x.toInt(), e.y.toInt()))
@@ -885,6 +1048,7 @@ class MapController(private val context: Context) {
 
     private fun onTouchDrag(e: MotionEvent) {
         val m = map ?: return
+        if (ownGesture) { onOwnGesture(m, e); return }
         if (moving) {
             when (e.actionMasked) {
                 MotionEvent.ACTION_MOVE -> {

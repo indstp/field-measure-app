@@ -495,3 +495,48 @@ Save {percent}% compared with paying monthly ({total} a year).	నెలవా�
 About {price} a month, paid once a year.	నెలకు సుమారు {price}, సంవత్సరానికి ఒకసారి చెల్లింపు.
 Choose yearly	వార్షికం ఎంచుకోండి
 Ad privacy choices	ప్రకటన గోప్యతా ఎంపికలు
+Width	వెడల్పు
+Length	పొడవు
+Side	భుజం
+Radius	వ్యాసార్థం
+Road between rows	వరుసల మధ్య రోడ్డు
+Plots side by side	పక్కపక్కన ప్లాట్లు
+Rows	వరుసలు
+Number of sides	భుజాల సంఖ్య
+Number of points	మొనల సంఖ్య
+Angle	కోణం
+Rectangle	దీర్ఘచతురస్రం
+Square	చతురస్రం
+Circle	వృత్తం
+Plots	ప్లాట్లు
+Ellipse	దీర్ఘవృత్తం
+Sector	వృత్తఖండం
+Polygon	బహుభుజి
+Star	నక్షత్రం
+Arrow	బాణం
+Text	టెక్స్ట్
+Shapes	ఆకారాలు
+Draw with a finger	వేలితో గీయండి
+Stop drawing	గీయడం ఆపండి
+Choose a shape	ఆకారాన్ని ఎంచుకోండి
+Metres	మీటర్లు
+Feet	అడుగులు
+Yards (gaj)	గజాలు
+Each plot is saved as its own field. Up to 100 plots at a time.	ప్రతి ప్లాట్ విడి పొలంగా సేవ్ అవుతుంది. ఒకేసారి 100 ప్లాట్ల వరకు.
+Place on the map	మ్యాప్‌పై ఉంచండి
+Words to show on the map	మ్యాప్‌పై చూపే పదాలు
+Turn	తిప్పండి
+Turn left	ఎడమకు తిప్పండి
+Turn right	కుడికి తిప్పండి
+Change size	కొలత మార్చండి
+Edit corners	మూలలను మార్చండి
+Save plots	ప్లాట్లను సేవ్ చేయండి
+Ready-made shape	సిద్ధంగా ఉన్న ఆకారం
+Circle, rectangle, plots and more	వృత్తం, దీర్ఘచతురస్రం, ప్లాట్లు, మరిన్ని
+Trace the edge on the map in one go	మ్యాప్‌పై అంచును ఒకేసారి గీయండి
+Drag the shape to move it, or tap the map where it should go.	ఆకారాన్ని జరపడానికి లాగండి, లేదా అది ఉండాల్సిన చోట మ్యాప్‌పై ట్యాప్ చేయండి.
+Draw around the edge with one finger. Use two fingers to zoom.	ఒక వేలితో అంచు చుట్టూ గీయండి. జూమ్ కోసం రెండు వేళ్లు వాడండి.
+Tap the map where the text should go.	టెక్స్ట్ ఉండాల్సిన చోట మ్యాప్‌పై ట్యాప్ చేయండి.
+Total	మొత్తం
+Show my other fields	నా ఇతర పొలాలను చూపించు
+Hide my other fields	నా ఇతర పొలాలను దాచు

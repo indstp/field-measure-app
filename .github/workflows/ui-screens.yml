@@ -9,7 +9,7 @@ on:
       script:
         description: "What to check"
         type: choice
-        options: [ui-screens, ui-features]
+        options: [ui-screens, ui-features, ui-shapes]
         default: ui-screens
 
 jobs:

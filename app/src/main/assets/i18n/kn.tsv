@@ -495,3 +495,48 @@ Save {percent}% compared with paying monthly ({total} a year).	ಪ್ರತಿ �
 About {price} a month, paid once a year.	ತಿಂಗಳಿಗೆ ಸುಮಾರು {price}, ವರ್ಷಕ್ಕೊಮ್ಮೆ ಪಾವತಿ.
 Choose yearly	ವಾರ್ಷಿಕ ಆರಿಸಿ
 Ad privacy choices	ಜಾಹೀರಾತು ಗೌಪ್ಯತೆ ಆಯ್ಕೆಗಳು
+Width	ಅಗಲ
+Length	ಉದ್ದ
+Side	ಬದಿ
+Radius	ತ್ರಿಜ್ಯ
+Road between rows	ಸಾಲುಗಳ ನಡುವಿನ ರಸ್ತೆ
+Plots side by side	ಅಕ್ಕಪಕ್ಕದ ನಿವೇಶನಗಳು
+Rows	ಸಾಲುಗಳು
+Number of sides	ಬದಿಗಳ ಸಂಖ್ಯೆ
+Number of points	ತುದಿಗಳ ಸಂಖ್ಯೆ
+Angle	ಕೋನ
+Rectangle	ಆಯತ
+Square	ಚೌಕ
+Circle	ವೃತ್ತ
+Plots	ನಿವೇಶನಗಳು
+Ellipse	ದೀರ್ಘವೃತ್ತ
+Sector	ವೃತ್ತಖಂಡ
+Polygon	ಬಹುಭುಜ
+Star	ನಕ್ಷತ್ರ
+Arrow	ಬಾಣ
+Text	ಪಠ್ಯ
+Shapes	ಆಕಾರಗಳು
+Draw with a finger	ಬೆರಳಿನಿಂದ ಬಿಡಿಸಿ
+Stop drawing	ಬಿಡಿಸುವುದನ್ನು ನಿಲ್ಲಿಸಿ
+Choose a shape	ಆಕಾರ ಆರಿಸಿ
+Metres	ಮೀಟರ್
+Feet	ಅಡಿ
+Yards (gaj)	ಗಜ
+Each plot is saved as its own field. Up to 100 plots at a time.	ಪ್ರತಿ ನಿವೇಶನವೂ ಪ್ರತ್ಯೇಕ ಹೊಲವಾಗಿ ಉಳಿಯುತ್ತದೆ. ಒಮ್ಮೆಗೆ 100 ನಿವೇಶನಗಳವರೆಗೆ.
+Place on the map	ನಕ್ಷೆಯಲ್ಲಿ ಇರಿಸಿ
+Words to show on the map	ನಕ್ಷೆಯಲ್ಲಿ ತೋರಿಸಬೇಕಾದ ಪದಗಳು
+Turn	ತಿರುಗಿಸಿ
+Turn left	ಎಡಕ್ಕೆ ತಿರುಗಿಸಿ
+Turn right	ಬಲಕ್ಕೆ ತಿರುಗಿಸಿ
+Change size	ಅಳತೆ ಬದಲಿಸಿ
+Edit corners	ಮೂಲೆಗಳನ್ನು ಬದಲಿಸಿ
+Save plots	ನಿವೇಶನಗಳನ್ನು ಉಳಿಸಿ
+Ready-made shape	ಸಿದ್ಧ ಆಕಾರ
+Circle, rectangle, plots and more	ವೃತ್ತ, ಆಯತ, ನಿವೇಶನಗಳು ಮತ್ತು ಇನ್ನಷ್ಟು
+Trace the edge on the map in one go	ನಕ್ಷೆಯಲ್ಲಿ ಅಂಚನ್ನು ಒಂದೇ ಬಾರಿಗೆ ಬಿಡಿಸಿ
+Drag the shape to move it, or tap the map where it should go.	ಆಕಾರವನ್ನು ಸರಿಸಲು ಎಳೆಯಿರಿ, ಅಥವಾ ಅದು ಇರಬೇಕಾದ ಕಡೆ ನಕ್ಷೆಯಲ್ಲಿ ಟ್ಯಾಪ್ ಮಾಡಿ.
+Draw around the edge with one finger. Use two fingers to zoom.	ಒಂದು ಬೆರಳಿನಿಂದ ಅಂಚಿನ ಸುತ್ತ ಬಿಡಿಸಿ. ಜೂಮ್ ಮಾಡಲು ಎರಡು ಬೆರಳು ಬಳಸಿ.
+Tap the map where the text should go.	ಪಠ್ಯ ಇರಬೇಕಾದ ಕಡೆ ನಕ್ಷೆಯಲ್ಲಿ ಟ್ಯಾಪ್ ಮಾಡಿ.
+Total	ಒಟ್ಟು
+Show my other fields	ನನ್ನ ಇತರ ಹೊಲಗಳನ್ನು ತೋರಿಸಿ
+Hide my other fields	ನನ್ನ ಇತರ ಹೊಲಗಳನ್ನು ಮರೆಮಾಡಿ
