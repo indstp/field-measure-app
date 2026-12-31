@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # Checks the 0.9.0 features on an emulator (see ui-screens.yml): reads sample papers with the real text
 # recognition, then opens the new screens and saves a screenshot of each.
-set -x
 PKG=com.himoralabs.fieldmate
 mkdir -p shots
 fail=0
@@ -24,14 +23,15 @@ screen_text() {
 }
 # Centre of the first element whose text or content-desc starts with $1.
 centre_of() { screen_text | tr '>' '\n' | grep -E "(text|content-desc)=\"$1" | head -1 | sed -E 's/.*bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]".*/\1 \2 \3 \4/' | awk '{print int(($1+$3)/2), int(($2+$4)/2)}'; }
-tap() { local xy; xy=$(centre_of "$1"); if [ -n "$xy" ]; then adb shell input tap $xy; sleep 2; else echo "FAIL \"$1\" is not on the screen"; fail=1; fi; }
+# Everything written on the screen, for the log.
+texts() { screen_text | grep -oE '(text|content-desc)="[^"]+"' | sort -u | tr '\n' ' ' | sed 's/^/SCREEN /'; echo; }
+tap() { local xy; xy=$(centre_of "$1"); if [ -n "$xy" ]; then adb shell input tap $xy; sleep 2; else echo "FAIL \"$1\" is not on the screen"; fail=1; texts; fi; }
 shot() { adb exec-out screencap -p > "shots/new_$1.png"; }
-sees() { if screen_text | grep -qE "$2"; then echo "PASS $1"; else echo "FAIL $1: \"$2\" not shown"; fail=1; fi; }
+sees() { if screen_text | grep -qE "$2"; then echo "PASS $1"; else echo "FAIL $1: \"$2\" not shown"; fail=1; texts; fi; }
 
 # Skips the first-run screens, then leaves the practice lesson.
 adb shell am start -n $PKG/com.fieldmate.app.MainActivity --ei demo_lesson_step 0; sleep 16
-adb shell input keyevent BACK; sleep 2
-screen_text | grep -q "Discard" && tap "Discard"
+texts; tap "Cancel"; screen_text | grep -q "Discard" && tap "Discard"
 
 # Guided tour: the skip button and its note.
 tap "Guided tour"; tap "App tour"; sleep 5; shot tour

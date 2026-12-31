@@ -9,8 +9,11 @@ import kotlin.math.sin
 /** A piece of text found in a photo: its middle ([x], [y]) and [height] in pixels, and how much it leans in degrees. */
 data class ScanText(val text: String, val x: Double, val y: Double, val height: Double, val angle: Double = 0.0)
 
-/** One corner read from the paper. A number that could not be read is null, for the person to fill in. */
-data class ScanPoint(val lat: Double?, val lng: Double?)
+/**
+ * One corner read from the paper. A number that could not be read is null, for the person to fill in.
+ * [latDigits] and [lngDigits] say how many decimals the paper gives.
+ */
+data class ScanPoint(val lat: Double?, val lng: Double?, val latDigits: Int = 7, val lngDigits: Int = 7)
 
 /**
  * Finds latitudes and longitudes in text read from a photo of a paper.
@@ -21,7 +24,7 @@ data class ScanPoint(val lat: Double?, val lng: Double?)
  */
 object CoordScan {
     private enum class Axis { LAT, LNG }
-    private class Value(val v: Double, val axis: Axis?, val row: Int)
+    private class Value(val v: Double, val axis: Axis?, val row: Int, val lettered: Boolean, val digits: Int)
 
     /** Puts text pieces back into the rows of the paper: straightens a tilted photo, then reads left to right. */
     fun rows(pieces: List<ScanText>): List<String> {
@@ -40,11 +43,21 @@ object CoordScan {
     }
 
     fun parse(rows: List<String>): List<ScanPoint> {
+        // A paper writes N and E either after its numbers or before them. Read it both ways and keep the way that
+        // gives more numbers their letter; otherwise one unreadable number would hand its letter to the next one.
+        val after = values(rows, lettersFirst = false)
+        val before = values(rows, lettersFirst = true)
+        val (values, lngFirst) = if (before.first.count { it.lettered } > after.first.count { it.lettered }) before else after
+        return pair(values, lngFirst)
+    }
+
+    /** The coordinate numbers in the rows, and whether a heading says longitude comes first. */
+    private fun values(rows: List<String>, lettersFirst: Boolean): Pair<List<Value>, Boolean> {
         val values = mutableListOf<Value>()
         val labels = ArrayDeque<Axis>()
         var lngFirst = false // a heading row says longitude comes before latitude
         rows.forEachIndexed { n, raw ->
-            val row = dropCornerName(clean(raw))
+            val row = clean(raw).let { if (lettersFirst) dropCornerName(it) else it }
             val found = mutableListOf<Value>()
             var at = 0
             val rowLabels = mutableListOf<Axis>()
@@ -56,11 +69,9 @@ object CoordScan {
                     labels.addLast(axis); rowLabels += axis
                     continue
                 }
-                val before = m.groupValues[2]
-                // "29.6 N": take the letter after the number, unless one came before it ("N 29.6 E 79.6").
-                val after = if (before.isEmpty()) SUFFIX.matchAt(row, at) else null
+                val after = if (lettersFirst) null else SUFFIX.matchAt(row, at)
                 if (after != null) at = after.range.last + 1
-                val letter = (before.ifEmpty { after?.groupValues?.get(1).orEmpty() }).uppercase()
+                val letter = (if (lettersFirst) m.groupValues[2] else after?.groupValues?.get(1).orEmpty()).uppercase()
                 val number = number(m, letter.isNotEmpty() || labels.isNotEmpty()) ?: continue
                 val axis = when (letter) {
                     "N", "S" -> Axis.LAT
@@ -70,7 +81,7 @@ object CoordScan {
                 if (letter.isNotEmpty()) labels.clear()
                 val signed = if (letter == "S" || letter == "W") -abs(number) else number
                 if (abs(signed) > (if (axis == Axis.LAT) 90.0 else 180.0)) continue
-                found += Value(signed, axis, n)
+                found += Value(signed, axis, n, letter.isNotEmpty(), m.groupValues[9].substringAfter('.', "0000000").length)
             }
             if (found.isEmpty() && rowLabels.toSet().size == 2) {
                 lngFirst = rowLabels.first() == Axis.LNG
@@ -78,7 +89,7 @@ object CoordScan {
             }
             values += found
         }
-        return pair(values, lngFirst)
+        return values to lngFirst
     }
 
     /** Indexes of points that lie far away from the rest, usually because a digit was misread. */
@@ -88,6 +99,14 @@ object CoordScan {
         val middle = LatLng(median(known.map { it.lat }), median(known.map { it.lng }))
         val limit = maxOf(500.0, 8 * median(known.map { Geo.distance(it, middle) }))
         return points.indices.filter { i -> points[i]?.let { Geo.distance(it, middle) > limit } == true }.toSet()
+    }
+
+    /** Indexes of rows with a number that has clearly fewer decimals than the rest: its last digits were probably missed. */
+    fun shorter(rows: List<Pair<String, String>>): Set<Int> {
+        fun decimals(t: String) = if ('.' in t) t.substringAfter('.').length else 0
+        val all = rows.flatMap { listOf(it.first, it.second) }.filter { it.isNotBlank() }.map(::decimals)
+        val usual = all.groupingBy { it }.eachCount().maxByOrNull { it.value }?.key ?: return emptySet()
+        return rows.indices.filter { i -> rows[i].toList().any { it.isNotBlank() && decimals(it) <= usual - 2 } }.toSet()
     }
 
     private fun pair(values: List<Value>, lngFirst: Boolean): List<ScanPoint> {
@@ -103,7 +122,7 @@ object CoordScan {
             if (b == null) {
                 val lng = a.axis == Axis.LNG || (a.axis == null && abs(a.v) > 90)
                 // The same corner written a second way in the same row is already in the list.
-                if (a.row != lastPairRow) out += if (lng) ScanPoint(null, a.v) else ScanPoint(a.v, null)
+                if (a.row != lastPairRow) out += if (lng) ScanPoint(null, a.v, lngDigits = a.digits) else ScanPoint(a.v, null, latDigits = a.digits)
                 i++
                 continue
             }
@@ -114,7 +133,7 @@ object CoordScan {
                 abs(b.v) > 90 -> false
                 else -> lngFirst
             }
-            val p = if (aIsLng) ScanPoint(b.v, a.v) else ScanPoint(a.v, b.v)
+            val p = if (aIsLng) ScanPoint(b.v, a.v, b.digits, a.digits) else ScanPoint(a.v, b.v, a.digits, b.digits)
             val last = out.lastOrNull()
             val repeated = a.row == lastPairRow && last?.lat != null && last.lng != null && p.lat != null && p.lng != null &&
                 abs(last.lat - p.lat) < 1e-4 && abs(last.lng - p.lng) < 1e-4
@@ -135,7 +154,7 @@ object CoordScan {
             "|(?:(?<![A-Za-z])([NSEW])\\s*[:.]?\\s*)?(?<![\\d.])(?:" +
             "(-?\\d{1,3})\\s*$DEG\\s*(\\d{1,2}(?:\\.\\d+)?)\\s*'(?!')(?:\\s*(\\d{1,2}(?:\\.\\d+)?)\\s*(?:$SEC|(?=\\s*[NSEW]\\b)))?" +
             "|(\\d{1,3})[- ](\\d{2})[- ](\\d{2}(?:\\.\\d+)?)(?![\\d-])" +
-            "|(-?\\d{1,3}\\.\\d{2,})(?![\\d.])\\s*$DEG?)",
+            "|(?<![°'\"?])(-?\\d{1,3}\\.\\d{3,})(?![\\d.])\\s*$DEG?)",
         RegexOption.IGNORE_CASE,
     )
     private val SUFFIX = Regex("\\s*([NSEW])(?![A-Za-z])", RegexOption.IGNORE_CASE)
@@ -153,7 +172,7 @@ object CoordScan {
             g[3].isNotEmpty() -> dms(g[3], g[4], g[5])
             // 29-36-26.34: only with decimals in the seconds or a letter, because dates look the same.
             g[6].isNotEmpty() -> if ('.' in g[8] || named) dms(g[6], g[7], g[8]) else null
-            // Lengths and areas have 2 or 3 decimals; coordinates of a corner have at least 4.
+            // Lengths and areas have 2 or 3 decimals; coordinates of a corner have at least 4 (3 with a letter or label).
             else -> g[9].takeIf { named || it.substringAfter('.').length >= 4 }?.toDoubleOrNull()
         }
     }

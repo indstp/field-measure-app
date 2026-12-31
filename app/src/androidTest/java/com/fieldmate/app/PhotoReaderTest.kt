@@ -24,10 +24,11 @@ class PhotoReaderTest {
     )
 
     private fun check(what: String, bmp: Bitmap, tolerance: Double) {
-        val got: List<ScanPoint> = runBlocking { PhotoReader.read(bmp) }
-        assertEquals("$what: $got", corners.size, got.size)
+        var read = ""
+        val got: List<ScanPoint> = runBlocking { PhotoReader.read(bmp) { rows -> read += rows.joinToString("\n", "\n") } }
+        assertEquals("$what: $got$read", corners.size, got.size)
         corners.zip(got).forEach { (want, p) ->
-            assertTrue("$what: wanted $want, read $p", p.lat != null && p.lng != null &&
+            assertTrue("$what: wanted $want, read $p$read", p.lat != null && p.lng != null &&
                 Math.abs(p.lat!! - want.first) < tolerance && Math.abs(p.lng!! - want.second) < tolerance)
         }
     }

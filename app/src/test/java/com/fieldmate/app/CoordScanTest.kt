@@ -32,21 +32,33 @@ class CoordScanTest {
     @Test fun degreesMinutesSeconds() = check(
         listOf(
             "A 29°36'26.3\"N 79°39'51.5\"E", "B 29º36’26.3” 79º39’51.5”", "C 29036'26.3\" N 79039'51.5\" E",
-            "D N 29-36-26.30 E 79-39-51.50", "E 29o36'26.3'' 79o39'51.5''", "F 29°36.438' N 79°39.858' E",
+            "D 29-36-26.30 N 79-39-51.50 E", "E 29o36'26.3'' 79o39'51.5''", "F 29°36.438' N 79°39.858' E",
         ),
         *Array(5) { 29 + 36 / 60.0 + 26.3 / 3600 to 79 + 39 / 60.0 + 51.5 / 3600 },
         29 + 36.438 / 60 to 79 + 39.858 / 60,
     )
 
-    @Test fun lettersBeforeAfterAndSouthWest() = check(
-        listOf("N 29.6073 E 79.6643", "29.6073° N, 79.6643° E", "S 12.5000 W 45.2500", "-12.5000 -45.2500"),
-        29.6073 to 79.6643, 29.6073 to 79.6643, -12.5 to -45.25, -12.5 to -45.25,
+    @Test fun lettersBeforeAfterAndSouthWest() {
+        check(listOf("N 29.6073 E 79.6643 45.20", "S 12.5000 W 45.2500"), 29.6073 to 79.6643, -12.5 to -45.25)
+        check(listOf("29.6073° N, 79.6643° E", "-12.5000 -45.2500"), 29.6073 to 79.6643, -12.5 to -45.25)
+    }
+
+    /** With the latitude unreadable, its N must not go to the longitude, nor E to the length beside it. */
+    @Test fun lettersStayWithTheirOwnNumber() = check(
+        listOf("A 29°36'26.32\"N 79°39'51.52\"E 45.20", "B 29?36?27.06N 79°39'53.41\"E 55.71"),
+        29 + 36 / 60.0 + 26.32 / 3600 to 79 + 39 / 60.0 + 51.52 / 3600, null to 79 + 39 / 60.0 + 53.41 / 3600,
     )
 
-    @Test fun cornerNamedEIsNotEast() = check(
-        listOf("D 29.6073 79.6643", "E 29.6075 79.6648", "N 29.6073 N 79.6643 E 45.20", "E 29.6075 N 79.6648 E"),
-        29.6073 to 79.6643, 29.6075 to 79.6648, 29.6073 to 79.6643, 29.6075 to 79.6648,
+    @Test fun missedLastDigitsAreFlagged() = assertEquals(
+        setOf(1), CoordScan.shorter(listOf("29.607312" to "79.664312", "29.6073" to "79.664835", "29.60710" to "79.664970", "" to "79.664421")),
     )
+
+    @Test fun cornerNamedEIsNotEast() {
+        val want = arrayOf<Pair<Double?, Double?>>(29.6073 to 79.6643, 29.6075 to 79.6648)
+        check(listOf("D 29.6073 79.6643", "E 29.6075 79.6648"), *want)
+        check(listOf("D 29.6073 N 79.6643 E 45.20", "E 29.6075 N 79.6648 E 55.71"), *want)
+        check(listOf("D N 29.6073 E 79.6643", "E N 29.6075 E 79.6648"), *want)
+    }
 
     @Test fun labelsOnSeparateLines() = check(
         listOf("Latitude: 29.6073", "Longitude: 79.6643", "Lat", "29.6080", "Long", "79.6650"),
@@ -78,7 +90,7 @@ class CoordScanTest {
             at("29.6073", 200.0, 100.0), at("29.6075", 200.0, 150.0), at("79.6643", 900.0, 101.0), at("79.6648", 900.0, 149.0),
         )
         assertEquals(listOf("29.6073  79.6643", "29.6075  79.6648"), CoordScan.rows(pieces))
-        assertEquals(listOf(ScanPoint(29.6073, 79.6643), ScanPoint(29.6075, 79.6648)), CoordScan.parse(CoordScan.rows(pieces)))
+        assertEquals(listOf(ScanPoint(29.6073, 79.6643, 4, 4), ScanPoint(29.6075, 79.6648, 4, 4)), CoordScan.parse(CoordScan.rows(pieces)))
     }
 
     @Test fun misreadDigitIsFlagged() {

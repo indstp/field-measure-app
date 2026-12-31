@@ -82,7 +82,7 @@ import kotlinx.coroutines.withContext
 import java.util.Locale
 
 private fun inRange(text: String, max: Double): Double? = text.trim().toDoubleOrNull()?.takeIf { it in -max..max }
-private fun written(v: Double?): String = v?.let { String.format(Locale.US, "%.7f", it).trimEnd('0').trimEnd('.') } ?: ""
+private fun written(v: Double?, digits: Int): String = v?.let { String.format(Locale.US, "%.${digits.coerceIn(2, 9)}f", it) } ?: ""
 
 /**
  * Reads corners from a photo of a paper with printed coordinates. The photo stays beside the numbers,
@@ -120,7 +120,7 @@ fun ScanCoordinatesDialog(single: Boolean, onDismiss: () -> Unit, onAdd: (List<L
         if (rows == null) {
             val found = if (bmp == null) emptyList() else runCatching { PhotoReader.read(bmp) }
                 .onFailure { Log.w("FieldMateScan", "Could not read the photo", it) }.getOrDefault(emptyList())
-            rows = found.map { written(it.lat) + "," + written(it.lng) }
+            rows = found.map { written(it.lat, it.latDigits) + "," + written(it.lng, it.lngDigits) }
         }
         reading = false
     }
@@ -215,6 +215,7 @@ private fun Review(
         if (lat != null && lng != null) LatLng(lat, lng) else null
     }
     val far = CoordScan.farAway(points)
+    val short = CoordScan.shorter(pairs)
     fun set(i: Int, lat: String, lng: String) = onRows(rows.toMutableList().also { it[i] = clean(lat) + "," + clean(lng) })
 
     Column(Modifier.fillMaxSize()) {
@@ -239,8 +240,9 @@ private fun Review(
                         NumberField(tr("Lon"), lng, 180.0, Modifier.weight(1f)) { set(i, lat, it) }
                         IconButton(onClick = { onRows(rows.filterIndexed { n, _ -> n != i }) }) { Icon(Icons.Filled.Delete, tr("Delete")) }
                     }
-                    if (i in far) Text(
-                        tr("This point is far from the others. Check its numbers."),
+                    if (i in far || i in short) Text(
+                        if (i in far) tr("This point is far from the others. Check its numbers.")
+                        else tr("A number here has fewer digits than the others. Check it."),
                         color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.padding(start = 26.dp),
                     )
