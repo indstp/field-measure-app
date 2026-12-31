@@ -3,7 +3,7 @@
 # Sample fields come from a backup made by store-demo-data.py, restored through Settings.
 set -x
 APK=app/build/outputs/apk/debug/app-debug.apk
-PKG=com.fieldmate.app
+PKG=com.himoralabs.fieldmate
 S=.github/scripts
 OUT=store-raw
 mkdir -p $OUT
@@ -67,7 +67,7 @@ tap() { # text [mode] [index]: tap the element, scrolling down a few times if ne
   echo "MISSING: $*"; shot "missing_$(echo "$1" | tr -cd 'A-Za-z0-9')"; return 1
 }
 shot() { sleep 1; adb exec-out screencap -p > $OUT/$1.png; dump; cp $D $OUT/$1.xml; echo "shot $1"; }
-start() { adb shell am force-stop $PKG; adb shell am start -n $PKG/.MainActivity; sleep 12; }
+start() { adb shell am force-stop $PKG; adb shell am start -n $PKG/com.fieldmate.app.MainActivity; sleep 12; }
 back() { adb shell input keyevent KEYCODE_BACK; sleep 1.5; }
 
 tab() { start; tap "$1"; sleep 2; }
