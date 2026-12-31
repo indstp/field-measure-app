@@ -56,13 +56,17 @@ adb shell input keyevent BACK; sleep 1; tap "Discard\""
 tap "New measurement"; tap "Field"; shot methods; tap "Scan from a photo"; shot scan_start
 tap "Gallery"; sleep 5; shot picker; texts
 xy=$(centre_of "Photo taken"); [ -z "$xy" ] && xy="180 1500"
-adb shell input tap $xy; sleep 12; shot scan_review; texts
+adb shell input tap $xy
+# Reading takes a second on a phone but can take a minute on this emulator, which has no graphics chip.
+for n in $(seq 1 30); do sleep 4; screen_text | grep -q "Reading the photo" || break; done
+shot scan_review; texts
 sees "scanned latitude" "29.607312"; sees "scanned longitude" "79.664312"
 tap "Add \\(5\\)"; sleep 4; shot scan_on_map
 sees "field from the scan" "Area [0-9]"
 tap "Save"; shot save_form; tap "Save\""; sleep 4; shot saved; texts
 
 # Settings, the Remove ads screen and My files.
+adb shell am force-stop $PKG; adb shell am start -n $PKG/com.fieldmate.app.MainActivity; sleep 14
 tap "Settings"; sleep 2; shot settings; tap "Remove ads"; sleep 4; shot pro; texts; sees "all free" "Everything in FieldMate is free for everyone"; tap "Close"
 for n in 1 2 3; do screen_text | grep -q "Suggest a feature" && break; adb shell input swipe 540 1500 540 1000; sleep 1; done
 sees "suggest button" "Suggest a feature"; shot suggest
