@@ -65,7 +65,7 @@ jobs:
           profile: pixel_6
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back ${{ env.CAMERA }}
-          script: bash .github/scripts/store-screens.sh
+          script: STORE_ONLY=pdf bash .github/scripts/store-screens.sh
 
       - name: Commit the screenshots
         if: success() || failure()
@@ -74,7 +74,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           for i in 1 2 3; do
             git fetch origin "${GITHUB_REF_NAME}" && git checkout -f -B shots FETCH_HEAD
-            rm -rf store/raw && mkdir -p store/raw && cp store-raw/* store/raw/ 2>/dev/null || true
+            mkdir -p store/raw && cp store-raw/* store/raw/ 2>/dev/null || true
             git add -A store/raw
             git commit -m "Store screenshots from run ${GITHUB_RUN_ID}" || exit 0
             git push origin "HEAD:${GITHUB_REF_NAME}" && break

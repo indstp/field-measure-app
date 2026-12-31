@@ -92,6 +92,20 @@ for attempt in 1 2 3; do
   tab "My files"; python3 $S/ui-find.py $D "Home field" >/dev/null && break
 done
 
+# Plot areas from a map PDF (a made-up village map).
+python3 $S/store-map-pdf.py /tmp/village-map.pdf $LAT0 $LNG0
+adb push /tmp/village-map.pdf /sdcard/Download/village-map.pdf
+tab "My files"; tap "Open map PDF"; sleep 3; shot 30_pdf_picker
+tap "village-map.pdf" || { tap "Show roots" && tap "Downloads" && tap "village-map.pdf"; }
+sleep 8; shot 31_pdf_map
+xy=$(find_xy "Plot number") && { adb shell input tap $xy; sleep 1; adb shell input text 24; sleep 2; adb shell input keyevent KEYCODE_BACK; sleep 2; shot 32_pdf_plot; }
+tap "Save" && { sleep 3; shot 33_pdf_saved; }
+start; sleep 3; shot 34_map_after_pdf
+if [ "${STORE_ONLY:-}" = pdf ]; then
+  tab "Settings"; shot 35_settings_top
+  ls -la $OUT; exit 0
+fi
+
 # Map with all fields.
 start; tap "Show all my fields"; sleep 6; shot 01_overview
 start; tap "My location"; sleep 6; shot 01b_near
