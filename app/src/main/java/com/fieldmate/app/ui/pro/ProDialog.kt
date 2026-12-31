@@ -37,7 +37,7 @@ import com.fieldmate.app.billing.ProStore
 import com.fieldmate.app.billing.YearSaving
 import com.fieldmate.app.i18n.tr
 
-/** Opens the FieldMate Pro screen from anywhere (Settings, the Remove ads link on an ad). */
+/** Opens the Remove ads screen from anywhere (Settings, the Remove ads link on an ad). */
 object ProUi {
     var visible by mutableStateOf(false)
         private set
@@ -64,13 +64,13 @@ fun ProDialogHost() {
 
     AlertDialog(
         onDismissRequest = { ProUi.close() },
-        title = { Text(if (isPro) tr("You have FieldMate Pro") else tr("FieldMate Pro")) },
+        title = { Text(if (isPro) tr("Ads are removed") else tr("Remove ads")) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 if (isPro) {
-                    Text(tr("Thank you for supporting FieldMate! There are no ads in the app."))
+                    Text(tr("Thank you! There are no ads in the app."))
                 } else {
-                    Text(tr("Every tool in FieldMate stays free. Pro removes the ads and supports the app's development."))
+                    Text(tr("Everything in FieldMate is free for everyone. This payment only removes the ads and supports the app's development."))
                     Column(Modifier.padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Benefit(tr("No ads anywhere in the app"))
                         Benefit(tr("Works offline once bought"))

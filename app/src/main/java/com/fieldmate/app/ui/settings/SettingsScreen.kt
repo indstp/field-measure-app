@@ -87,12 +87,12 @@ fun SettingsScreen() {
                 .verticalScroll(scroll)
                 .padding(16.dp)
         ) {
-            // FieldMate Pro: remove ads.
+            // The one thing to buy: no ads.
             val isPro by app.pro.isPro.collectAsStateWithLifecycle()
             ListItem(
-                headlineContent = { Text(if (isPro) tr("FieldMate Pro") else tr("Remove ads")) },
+                headlineContent = { Text(if (isPro) tr("Ads are removed") else tr("Remove ads")) },
                 supportingContent = {
-                    Text(if (isPro) tr("Thank you! There are no ads in the app.") else tr("Get FieldMate Pro: no ads, and every tool stays free."))
+                    Text(if (isPro) tr("Thank you! There are no ads in the app.") else tr("Every feature is free for everyone. Pay only if you want no ads."))
                 },
                 leadingContent = { Icon(Icons.Filled.WorkspacePremium, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
                 modifier = Modifier.clickable { com.fieldmate.app.ui.pro.ProUi.open() },

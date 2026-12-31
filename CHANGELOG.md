@@ -11,7 +11,7 @@ Versions follow MAJOR.MINOR.PATCH. Every release bumps `appVersionCode` and `app
 - The guided tour has a clear Skip for now button, and says where to open the tour again.
 ### Changed
 - My files no longer has the big ad card in the list; only the small banner at the bottom stays.
-- FieldMate Pro shows how much the yearly plan saves.
+- The app is just FieldMate, with every feature free for everyone. The only thing to pay for, if you want, is no ads; that screen now shows how much paying yearly saves.
 
 ## 0.8.4 — 2026-12-30
 ### Fixed
@@ -25,7 +25,7 @@ Versions follow MAJOR.MINOR.PATCH. Every release bumps `appVersionCode` and `app
 
 ## 0.8.3 — 2026-12-23
 ### Changed
-- My files shows one small banner at the bottom, above the tabs (hidden while selecting files). FieldMate Pro removes it.
+- My files shows one small banner at the bottom, above the tabs (hidden while selecting files). It goes away if you pay to remove ads.
 
 ## 0.8.2 — 2026-12-28
 ### Fixed
@@ -51,12 +51,12 @@ Versions follow MAJOR.MINOR.PATCH. Every release bumps `appVersionCode` and `app
 
 ## 0.7.1 — 2026-12-18
 ### Changed
-- FieldMate Pro is now monthly or yearly only; the one-time lifetime option is gone.
+- Paying to remove ads is now monthly or yearly only; the one-time lifetime option is gone.
 
 ## 0.7.0 — 2026-12-18
 ### Added
 - A few quiet ads (Google AdMob): one card in My files once you have 5 or more fields, one banner at the bottom of Settings, and a full-screen ad after saving a field at most once every 15 minutes and twice a day (never in your first 3 days or first 5 saves). No ads on the map while measuring or walking, in the GPS camera, import, sharing, the tour or when the app opens. Every tool stays free.
-- FieldMate Pro removes all ads: monthly, yearly or once for life, through Google Play. Settings › Remove ads, or the Remove ads link under an ad. Restore purchase brings it back on a new phone.
+- You can pay to remove all ads: monthly, yearly or once for life, through Google Play. Settings › Remove ads, or the Remove ads link under an ad. Restore purchase brings it back on a new phone.
 - Google's consent form where the law needs it, and Settings › Ad privacy choices to change it.
 
 ## 0.6.1 — 2026-12-18

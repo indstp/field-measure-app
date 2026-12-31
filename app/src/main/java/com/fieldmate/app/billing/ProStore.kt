@@ -17,7 +17,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * FieldMate Pro: the ad-free upgrade, sold through Google Play.
+ * "Remove ads", the only thing FieldMate sells, through Google Play. Every feature is free for everyone.
+ * "Pro" is only the name in the code and of the Play product; people never see it.
  *
  * Play Console product: subscription [SUB_ID] with base plans "monthly" and "yearly".
  *
@@ -96,7 +97,7 @@ class ProStore(context: Context) {
             client.acknowledgePurchase(AcknowledgePurchaseParams.newBuilder().setPurchaseToken(p.purchaseToken).build()) {}
         }
         if (pro.any { it.purchaseState == Purchase.PurchaseState.PENDING } && owned.isEmpty()) {
-            _note.value = "Your payment is pending. Pro turns on as soon as Google Play confirms it."
+            _note.value = "Your payment is pending. The ads go away as soon as Google Play confirms it."
         }
         if (owned.isNotEmpty()) { setPro(true); _note.value = null }
         else if (replaceAll) setPro(false)
