@@ -53,11 +53,17 @@ object CoordScan {
 
     /** The coordinate numbers in the rows, and whether a heading says longitude comes first. */
     private fun values(rows: List<String>, lettersFirst: Boolean): Pair<List<Value>, Boolean> {
+        // How many decimals this paper gives, to know when a number was cut in two ("29.6073 12").
+        val digits = rows.flatMap { DECIMALS.findAll(it) }.map { it.groupValues[1].length }
+            .groupingBy { it }.eachCount().maxByOrNull { it.value }?.key ?: 0
         val values = mutableListOf<Value>()
         val labels = ArrayDeque<Axis>()
         var lngFirst = false // a heading row says longitude comes before latitude
         rows.forEachIndexed { n, raw ->
-            val row = clean(raw).let { if (lettersFirst) dropCornerName(it) else it }
+            val whole = CUT.replace(clean(raw)) { m ->
+                if (m.groupValues[2].length + m.groupValues[3].length == digits) m.groupValues[1] + m.groupValues[2] + m.groupValues[3] else m.value
+            }
+            val row = whole.let { if (lettersFirst) dropCornerName(it) else it }
             val found = mutableListOf<Value>()
             var at = 0
             val rowLabels = mutableListOf<Axis>()
@@ -177,6 +183,8 @@ object CoordScan {
         }
     }
 
+    private val DECIMALS = Regex("(?<![\\d.])\\d{1,3}\\.(\\d{4,})(?![\\d.])")
+    private val CUT = Regex("(?<![\\d.])(\\d{1,3}\\.)(\\d{2,}) (\\d{1,5})(?![\\d.])")
     private val LETTER = Regex("(?<![A-Za-z])[NSEW](?![A-Za-z])", RegexOption.IGNORE_CASE)
 
     /** Corners are often named A, B, C, D, E: an "E" at the start of a row is East only if every number has its own letter. */
@@ -201,6 +209,9 @@ object CoordScan {
         // 29o36' or 29*36' is 29°36'; 29036' is too, since no angle has that many degrees.
         s = Regex("(\\d)\\s*[oO*]\\s*(?=\\d{1,2}(?:\\.\\d+)?\\s*')").replace(s, "$1$DEG")
         s = Regex("(?<![\\d.])(\\d{1,3})0(\\d{2})(?=\\s*'\\s*\\d)").replace(s, "$1$DEG$2")
+        // Missing minute mark or a space inside the seconds: 29°36 27.06", 29°3627.06", 29°36'2 7.06".
+        s = Regex("$DEG\\s*(\\d{2}) ?(\\d{2}\\.\\d+)(?=\\s*(?:\"|''|[NSEW]))").replace(s, "$DEG$1'$2")
+        s = Regex("(?<=\\d')(\\s*\\d) (\\d\\.\\d+)(?=\\s*(?:\"|''|[NSEW]))").replace(s, "$1$2")
         // A space beside the decimal point ("29. 607312"), but not after a serial number ("1. 29.607312").
         s = Regex("(?<![\\d.])(\\d{2,3})\\.\\s+(\\d{4,}+)(?![.$DEG])").replace(s, "$1.$2")
         s = Regex("(?<![\\d.])(\\d{1,3})\\s+\\.(\\d{4,})").replace(s, "$1.$2")

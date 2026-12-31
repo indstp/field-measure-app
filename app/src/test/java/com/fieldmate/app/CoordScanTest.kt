@@ -79,6 +79,31 @@ class CoordScanTest {
     @Test fun samePointInTwoFormatsIsOnePoint() =
         check(listOf("1 29.607306 79.664306 29°36'26.3\" 79°39'51.5\""), 29.607306 to 79.664306)
 
+    /** Exactly what text recognition gave for sample papers on a phone emulator. */
+    @Test fun realReadings() {
+        val decimals = arrayOf<Pair<Double?, Double?>>(29.607312 to 79.664312, 29.607518 to 79.664835, 29.607106 to 79.664970)
+        check(
+            listOf(
+                "LAND SURVEY REPORT", "Survey No. 51/2 Date 12-05-2026 Area 0.405 ha", "Corner  Latitude  Longitude  Side (m)",
+                "29.6073 12  79.664312  45.20", "29.6075 18  79.664835  55.71", "3 3  29.607106  79.664970  47.65",
+                "Total perimeter 230.07 m Phone 98765 432 10",
+            ), *decimals,
+        )
+        fun dms(m: Int, s: Double, d: Int) = d + m / 60.0 + s / 3600
+        check(
+            listOf(
+                "Corner Latitude  Longitude  Side (m)", "B  29°36 27.06\"N  79°39'53.41\"E  55.71",
+                "C  29°3625.58\"N  79°39'53.89\"E  47.65", "D  29°36'25.03\"N  79°39'5 1.92\"E  55.83", "E  29°3625.52\"N  79°39'51.14\"E  25.68",
+            ),
+            dms(36, 27.06, 29) to dms(39, 53.41, 79), dms(36, 25.58, 29) to dms(39, 53.89, 79),
+            dms(36, 25.03, 29) to dms(39, 51.92, 79), dms(36, 25.52, 29) to dms(39, 51.14, 79),
+        )
+    }
+
+    /** A whole number in the next column is not part of the coordinate. */
+    @Test fun nextColumnIsNotJoined() =
+        check(listOf("29.6073 79.6643 45", "29.6075 79.6648 12"), 29.6073 to 79.6643, 29.6075 to 79.6648)
+
     @Test fun otherPapersGiveNothing() = check(listOf("Invoice 12-05-26", "Total 1,234.56", "Phone 98765 43210", "0.405 ha 12.50 m", "Late fee 20.00"))
 
     @Test fun rowsAreRebuiltFromATiltedPhoto() {

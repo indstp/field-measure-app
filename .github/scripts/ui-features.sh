@@ -30,8 +30,16 @@ shot() { adb exec-out screencap -p > "shots/new_$1.png"; }
 sees() { if screen_text | grep -qE "$2"; then echo "PASS $1"; else echo "FAIL $1: \"$2\" not shown"; fail=1; texts; fi; }
 
 # Skips the first-run screens, then leaves the practice lesson.
-adb shell am start -n $PKG/com.fieldmate.app.MainActivity --ei demo_lesson_step 0; sleep 16
-texts; tap "Cancel"; screen_text | grep -q "Discard" && tap "Discard"
+# The emulator's own launcher sometimes hangs; its message must not cover the app.
+adb shell settings put global hide_error_dialogs 1
+screen_text | grep -q "responding" && tap "Wait"
+for n in 1 2 3; do
+  adb shell am force-stop $PKG
+  adb shell am start -n $PKG/com.fieldmate.app.MainActivity --ei demo_lesson_step 0; sleep 16
+  screen_text | grep -q "Practice field" && break
+done
+if ! screen_text | grep -q "Practice field"; then texts; echo "FAIL the app did not open"; exit 1; fi
+ tap "Cancel"; screen_text | grep -q "Discard" && tap "Discard"
 
 # Guided tour: the skip button and its note.
 tap "Guided tour"; tap "App tour"; sleep 5; shot tour
