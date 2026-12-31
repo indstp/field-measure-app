@@ -1,6 +1,6 @@
 # FieldMate privacy policy
 
-_Last updated: 28 December 2026_
+_Last updated: 31 December 2026_
 
 FieldMate is a land-measuring app. This policy explains what happens to your data.
 
@@ -14,6 +14,10 @@ FieldMate is a land-measuring app. This policy explains what happens to your dat
 - With your permission, FieldMate uses your phone's location to show where you are, to measure by walking with GPS, and to place markers at your position. Your location is never sent to the developer. It leaves the phone only for the address lookup described below.
 - The GPS camera asks for camera permission so it can show the location stamp live while you frame the photo. The camera is used only while that screen is open, and pictures stay on the phone.
 - To find places and show a place name or address (search, field cards and GPS camera photos), FieldMate uses the phone's built-in address lookup. It sends the text you search for, or the coordinates of the field or photo, to the phone's location service provider (usually Google) over the internet.
+
+## Scanning coordinates from a photo
+- When you scan a paper for coordinates, the photo is read on your phone by Google's ML Kit software inside FieldMate. The photo and the text in it are never uploaded, and FieldMate deletes its copy when you close the scan.
+- ML Kit sends Google technical information about how it works: device model and Android version, app name and version, an identifier for this installation that is not meant to identify you, speed, picture format and size, and error codes. Google uses it for diagnostics and usage analytics, as described in [ML Kit's data disclosure](https://developers.google.com/ml-kit/android-data-disclosure).
 
 ## Maps
 - Maps and satellite imagery come from Google Maps. Google receives the map area being viewed so it can send map tiles, and also collects your IP address, device and app version details, an identifier for the Maps software that does not name you, how the map is moved and zoomed, and crash details from the Maps software. Google uses these to run and improve its services, as described in the [Google Privacy Policy](https://policies.google.com/privacy).
@@ -37,7 +41,7 @@ FieldMate is a land-measuring app. This policy explains what happens to your dat
 
 ## Security and how long data is kept
 - Data that FieldMate and the Google services in it send over the internet is encrypted on the way (HTTPS/TLS).
-- The developer keeps none of your data, because none is sent to the developer unless you choose to send it, for example in a crash note. Data on your phone stays until you delete it. Data collected by Google is kept as described in the [Google Privacy Policy](https://policies.google.com/privacy).
+- The developer keeps none of your data, because none is sent to the developer unless you choose to send it, for example in a crash note or a suggestion by email. Data on your phone stays until you delete it. Data collected by Google is kept as described in the [Google Privacy Policy](https://policies.google.com/privacy).
 
 ## Children
 - FieldMate is not directed at children under 13.

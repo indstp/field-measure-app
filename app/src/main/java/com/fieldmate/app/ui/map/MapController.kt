@@ -13,6 +13,7 @@ import android.view.ViewConfiguration
 import android.widget.FrameLayout
 import com.fieldmate.app.data.ShapeEntity
 import com.fieldmate.app.data.ShapeType
+import com.fieldmate.app.geo.CoordFormat
 import com.fieldmate.app.geo.Geo
 import com.fieldmate.app.geo.LatLng
 import com.google.android.gms.maps.CameraUpdateFactory
@@ -591,7 +592,9 @@ class MapController(private val context: Context) {
             }
             midMarkers[k].apply { position = mid; isVisible = len > dp(EditTouch.MIN_SIDE) }
 
-            val text = r.formatLength(Geo.distance(r.points[a], r.points[b]))
+            // A line also shows which way each part goes. Sides of a field keep short labels; their directions are in the list.
+            val text = r.formatLength(Geo.distance(r.points[a], r.points[b])) +
+                if (r.type == ShapeType.DISTANCE) " · " + CoordFormat.degrees(Geo.bearing(r.points[a], r.points[b])) else ""
             var angle = Math.toDegrees(atan2((pb.y - pa.y).toDouble(), (pb.x - pa.x).toDouble())).toFloat()
             if (angle > 90f) angle -= 180f
             if (angle < -90f) angle += 180f

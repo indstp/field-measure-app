@@ -455,3 +455,22 @@ Low	తక్కువ
 Tap very close to a corner to add a new one	కొత్త మూల జోడించడానికి మూలకు చాలా దగ్గరగా ట్యాప్ చేయండి
 Tap beside a corner to add a new one	కొత్త మూల జోడించడానికి మూల పక్కన ట్యాప్ చేయండి
 Taps near a corner pick that corner. Fewer corners added by mistake	మూల దగ్గర ట్యాప్ చేస్తే ఆ మూలే ఎంచుకోబడుతుంది. పొరపాటున తక్కువ మూలలు జోడించబడతాయి
+Suggest a feature	ఫీచర్ సూచించండి
+Tell us what would make FieldMate better. Opens your email app.	FieldMate ను ఇంకా మెరుగ్గా ఎలా చేయాలో చెప్పండి. మీ ఇమెయిల్ యాప్ తెరుచుకుంటుంది.
+No email app found. The address is copied:	ఇమెయిల్ యాప్ కనబడలేదు. చిరునామా కాపీ అయింది:
+More apps by Himora Labs	Himora Labs నుండి మరిన్ని యాప్‌లు
+Skip for now	ఇప్పుడు దాటవేయి
+You can open this guide again from the ? button on the map, or in Settings.	మ్యాప్‌లోని ? బటన్ నుండి లేదా సెట్టింగ్‌లలో ఈ గైడ్‌ను మళ్లీ తెరవవచ్చు.
+Heading	దిశ
+Directions are in degrees clockwise from true north.	దిశలు నిజమైన ఉత్తరం నుండి సవ్యదిశలో డిగ్రీలలో ఉంటాయి.
+Scan from a photo	ఫోటో నుండి స్కాన్ చేయండి
+Read printed latitude and longitude from a paper	కాగితంపై ముద్రించిన అక్షాంశం, రేఖాంశం చదవండి
+Take a photo of the paper, or pick one. Latitude and longitude must be printed, not handwritten. The photo is read on this phone and is not uploaded.	కాగితం ఫోటో తీయండి లేదా ఒక ఫోటో ఎంచుకోండి. అక్షాంశం, రేఖాంశం ముద్రించి ఉండాలి, చేతిరాత కాదు. ఫోటో ఈ ఫోన్‌లోనే చదవబడుతుంది, అప్‌లోడ్ కాదు.
+Reading the photo…	ఫోటో చదువుతోంది…
+No coordinates found in this photo. Try again from closer, in good light, with the paper flat.	ఈ ఫోటోలో కోఆర్డినేట్‌లు కనబడలేదు. కాగితాన్ని సమంగా ఉంచి, మంచి వెలుతురులో, దగ్గర నుండి మళ్లీ ప్రయత్నించండి.
+Check every number against the paper before you add them.	జోడించే ముందు ప్రతి సంఖ్యను కాగితంతో సరిచూసుకోండి.
+Swap latitude and longitude	అక్షాంశం, రేఖాంశం మార్చుకోండి
+This point is far from the others. Check its numbers.	ఈ బిందువు మిగతావాటికి దూరంగా ఉంది. దీని సంఖ్యలు తనిఖీ చేయండి.
+Try another photo	మరో ఫోటో ప్రయత్నించండి
+Could not open this photo	ఈ ఫోటో తెరవలేకపోయాం
+A marker uses only the first row.	మార్కర్‌కు మొదటి వరుస మాత్రమే వాడబడుతుంది.

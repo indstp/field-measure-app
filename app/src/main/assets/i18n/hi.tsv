@@ -474,3 +474,25 @@ Low	कम
 Tap very close to a corner to add a new one	नया कोना जोड़ने के लिए किसी कोने के बहुत पास टैप करें
 Tap beside a corner to add a new one	नया कोना जोड़ने के लिए किसी कोने के बगल में टैप करें
 Taps near a corner pick that corner. Fewer corners added by mistake	कोने के पास टैप करने पर वही कोना चुना जाता है। गलती से कम कोने जुड़ते हैं
+Suggest a feature	सुविधा सुझाएँ
+Tell us what would make FieldMate better. Opens your email app.	बताएँ कि FieldMate को बेहतर कैसे बनाएँ। आपका ईमेल ऐप खुलेगा।
+No email app found. The address is copied:	कोई ईमेल ऐप नहीं मिला। पता कॉपी हो गया है:
+More apps by Himora Labs	Himora Labs के और ऐप
+Skip for now	अभी छोड़ें
+You can open this guide again from the ? button on the map, or in Settings.	यह गाइड आप नक्शे के ? बटन से या सेटिंग्स में फिर खोल सकते हैं।
+Heading	दिशा
+Directions are in degrees clockwise from true north.	दिशाएँ सही उत्तर से घड़ी की दिशा में डिग्री में हैं।
+Scan from a photo	फ़ोटो से स्कैन करें
+Read printed latitude and longitude from a paper	काग़ज़ पर छपे अक्षांश और देशांतर पढ़ें
+Take a photo of the paper, or pick one. Latitude and longitude must be printed, not handwritten. The photo is read on this phone and is not uploaded.	काग़ज़ की फ़ोटो लें या कोई फ़ोटो चुनें। अक्षांश और देशांतर छपे हुए होने चाहिए, हाथ से लिखे नहीं। फ़ोटो इसी फ़ोन पर पढ़ी जाती है और अपलोड नहीं होती।
+Reading the photo…	फ़ोटो पढ़ी जा रही है…
+No coordinates found in this photo. Try again from closer, in good light, with the paper flat.	इस फ़ोटो में निर्देशांक नहीं मिले। काग़ज़ सीधा रखकर, अच्छी रोशनी में, और पास से फिर कोशिश करें।
+Check every number against the paper before you add them.	जोड़ने से पहले हर संख्या को काग़ज़ से मिला लें।
+Swap latitude and longitude	अक्षांश और देशांतर की अदला-बदली करें
+This point is far from the others. Check its numbers.	यह बिंदु बाकी से दूर है। इसकी संख्याएँ जाँचें।
+Try another photo	दूसरी फ़ोटो आज़माएँ
+Could not open this photo	यह फ़ोटो नहीं खुल सकी
+A marker uses only the first row.	मार्कर के लिए केवल पहली पंक्ति ली जाती है।
+Save {percent}% compared with paying monthly ({total} a year).	हर महीने देने (साल के {total}) की तुलना में {percent}% की बचत।
+About {price} a month, paid once a year.	करीब {price} प्रति माह, साल में एक बार भुगतान।
+Choose yearly	वार्षिक चुनें

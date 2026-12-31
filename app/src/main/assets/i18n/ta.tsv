@@ -455,3 +455,22 @@ Low	குறைவு
 Tap very close to a corner to add a new one	புதிய மூலை சேர்க்க ஒரு மூலைக்கு மிக அருகில் தட்டவும்
 Tap beside a corner to add a new one	புதிய மூலை சேர்க்க ஒரு மூலையின் பக்கத்தில் தட்டவும்
 Taps near a corner pick that corner. Fewer corners added by mistake	மூலைக்கு அருகில் தட்டினால் அந்த மூலையே தேர்வாகும். தவறுதலாக குறைவான மூலைகள் சேரும்
+Suggest a feature	அம்சத்தைப் பரிந்துரைக்கவும்
+Tell us what would make FieldMate better. Opens your email app.	FieldMate-ஐ இன்னும் சிறப்பாக்குவது எப்படி என்று சொல்லுங்கள். உங்கள் மின்னஞ்சல் ஆப் திறக்கும்.
+No email app found. The address is copied:	மின்னஞ்சல் ஆப் இல்லை. முகவரி நகலெடுக்கப்பட்டது:
+More apps by Himora Labs	Himora Labs-இன் மேலும் ஆப்கள்
+Skip for now	இப்போது தவிர்
+You can open this guide again from the ? button on the map, or in Settings.	வரைபடத்தின் ? பொத்தானிலிருந்து அல்லது அமைப்புகளில் இந்த வழிகாட்டியை மீண்டும் திறக்கலாம்.
+Heading	திசை
+Directions are in degrees clockwise from true north.	திசைகள் உண்மை வடக்கிலிருந்து கடிகாரச் சுற்றில் டிகிரிகளில் உள்ளன.
+Scan from a photo	புகைப்படத்திலிருந்து ஸ்கேன் செய்
+Read printed latitude and longitude from a paper	காகிதத்தில் அச்சிட்ட அட்சரேகை, தீர்க்கரேகையைப் படிக்கும்
+Take a photo of the paper, or pick one. Latitude and longitude must be printed, not handwritten. The photo is read on this phone and is not uploaded.	காகிதத்தைப் புகைப்படம் எடுக்கவும் அல்லது ஒன்றைத் தேர்ந்தெடுக்கவும். அட்சரேகையும் தீர்க்கரேகையும் அச்சிடப்பட்டிருக்க வேண்டும், கையெழுத்தாக இருக்கக்கூடாது. புகைப்படம் இந்த ஃபோனிலேயே படிக்கப்படுகிறது, பதிவேற்றப்படாது.
+Reading the photo…	புகைப்படம் படிக்கப்படுகிறது…
+No coordinates found in this photo. Try again from closer, in good light, with the paper flat.	இந்தப் புகைப்படத்தில் ஆயத்தொலைவுகள் இல்லை. காகிதத்தைச் சமமாக வைத்து, நல்ல வெளிச்சத்தில், அருகிலிருந்து மீண்டும் முயலவும்.
+Check every number against the paper before you add them.	சேர்க்கும் முன் ஒவ்வொரு எண்ணையும் காகிதத்துடன் சரிபார்க்கவும்.
+Swap latitude and longitude	அட்சரேகை, தீர்க்கரேகையை மாற்றிக்கொள்
+This point is far from the others. Check its numbers.	இந்தப் புள்ளி மற்றவற்றிலிருந்து தொலைவில் உள்ளது. அதன் எண்களைச் சரிபார்க்கவும்.
+Try another photo	வேறு புகைப்படத்தை முயலவும்
+Could not open this photo	இந்தப் புகைப்படத்தைத் திறக்க முடியவில்லை
+A marker uses only the first row.	மார்க்கருக்கு முதல் வரிசை மட்டுமே பயன்படும்.

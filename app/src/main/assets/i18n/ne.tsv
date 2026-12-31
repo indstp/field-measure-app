@@ -455,3 +455,22 @@ Low	कम
 Tap very close to a corner to add a new one	नयाँ कुना थप्न कुनाको धेरै नजिक ट्याप गर्नुहोस्
 Tap beside a corner to add a new one	नयाँ कुना थप्न कुनाको छेउमा ट्याप गर्नुहोस्
 Taps near a corner pick that corner. Fewer corners added by mistake	कुना नजिक ट्याप गर्दा त्यही कुना छानिन्छ। गल्तीले कम कुना थपिन्छन्
+Suggest a feature	सुविधा सुझाउनुहोस्
+Tell us what would make FieldMate better. Opens your email app.	FieldMate लाई अझ राम्रो कसरी बनाउने भन्नुहोस्। तपाईंको इमेल एप खुल्छ।
+No email app found. The address is copied:	इमेल एप भेटिएन। ठेगाना कपी भयो:
+More apps by Himora Labs	Himora Labs का थप एपहरू
+Skip for now	अहिले छोड्नुहोस्
+You can open this guide again from the ? button on the map, or in Settings.	यो गाइड नक्साको ? बटनबाट वा सेटिङमा फेरि खोल्न सक्नुहुन्छ।
+Heading	दिशा
+Directions are in degrees clockwise from true north.	दिशाहरू वास्तविक उत्तरबाट घडीको दिशामा डिग्रीमा छन्।
+Scan from a photo	फोटोबाट स्क्यान गर्नुहोस्
+Read printed latitude and longitude from a paper	कागजमा छापिएको अक्षांश र देशान्तर पढ्नुहोस्
+Take a photo of the paper, or pick one. Latitude and longitude must be printed, not handwritten. The photo is read on this phone and is not uploaded.	कागजको फोटो खिच्नुहोस् वा एउटा फोटो छान्नुहोस्। अक्षांश र देशान्तर छापिएको हुनुपर्छ, हातले लेखेको होइन। फोटो यही फोनमा पढिन्छ र अपलोड हुँदैन।
+Reading the photo…	फोटो पढ्दै…
+No coordinates found in this photo. Try again from closer, in good light, with the paper flat.	यो फोटोमा निर्देशाङ्क भेटिएन। कागज सीधा राखेर, राम्रो उज्यालोमा, नजिकबाट फेरि प्रयास गर्नुहोस्।
+Check every number against the paper before you add them.	थप्नुअघि हरेक सङ्ख्या कागजसँग मिलाउनुहोस्।
+Swap latitude and longitude	अक्षांश र देशान्तर साटासाट गर्नुहोस्
+This point is far from the others. Check its numbers.	यो बिन्दु अरूभन्दा टाढा छ। यसका सङ्ख्या जाँच्नुहोस्।
+Try another photo	अर्को फोटो प्रयास गर्नुहोस्
+Could not open this photo	यो फोटो खोल्न सकिएन
+A marker uses only the first row.	मार्करका लागि पहिलो पङ्क्ति मात्र प्रयोग हुन्छ।

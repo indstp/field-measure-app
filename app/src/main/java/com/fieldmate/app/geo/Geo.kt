@@ -23,6 +23,14 @@ object Geo {
         return 2 * EARTH_RADIUS_M * atan2(sqrt(h), sqrt(1 - h))
     }
 
+    /** Direction from [a] to [b] in degrees clockwise from true north, 0 to 360. */
+    fun bearing(a: LatLng, b: LatLng): Double {
+        val dLng = rad(b.lng - a.lng)
+        val y = sin(dLng) * cos(rad(b.lat))
+        val x = cos(rad(a.lat)) * sin(rad(b.lat)) - sin(rad(a.lat)) * cos(rad(b.lat)) * cos(dLng)
+        return (Math.toDegrees(atan2(y, x)) + 360) % 360
+    }
+
     /** Length of an open path, in metres. */
     fun pathLength(points: List<LatLng>): Double =
         points.zipWithNext().sumOf { (a, b) -> distance(a, b) }

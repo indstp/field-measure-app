@@ -146,6 +146,14 @@ object Tour {
     fun next() { step = if (step + 1 < steps.size) step + 1 else -1 }
     fun back() { if (step > 0) step -= 1 }
     fun stop() { step = -1 }
+
+    /** Closes the tour early, and says where to find it again. */
+    fun skip(context: android.content.Context) {
+        stop()
+        android.widget.Toast.makeText(
+            context, tr("You can open this guide again from the ? button on the map, or in Settings."), android.widget.Toast.LENGTH_LONG,
+        ).show()
+    }
 }
 
 /** Marks this button so the guided tour can point at it. */
@@ -158,7 +166,8 @@ fun Modifier.tourTarget(id: String): Modifier = composed {
 @Composable
 fun GuidedTourOverlay() {
     val step = Tour.current ?: return
-    BackHandler { Tour.stop() }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    BackHandler { Tour.skip(context) }
     val density = LocalDensity.current
     val layoutDir = LocalLayoutDirection.current
     val pad = with(density) { 6.dp.toPx() }
@@ -254,6 +263,7 @@ fun GuidedTourOverlay() {
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun TourCard(step: TourStep) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     val index = Tour.step
     val total = Tour.steps.size
     val title = tr(step.title)
@@ -288,7 +298,7 @@ private fun TourCard(step: TourStep) {
                     Text(tr("FieldMate guide"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                     Text("${index + 1} / $total", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                IconButton(onClick = { Tour.stop() }) { Icon(Icons.Filled.Close, contentDescription = tr("Close guide")) }
+                IconButton(onClick = { Tour.skip(context) }) { Icon(Icons.Filled.Close, contentDescription = tr("Close guide")) }
             }
             LinearProgressIndicator(
                 progress = { (index + 1f) / total },
@@ -308,6 +318,7 @@ private fun TourCard(step: TourStep) {
             )
             Spacer(Modifier.height(12.dp))
             androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.End), verticalArrangement = Arrangement.Center) {
+                if (index < total - 1) TextButton(onClick = { Tour.skip(context) }) { Text(tr("Skip for now")) }
                 // On the measuring step, offer a hands-on try straight away.
                 if (step.target == "new") TextButton(onClick = { MeasureLesson.request() }) { Text(tr("Try it now")) }
                 if (index > 0) TextButton(onClick = { Tour.back() }) { Text(tr("Back")) }

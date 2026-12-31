@@ -23,14 +23,12 @@ val releaseKeystore: String? = secret("RELEASE_KEYSTORE_FILE")
 // local.properties or CI secrets with the same names override them. A blank unit shows no ad there.
 val testAdmobAppId = "ca-app-pub-3940256099942544~3347511713"
 val testAdmobUnits = mapOf(
-    "ADMOB_NATIVE_ID" to "ca-app-pub-3940256099942544/2247696110",
     "ADMOB_BANNER_ID" to "ca-app-pub-3940256099942544/9214589741",
     "ADMOB_INTERSTITIAL_ID" to "ca-app-pub-3940256099942544/1033173712",
 )
 val fieldmateAdmob = mapOf(
     "ADMOB_APP_ID" to "ca-app-pub-6116083305609886~7360514913",
     "ADMOB_BANNER_ID" to "ca-app-pub-6116083305609886/1313981314",
-    "ADMOB_NATIVE_ID" to "ca-app-pub-6116083305609886/5416877857",
     "ADMOB_INTERSTITIAL_ID" to "ca-app-pub-6116083305609886/4491322347",
 )
 fun adSetting(name: String): String = secret(name)?.takeIf { it.isNotBlank() } ?: fieldmateAdmob[name].orEmpty()
@@ -50,7 +48,7 @@ val releaseTask = gradle.startParameter.taskNames.any { it.contains("Release") }
 if (releaseTask && testerBuild) {
     logger.warn("w: TESTER BUILD: this release build shows Google's test ads only. Upload it to a testing track, never to production.")
 } else if (releaseTask) {
-    val blank = listOf("ADMOB_NATIVE_ID", "ADMOB_BANNER_ID", "ADMOB_INTERSTITIAL_ID").filter { adSetting(it).isBlank() }
+    val blank = listOf("ADMOB_BANNER_ID", "ADMOB_INTERSTITIAL_ID").filter { adSetting(it).isBlank() }
     if (blank.isNotEmpty()) logger.warn("w: Play build has no AdMob ID for ${blank.joinToString()}; that ad spot stays empty.")
 }
 fun adUnit(name: String): String = adSetting(name)
@@ -58,8 +56,8 @@ fun releaseAdUnit(name: String): String = if (testerBuild) testAdmobUnits.getVal
 val releaseAdmobAppId: String = if (testerBuild) testAdmobAppId else admobAppId
 
 // App version: bump these for every release and add an entry to CHANGELOG.md.
-val appVersionCode = 17
-val appVersionName = "0.8.4"
+val appVersionCode = 18
+val appVersionName = "0.9.0"
 
 android {
     namespace = "com.fieldmate.app"
@@ -69,6 +67,7 @@ android {
         applicationId = "com.himoralabs.fieldmate"
         minSdk = 26
         targetSdk = 36
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         versionCode = appVersionCode
         versionName = appVersionName
         manifestPlaceholders["MAPS_API_KEY"] = mapsApiKey
@@ -97,7 +96,6 @@ android {
         debug {
             signingConfig = signingConfigs.getByName("debug")
             manifestPlaceholders["ADMOB_APP_ID"] = testAdmobAppId
-            buildConfigField("String", "ADMOB_NATIVE_ID", "\"${testAdmobUnits.getValue("ADMOB_NATIVE_ID")}\"")
             buildConfigField("String", "ADMOB_BANNER_ID", "\"${testAdmobUnits.getValue("ADMOB_BANNER_ID")}\"")
             buildConfigField("String", "ADMOB_INTERSTITIAL_ID", "\"${testAdmobUnits.getValue("ADMOB_INTERSTITIAL_ID")}\"")
         }
@@ -105,7 +103,6 @@ android {
             signingConfigs.findByName("release")?.let { signingConfig = it }
             if (testerBuild) versionNameSuffix = "-testads"
             manifestPlaceholders["ADMOB_APP_ID"] = releaseAdmobAppId
-            buildConfigField("String", "ADMOB_NATIVE_ID", "\"${releaseAdUnit("ADMOB_NATIVE_ID")}\"")
             buildConfigField("String", "ADMOB_BANNER_ID", "\"${releaseAdUnit("ADMOB_BANNER_ID")}\"")
             buildConfigField("String", "ADMOB_INTERSTITIAL_ID", "\"${releaseAdUnit("ADMOB_INTERSTITIAL_ID")}\"")
             isMinifyEnabled = false
@@ -176,5 +173,11 @@ dependencies {
     implementation("com.google.android.ump:user-messaging-platform:3.2.0")
     implementation("com.android.billingclient:billing:8.3.0")
 
+    // Reads printed coordinates from a photo, on the phone (free, no API key). The bundled version works offline
+    // from the first use, which matters in a field without signal.
+    implementation("com.google.mlkit:text-recognition:16.0.1")
+
     testImplementation("junit:junit:4.13.2")
+    androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
 }

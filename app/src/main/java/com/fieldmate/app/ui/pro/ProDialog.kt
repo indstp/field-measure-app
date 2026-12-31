@@ -15,6 +15,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -32,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fieldmate.app.FieldMateApp
 import com.fieldmate.app.billing.ProStore
+import com.fieldmate.app.billing.YearSaving
 import com.fieldmate.app.i18n.tr
 
 /** Opens the FieldMate Pro screen from anywhere (Settings, the Remove ads link on an ad). */
@@ -80,16 +83,17 @@ fun ProDialogHost() {
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    offers.forEach { offer ->
-                        val label = when (offer.period) {
-                            ProStore.Period.MONTH -> offer.price + " " + tr("per month")
-                            ProStore.Period.YEAR -> offer.price + " " + tr("per year")
-                        }
-                        val buy = { context.findActivity()?.let { app.pro.buy(it, offer) }; Unit }
-                        if (offer.period == ProStore.Period.YEAR) {
-                            Button(onClick = buy, modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)) { Text(label) }
-                        } else {
-                            OutlinedButton(onClick = buy, modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)) { Text(label) }
+                    val buy = { offer: ProStore.Offer -> context.findActivity()?.let { app.pro.buy(it, offer) }; Unit }
+                    val year = offers.firstOrNull { it.period == ProStore.Period.YEAR }
+                    val month = offers.firstOrNull { it.period == ProStore.Period.MONTH }
+                    if (year != null) {
+                        val saving = month?.takeIf { it.currency == year.currency }
+                            ?.let { YearSaving.of(it.priceMicros, year.priceMicros, year.currency) }
+                        YearPlan(year.price, saving) { buy(year) }
+                    }
+                    if (month != null) {
+                        OutlinedButton(onClick = { buy(month) }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
+                            Text(month.price + " " + tr("per month"))
                         }
                     }
                     if (offers.isNotEmpty()) {
@@ -118,5 +122,34 @@ private fun Benefit(text: String) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
         Text(text, modifier = Modifier.padding(start = 8.dp))
+    }
+}
+
+/**
+ * The yearly plan with what it saves. The full yearly price is always the biggest price here:
+ * Google Play does not allow a yearly plan to be shown mainly by its price per month.
+ */
+@Composable
+internal fun YearPlan(price: String, saving: YearSaving?, onBuy: () -> Unit) {
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(12.dp)) {
+            Text(price + " " + tr("per year"), style = MaterialTheme.typography.headlineSmall)
+            if (saving != null) {
+                Text(
+                    tr("Save {percent}% compared with paying monthly ({total} a year).")
+                        .replace("{percent}", saving.percent.toString()).replace("{total}", saving.twelveMonths),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+                Text(
+                    tr("About {price} a month, paid once a year.").replace("{price}", saving.perMonth),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+            Button(onClick = onBuy, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) { Text(tr("Choose yearly")) }
+        }
     }
 }

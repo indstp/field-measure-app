@@ -455,3 +455,22 @@ Low	ಕಡಿಮೆ
 Tap very close to a corner to add a new one	ಹೊಸ ಮೂಲೆ ಸೇರಿಸಲು ಮೂಲೆಗೆ ತುಂಬಾ ಹತ್ತಿರ ಟ್ಯಾಪ್ ಮಾಡಿ
 Tap beside a corner to add a new one	ಹೊಸ ಮೂಲೆ ಸೇರಿಸಲು ಮೂಲೆಯ ಪಕ್ಕದಲ್ಲಿ ಟ್ಯಾಪ್ ಮಾಡಿ
 Taps near a corner pick that corner. Fewer corners added by mistake	ಮೂಲೆಯ ಹತ್ತಿರ ಟ್ಯಾಪ್ ಮಾಡಿದರೆ ಅದೇ ಮೂಲೆ ಆಯ್ಕೆಯಾಗುತ್ತದೆ. ತಪ್ಪಾಗಿ ಕಡಿಮೆ ಮೂಲೆಗಳು ಸೇರುತ್ತವೆ
+Suggest a feature	ವೈಶಿಷ್ಟ್ಯ ಸೂಚಿಸಿ
+Tell us what would make FieldMate better. Opens your email app.	FieldMate ಅನ್ನು ಇನ್ನಷ್ಟು ಉತ್ತಮಗೊಳಿಸುವುದು ಹೇಗೆ ಎಂದು ತಿಳಿಸಿ. ನಿಮ್ಮ ಇಮೇಲ್ ಆ್ಯಪ್ ತೆರೆಯುತ್ತದೆ.
+No email app found. The address is copied:	ಇಮೇಲ್ ಆ್ಯಪ್ ಸಿಗಲಿಲ್ಲ. ವಿಳಾಸ ನಕಲಾಗಿದೆ:
+More apps by Himora Labs	Himora Labs ನ ಇನ್ನಷ್ಟು ಆ್ಯಪ್‌ಗಳು
+Skip for now	ಈಗ ಬಿಟ್ಟುಬಿಡಿ
+You can open this guide again from the ? button on the map, or in Settings.	ನಕ್ಷೆಯ ? ಬಟನ್‌ನಿಂದ ಅಥವಾ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಈ ಮಾರ್ಗದರ್ಶಿಯನ್ನು ಮತ್ತೆ ತೆರೆಯಬಹುದು.
+Heading	ದಿಕ್ಕು
+Directions are in degrees clockwise from true north.	ದಿಕ್ಕುಗಳು ನಿಜ ಉತ್ತರದಿಂದ ಪ್ರದಕ್ಷಿಣವಾಗಿ ಡಿಗ್ರಿಗಳಲ್ಲಿವೆ.
+Scan from a photo	ಫೋಟೋದಿಂದ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ
+Read printed latitude and longitude from a paper	ಕಾಗದದಲ್ಲಿ ಮುದ್ರಿಸಿದ ಅಕ್ಷಾಂಶ ಮತ್ತು ರೇಖಾಂಶ ಓದಿ
+Take a photo of the paper, or pick one. Latitude and longitude must be printed, not handwritten. The photo is read on this phone and is not uploaded.	ಕಾಗದದ ಫೋಟೋ ತೆಗೆಯಿರಿ ಅಥವಾ ಒಂದನ್ನು ಆರಿಸಿ. ಅಕ್ಷಾಂಶ ಮತ್ತು ರೇಖಾಂಶ ಮುದ್ರಿತವಾಗಿರಬೇಕು, ಕೈಬರಹವಲ್ಲ. ಫೋಟೋವನ್ನು ಈ ಫೋನ್‌ನಲ್ಲೇ ಓದಲಾಗುತ್ತದೆ, ಅಪ್‌ಲೋಡ್ ಆಗುವುದಿಲ್ಲ.
+Reading the photo…	ಫೋಟೋ ಓದಲಾಗುತ್ತಿದೆ…
+No coordinates found in this photo. Try again from closer, in good light, with the paper flat.	ಈ ಫೋಟೋದಲ್ಲಿ ನಿರ್ದೇಶಾಂಕಗಳು ಸಿಗಲಿಲ್ಲ. ಕಾಗದವನ್ನು ಸಮತಟ್ಟಾಗಿಟ್ಟು, ಒಳ್ಳೆಯ ಬೆಳಕಿನಲ್ಲಿ, ಹತ್ತಿರದಿಂದ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.
+Check every number against the paper before you add them.	ಸೇರಿಸುವ ಮೊದಲು ಪ್ರತಿ ಸಂಖ್ಯೆಯನ್ನು ಕಾಗದದೊಂದಿಗೆ ಹೋಲಿಸಿ ನೋಡಿ.
+Swap latitude and longitude	ಅಕ್ಷಾಂಶ ಮತ್ತು ರೇಖಾಂಶ ಅದಲುಬದಲು ಮಾಡಿ
+This point is far from the others. Check its numbers.	ಈ ಬಿಂದು ಉಳಿದವುಗಳಿಂದ ದೂರವಿದೆ. ಇದರ ಸಂಖ್ಯೆಗಳನ್ನು ಪರಿಶೀಲಿಸಿ.
+Try another photo	ಬೇರೆ ಫೋಟೋ ಪ್ರಯತ್ನಿಸಿ
+Could not open this photo	ಈ ಫೋಟೋ ತೆರೆಯಲಾಗಲಿಲ್ಲ
+A marker uses only the first row.	ಮಾರ್ಕರ್‌ಗೆ ಮೊದಲ ಸಾಲು ಮಾತ್ರ ಬಳಕೆಯಾಗುತ್ತದೆ.

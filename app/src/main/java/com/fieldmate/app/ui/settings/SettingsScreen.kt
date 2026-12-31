@@ -48,6 +48,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
 import com.fieldmate.app.ui.tour.tourTarget
+import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.WorkspacePremium
 import com.fieldmate.app.ui.pro.findActivity
@@ -144,6 +145,13 @@ fun SettingsScreen() {
                 supportingContent = { Text(tr("A hands-on lesson: tap corners, drag to fix them, undo and save.")) },
                 leadingContent = { Icon(Icons.Filled.School, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
                 modifier = Modifier.clickable { com.fieldmate.app.ui.tour.MeasureLesson.request() },
+            )
+            val helpContext = LocalContext.current
+            ListItem(
+                headlineContent = { Text(tr("Suggest a feature")) },
+                supportingContent = { Text(tr("Tell us what would make FieldMate better. Opens your email app.")) },
+                leadingContent = { Icon(Icons.Filled.Lightbulb, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
+                modifier = Modifier.clickable { com.fieldmate.app.suggestFeature(helpContext) },
             )
             HorizontalDivider(Modifier.padding(vertical = 12.dp))
 
@@ -335,6 +343,13 @@ fun SettingsScreen() {
                         android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(PRIVACY_URL))
                     )
                 }) { Text(tr("Privacy policy")) }
+            }
+            if (com.fieldmate.app.MoreApps.PAPERPILOT_IS_PUBLIC) {
+                ListItem(
+                    headlineContent = { Text(tr("More apps by Himora Labs")) },
+                    supportingContent = { Text("PaperPilot") },
+                    modifier = Modifier.clickable { com.fieldmate.app.MoreApps.open(context) },
+                )
             }
             // Google's consent form asks apps to let people change their ad choices later.
             val privacyChoices by com.fieldmate.app.ads.Ads.privacyOptionsRequired.collectAsStateWithLifecycle()

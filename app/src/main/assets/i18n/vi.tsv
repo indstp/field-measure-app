@@ -455,3 +455,22 @@ Low	Thấp
 Tap very close to a corner to add a new one	Chạm rất gần một góc để thêm góc mới
 Tap beside a corner to add a new one	Chạm bên cạnh một góc để thêm góc mới
 Taps near a corner pick that corner. Fewer corners added by mistake	Chạm gần một góc sẽ chọn góc đó. Ít góc bị thêm nhầm hơn
+Suggest a feature	Đề xuất tính năng
+Tell us what would make FieldMate better. Opens your email app.	Cho chúng tôi biết cách làm FieldMate tốt hơn. Mở ứng dụng email của bạn.
+No email app found. The address is copied:	Không tìm thấy ứng dụng email. Đã sao chép địa chỉ:
+More apps by Himora Labs	Ứng dụng khác của Himora Labs
+Skip for now	Bỏ qua lúc này
+You can open this guide again from the ? button on the map, or in Settings.	Bạn có thể mở lại hướng dẫn này từ nút ? trên bản đồ hoặc trong Cài đặt.
+Heading	Hướng
+Directions are in degrees clockwise from true north.	Hướng tính bằng độ theo chiều kim đồng hồ từ hướng bắc thực.
+Scan from a photo	Quét từ ảnh
+Read printed latitude and longitude from a paper	Đọc vĩ độ và kinh độ in trên giấy
+Take a photo of the paper, or pick one. Latitude and longitude must be printed, not handwritten. The photo is read on this phone and is not uploaded.	Chụp ảnh tờ giấy hoặc chọn một ảnh. Vĩ độ và kinh độ phải được in, không viết tay. Ảnh được đọc ngay trên điện thoại này và không được tải lên.
+Reading the photo…	Đang đọc ảnh…
+No coordinates found in this photo. Try again from closer, in good light, with the paper flat.	Không tìm thấy tọa độ trong ảnh này. Hãy thử lại gần hơn, đủ sáng và để giấy phẳng.
+Check every number against the paper before you add them.	Hãy đối chiếu từng số với tờ giấy trước khi thêm.
+Swap latitude and longitude	Đổi chỗ vĩ độ và kinh độ
+This point is far from the others. Check its numbers.	Điểm này ở xa các điểm khác. Hãy kiểm tra các số.
+Try another photo	Thử ảnh khác
+Could not open this photo	Không mở được ảnh này
+A marker uses only the first row.	Điểm đánh dấu chỉ dùng hàng đầu tiên.

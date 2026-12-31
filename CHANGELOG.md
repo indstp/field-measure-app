@@ -3,6 +3,16 @@
 All notable changes to FieldMate are listed here. Newest first.
 Versions follow MAJOR.MINOR.PATCH. Every release bumps `appVersionCode` and `appVersionName` in `app/build.gradle.kts`.
 
+## 0.9.0 — 2026-12-31
+### Added
+- Scan coordinates from a photo: take or pick a photo of a paper with printed latitude and longitude, check the numbers beside the photo, and add them as corners. Find it under New measurement › Scan from a photo. It works offline, and the photo never leaves the phone.
+- Lines show their direction in degrees from north, on the map and at the top while measuring. Coordinates on a saved field or line lists the length and direction of every side.
+- Suggest a feature, in Settings, opens an email to the developer.
+- The guided tour has a clear Skip for now button, and says where to open the tour again.
+### Changed
+- My files no longer has the big ad card in the list; only the small banner at the bottom stays.
+- FieldMate Pro shows how much the yearly plan saves.
+
 ## 0.8.4 — 2026-12-30
 ### Fixed
 - Corners can be tapped close together without zooming in first. A tap beside a corner, or on the red handle, now adds a corner exactly where you tapped; before, it was ignored or put a hidden second corner on top of the last one.

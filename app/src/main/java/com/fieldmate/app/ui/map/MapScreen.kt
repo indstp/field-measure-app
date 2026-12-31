@@ -55,6 +55,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material.icons.filled.CropFree
 import androidx.compose.material.icons.filled.DeleteSweep
+import androidx.compose.material.icons.filled.DocumentScanner
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.FileOpen
 import androidx.compose.material.icons.filled.Layers
@@ -130,6 +131,8 @@ import com.fieldmate.app.FieldMateApp
 import com.fieldmate.app.data.FolderEntity
 import com.fieldmate.app.data.ShapeType
 import com.fieldmate.app.data.Tags
+import com.fieldmate.app.geo.CoordFormat
+import com.fieldmate.app.geo.Geo
 import com.fieldmate.app.geo.LatLng
 import com.fieldmate.app.geo.Units
 import java.text.SimpleDateFormat
@@ -140,7 +143,15 @@ private fun hasLocationPermission(context: Context) =
     ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
         ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
 
-private enum class StartMethod { TAP, GPS, COORDINATES }
+private enum class StartMethod { TAP, GPS, COORDINATES, SCAN }
+
+/** "  ·  Heading 2→3: 45.3° NE" for the part of a line that ends at the picked point, or its last part. */
+private fun headingText(points: List<LatLng>, picked: Int): String {
+    if (points.size < 2) return ""
+    val to = if (picked in points.indices) picked.coerceAtLeast(1) else points.size - 1
+    val which = if (points.size > 2) " $to→${to + 1}:" else ""
+    return "   ·   " + tr("Heading") + which + " " + CoordFormat.heading(Geo.bearing(points[to - 1], points[to]))
+}
 
 @Composable
 fun MapScreen(shapeId: Long?) {
@@ -213,6 +224,8 @@ fun MapScreen(shapeId: Long?) {
     var showCreate by remember { mutableStateOf(false) }
     var methodFor by remember { mutableStateOf<ShapeType?>(null) }
     var showCoords by remember { mutableStateOf(false) }
+    // Saved, so the scan is still open if the phone turned while the camera app was in front.
+    var showScan by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     var confirmDiscard by remember { mutableStateOf(false) }
     var shareId by remember { mutableStateOf<Long?>(null) }
     var showCoordsList by remember { mutableStateOf(false) }
@@ -442,7 +455,7 @@ fun MapScreen(shapeId: Long?) {
                 },
                 readout = when (state.mode) {
                     ShapeType.AREA -> (tr("Area") + " ${areaText(state.area)}   ·   Perimeter ${lengthText(state.length)}")
-                    ShapeType.DISTANCE -> (tr("Distance") + " ${lengthText(state.length)}")
+                    ShapeType.DISTANCE -> (tr("Distance") + " ${lengthText(state.length)}") + headingText(state.points, state.selectedVertex)
                     ShapeType.POINT -> state.points.firstOrNull()?.let { String.format(Locale.US, "%.6f, %.6f", it.lat, it.lng) } ?: ""
                 },
                 hint = when {
@@ -661,7 +674,14 @@ fun MapScreen(shapeId: Long?) {
                                     )
                                 }
                             }
-                            ShapeType.DISTANCE -> Text((tr("Distance") + "  ${lengthText(selected.lengthM)}"), style = MaterialTheme.typography.bodyLarge)
+                            ShapeType.DISTANCE -> {
+                                Text((tr("Distance") + "  ${lengthText(selected.lengthM)}"), style = MaterialTheme.typography.bodyLarge)
+                                val line = remember(selected.points) { selected.latLngs }
+                                if (line.size == 2) Text(
+                                    tr("Heading") + "  " + CoordFormat.heading(Geo.bearing(line[0], line[1])),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                )
+                            }
                             ShapeType.POINT -> selected.latLngs.firstOrNull()?.let {
                                 Text(String.format(Locale.US, "%.6f, %.6f", it.lat, it.lng), style = MaterialTheme.typography.bodyLarge)
                             }
@@ -855,6 +875,7 @@ fun MapScreen(shapeId: Long?) {
                 if (type == ShapeType.POINT) Triple(Icons.Filled.GpsFixed, tr("My current location"), tr("Use the phone's GPS position"))
                 else Triple(Icons.AutoMirrored.Filled.DirectionsWalk, tr("Walk with GPS"), tr("Record the boundary as you walk")),
                 Triple(Icons.Filled.Pin, tr("Enter coordinates"), tr("Type latitude and longitude")),
+                Triple(Icons.Filled.DocumentScanner, tr("Scan from a photo"), tr("Read printed latitude and longitude from a paper")),
             ),
             onDismiss = { methodFor = null },
             onPick = { i ->
@@ -872,6 +893,7 @@ fun MapScreen(shapeId: Long?) {
                         else { holder.goToMyLocation(); vm.setRecording(true) }
                     }
                     StartMethod.COORDINATES -> showCoords = true
+                    StartMethod.SCAN -> showScan = true
                 }
             },
         )
@@ -882,6 +904,14 @@ fun MapScreen(shapeId: Long?) {
             single = state.mode == ShapeType.POINT,
             onDismiss = { showCoords = false },
             onAdd = { pts -> vm.addPoints(pts); showCoords = false },
+            onScan = { showCoords = false; showScan = true },
+        )
+    }
+    if (showScan) {
+        ScanCoordinatesDialog(
+            single = state.mode == ShapeType.POINT,
+            onDismiss = { showScan = false },
+            onAdd = { pts -> vm.addPoints(pts); showScan = false },
         )
     }
 
@@ -915,7 +945,7 @@ fun MapScreen(shapeId: Long?) {
     }
     cornersOf?.let { shape ->
         CoordinatesListDialog(
-            points = shape.latLngs, editable = false, onDismiss = { cornersOf = null }, onApply = {},
+            points = shape.latLngs, editable = false, lengthText = lengthText, closed = shape.shapeType == ShapeType.AREA, onDismiss = { cornersOf = null }, onApply = {},
             onExport = if (shape.shapeType == ShapeType.POINT) null else {
                 { shareCorners = true; shareId = shape.id; cornersOf = null }
             },
@@ -1215,7 +1245,7 @@ private fun PickDialog(
 }
 
 @Composable
-private fun CoordinatesDialog(single: Boolean, onDismiss: () -> Unit, onAdd: (List<LatLng>) -> Unit) {
+private fun CoordinatesDialog(single: Boolean, onDismiss: () -> Unit, onAdd: (List<LatLng>) -> Unit, onScan: () -> Unit) {
     var text by remember { mutableStateOf("") }
     val parsed = remember(text) { MapViewModel.parseCoordinates(text) }
     AlertDialog(
@@ -1235,6 +1265,9 @@ private fun CoordinatesDialog(single: Boolean, onDismiss: () -> Unit, onAdd: (Li
                     label = { Text(tr("Coordinates")) },
                 )
                 Text("${parsed.size} valid point(s)", style = MaterialTheme.typography.labelMedium)
+                TextButton(onClick = onScan) {
+                    Icon(Icons.Filled.DocumentScanner, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(tr("Scan from a photo"))
+                }
             }
         },
         confirmButton = { TextButton(onClick = { onAdd(parsed) }, enabled = parsed.isNotEmpty()) { Text(tr("Add")) } },

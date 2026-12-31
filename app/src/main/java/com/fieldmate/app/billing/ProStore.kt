@@ -37,6 +37,8 @@ class ProStore(context: Context) {
         val period: Period,
         val details: ProductDetails,
         val offerToken: String?,
+        val priceMicros: Long,
+        val currency: String,
     )
 
     enum class Period { MONTH, YEAR }
@@ -119,7 +121,7 @@ class ProStore(context: Context) {
                     .mapNotNull { o ->
                         val phase = o.pricingPhases.pricingPhaseList.lastOrNull() ?: return@mapNotNull null
                         val period = if (phase.billingPeriod.contains("Y")) Period.YEAR else Period.MONTH
-                        Offer(o.basePlanId, phase.formattedPrice, period, d, o.offerToken)
+                        Offer(o.basePlanId, phase.formattedPrice, period, d, o.offerToken, phase.priceAmountMicros, phase.priceCurrencyCode)
                     }
             }.sortedBy { it.period.ordinal }
         }

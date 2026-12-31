@@ -455,3 +455,22 @@ Low	কম
 Tap very close to a corner to add a new one	নতুন কোণ যোগ করতে কোনো কোণের খুব কাছে ট্যাপ করুন
 Tap beside a corner to add a new one	নতুন কোণ যোগ করতে কোনো কোণের পাশে ট্যাপ করুন
 Taps near a corner pick that corner. Fewer corners added by mistake	কোণের কাছে ট্যাপ করলে সেই কোণটি বাছা হয়। ভুল করে কম কোণ যোগ হয়
+Suggest a feature	ফিচারের পরামর্শ দিন
+Tell us what would make FieldMate better. Opens your email app.	FieldMate আরও ভালো কীভাবে করা যায় জানান। আপনার ইমেল অ্যাপ খুলবে।
+No email app found. The address is copied:	কোনো ইমেল অ্যাপ পাওয়া যায়নি। ঠিকানাটি কপি করা হয়েছে:
+More apps by Himora Labs	Himora Labs-এর আরও অ্যাপ
+Skip for now	এখন বাদ দিন
+You can open this guide again from the ? button on the map, or in Settings.	ম্যাপের ? বোতাম থেকে বা সেটিংসে এই গাইড আবার খুলতে পারবেন।
+Heading	দিক
+Directions are in degrees clockwise from true north.	দিকগুলি প্রকৃত উত্তর থেকে ঘড়ির কাঁটার দিকে ডিগ্রিতে।
+Scan from a photo	ছবি থেকে স্ক্যান করুন
+Read printed latitude and longitude from a paper	কাগজে ছাপা অক্ষাংশ ও দ্রাঘিমাংশ পড়ুন
+Take a photo of the paper, or pick one. Latitude and longitude must be printed, not handwritten. The photo is read on this phone and is not uploaded.	কাগজের ছবি তুলুন বা একটি ছবি বাছুন। অক্ষাংশ ও দ্রাঘিমাংশ ছাপা হতে হবে, হাতে লেখা নয়। ছবিটি এই ফোনেই পড়া হয়, আপলোড হয় না।
+Reading the photo…	ছবি পড়া হচ্ছে…
+No coordinates found in this photo. Try again from closer, in good light, with the paper flat.	এই ছবিতে স্থানাঙ্ক পাওয়া যায়নি। কাগজ সমান রেখে, ভালো আলোয়, আরও কাছ থেকে আবার চেষ্টা করুন।
+Check every number against the paper before you add them.	যোগ করার আগে প্রতিটি সংখ্যা কাগজের সঙ্গে মিলিয়ে নিন।
+Swap latitude and longitude	অক্ষাংশ ও দ্রাঘিমাংশ অদলবদল করুন
+This point is far from the others. Check its numbers.	এই বিন্দুটি অন্যগুলি থেকে দূরে। এর সংখ্যা যাচাই করুন।
+Try another photo	অন্য ছবি ব্যবহার করুন
+Could not open this photo	এই ছবিটি খোলা যায়নি
+A marker uses only the first row.	মার্কারের জন্য শুধু প্রথম সারি ব্যবহার হয়।

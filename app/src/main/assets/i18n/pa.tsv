@@ -455,3 +455,22 @@ Low	ਘੱਟ
 Tap very close to a corner to add a new one	ਨਵਾਂ ਕੋਨਾ ਜੋੜਨ ਲਈ ਕਿਸੇ ਕੋਨੇ ਦੇ ਬਹੁਤ ਨੇੜੇ ਟੈਪ ਕਰੋ
 Tap beside a corner to add a new one	ਨਵਾਂ ਕੋਨਾ ਜੋੜਨ ਲਈ ਕਿਸੇ ਕੋਨੇ ਦੇ ਕੋਲ ਟੈਪ ਕਰੋ
 Taps near a corner pick that corner. Fewer corners added by mistake	ਕੋਨੇ ਦੇ ਨੇੜੇ ਟੈਪ ਕਰਨ ਨਾਲ ਉਹੀ ਕੋਨਾ ਚੁਣਿਆ ਜਾਂਦਾ ਹੈ। ਗਲਤੀ ਨਾਲ ਘੱਟ ਕੋਨੇ ਜੁੜਦੇ ਹਨ
+Suggest a feature	ਫੀਚਰ ਸੁਝਾਓ
+Tell us what would make FieldMate better. Opens your email app.	ਦੱਸੋ ਕਿ FieldMate ਨੂੰ ਹੋਰ ਵਧੀਆ ਕਿਵੇਂ ਬਣਾਈਏ। ਤੁਹਾਡੀ ਈਮੇਲ ਐਪ ਖੁੱਲ੍ਹੇਗੀ।
+No email app found. The address is copied:	ਕੋਈ ਈਮੇਲ ਐਪ ਨਹੀਂ ਮਿਲੀ। ਪਤਾ ਕਾਪੀ ਹੋ ਗਿਆ ਹੈ:
+More apps by Himora Labs	Himora Labs ਦੀਆਂ ਹੋਰ ਐਪਾਂ
+Skip for now	ਹੁਣੇ ਛੱਡੋ
+You can open this guide again from the ? button on the map, or in Settings.	ਇਹ ਗਾਈਡ ਤੁਸੀਂ ਨਕਸ਼ੇ ਦੇ ? ਬਟਨ ਤੋਂ ਜਾਂ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਦੁਬਾਰਾ ਖੋਲ੍ਹ ਸਕਦੇ ਹੋ।
+Heading	ਦਿਸ਼ਾ
+Directions are in degrees clockwise from true north.	ਦਿਸ਼ਾਵਾਂ ਸਹੀ ਉੱਤਰ ਤੋਂ ਘੜੀ ਦੀ ਦਿਸ਼ਾ ਵਿੱਚ ਡਿਗਰੀਆਂ ਵਿੱਚ ਹਨ।
+Scan from a photo	ਫੋਟੋ ਤੋਂ ਸਕੈਨ ਕਰੋ
+Read printed latitude and longitude from a paper	ਕਾਗਜ਼ 'ਤੇ ਛਪੇ ਅਕਸ਼ਾਂਸ਼ ਅਤੇ ਰੇਖਾਂਸ਼ ਪੜ੍ਹੋ
+Take a photo of the paper, or pick one. Latitude and longitude must be printed, not handwritten. The photo is read on this phone and is not uploaded.	ਕਾਗਜ਼ ਦੀ ਫੋਟੋ ਖਿੱਚੋ ਜਾਂ ਕੋਈ ਫੋਟੋ ਚੁਣੋ। ਅਕਸ਼ਾਂਸ਼ ਅਤੇ ਰੇਖਾਂਸ਼ ਛਪੇ ਹੋਣੇ ਚਾਹੀਦੇ ਹਨ, ਹੱਥ ਨਾਲ ਲਿਖੇ ਨਹੀਂ। ਫੋਟੋ ਇਸੇ ਫ਼ੋਨ 'ਤੇ ਪੜ੍ਹੀ ਜਾਂਦੀ ਹੈ ਅਤੇ ਅੱਪਲੋਡ ਨਹੀਂ ਹੁੰਦੀ।
+Reading the photo…	ਫੋਟੋ ਪੜ੍ਹੀ ਜਾ ਰਹੀ ਹੈ…
+No coordinates found in this photo. Try again from closer, in good light, with the paper flat.	ਇਸ ਫੋਟੋ ਵਿੱਚ ਕੋਆਰਡੀਨੇਟ ਨਹੀਂ ਮਿਲੇ। ਕਾਗਜ਼ ਸਿੱਧਾ ਰੱਖ ਕੇ, ਚੰਗੀ ਰੌਸ਼ਨੀ ਵਿੱਚ, ਹੋਰ ਨੇੜਿਓਂ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।
+Check every number against the paper before you add them.	ਜੋੜਨ ਤੋਂ ਪਹਿਲਾਂ ਹਰ ਨੰਬਰ ਕਾਗਜ਼ ਨਾਲ ਮਿਲਾ ਲਓ।
+Swap latitude and longitude	ਅਕਸ਼ਾਂਸ਼ ਅਤੇ ਰੇਖਾਂਸ਼ ਦੀ ਅਦਲਾ-ਬਦਲੀ ਕਰੋ
+This point is far from the others. Check its numbers.	ਇਹ ਬਿੰਦੂ ਬਾਕੀਆਂ ਤੋਂ ਦੂਰ ਹੈ। ਇਸਦੇ ਨੰਬਰ ਜਾਂਚੋ।
+Try another photo	ਹੋਰ ਫੋਟੋ ਅਜ਼ਮਾਓ
+Could not open this photo	ਇਹ ਫੋਟੋ ਨਹੀਂ ਖੁੱਲ੍ਹ ਸਕੀ
+A marker uses only the first row.	ਮਾਰਕਰ ਲਈ ਸਿਰਫ਼ ਪਹਿਲੀ ਕਤਾਰ ਵਰਤੀ ਜਾਂਦੀ ਹੈ।
