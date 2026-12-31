@@ -5,6 +5,7 @@ mkdir -p shots
 fail=0
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 for p in ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION CAMERA; do adb shell pm grant $PKG android.permission.$p || true; done
+adb logcat -G 16M || true
 adb emu geo fix 79.6643 29.6073 || true
 
 screen_text() {
@@ -34,7 +35,14 @@ done
 if ! screen_text | grep -q "Practice field"; then texts; echo "FAIL the app did not open"; exit 1; fi
  tap "Cancel"; screen_text | grep -q "Discard" && tap "Discard\""
 
-new_shape() { tap "New measurement"; tap "Field\""; tap "Ready-made shape"; tap "$1\""; }
+# Says why when the app is no longer running, then opens it again so the other checks still tell something.
+alive() {
+  [ -n "$(adb shell pidof $PKG)" ] && return
+  echo "FAIL the app stopped before: $1"; fail=1
+  adb logcat -d -b main,system,crash,events | grep -E "$PKG|FATAL|ANR in|am_kill|am_crash|am_proc_died|am_anr|DEBUG  *:|lowmemory|Killing" | tail -60 | cut -c1-260 | sed 's/^/WHY /'
+  adb shell am start -n $PKG/com.fieldmate.app.MainActivity >/dev/null; sleep 14
+}
+new_shape() { alive "$1";  tap "New measurement"; tap "Field\""; tap "Ready-made shape"; tap "$1\""; }
 readout() { screen_text | grep -oE 'text="[^"]*(Area|Total) [^"]*"' | head -1; }
 close_card() { tap "Close"; }
 
@@ -77,7 +85,7 @@ new_shape "Text"; adb shell input tap $(centre_of "Words to show"); adb shell in
 tap "Save\""; sees "text name kept" "\"Well\""; tap "Save\""; sleep 4; shot text_saved; sees "saved text" "\"Well\""; close_card
 
 # Drawing with a finger.
-tap "New measurement"; tap "Field\""; tap "Draw with a finger"; sleep 1; shot draw_start
+alive "Draw"; tap "New measurement"; tap "Field\""; tap "Draw with a finger"; sleep 1; shot draw_start
 m() { adb shell input motionevent "$1" "$2" "$3"; }
 m DOWN 300 900; for p in "450 890" "600 900" "750 905" "760 1050" "750 1200" "600 1210" "450 1200" "300 1195" "305 1050" "302 915"; do m MOVE $p; done; m UP 302 915
 sleep 2; shot drawn; sees "drawn field" "Area [0-9]"
@@ -100,5 +108,6 @@ b = io.BytesIO(); sheet.save(b, "JPEG", quality=62)
 for line in textwrap.wrap(base64.b64encode(b.getvalue()).decode(), 4000): print("SHEET " + line)
 PY
 
+alive "the end"
 adb logcat -d | grep -A20 "FATAL EXCEPTION" | grep -A20 "$PKG" && fail=1
 exit $fail
