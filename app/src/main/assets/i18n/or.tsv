@@ -447,3 +447,96 @@ FieldMate can't find plot lines in this map PDF. It may be a scanned picture.	Fi
 This PDF is too large	ଏହି PDF ବହୁତ ବଡ଼
 Open map PDF	ମାନଚିତ୍ର PDF ଖୋଲନ୍ତୁ
 Find a plot by its number and see its area	ନମ୍ବରରେ ପ୍ଲଟ ଖୋଜନ୍ତୁ ଓ ତାହାର କ୍ଷେତ୍ରଫଳ ଦେଖନ୍ତୁ
+You tapped a corner. To add a new corner this close, zoom in first.	ଆପଣ ଏକ କୋଣରେ ଟାପ୍ କଲେ। ଏତେ ପାଖରେ ନୂଆ କୋଣ ଯୋଡିବାକୁ ପ୍ରଥମେ ଜୁମ ଇନ କରନ୍ତୁ।
+Touch sensitivity	ଟଚ୍ ସମ୍ବେଦନଶୀଳତା
+High	ଅଧିକ
+Normal	ସାଧାରଣ
+Low	କମ୍
+Tap very close to a corner to add a new one	ନୂଆ କୋଣ ଯୋଡିବାକୁ କୋଣର ବହୁତ ପାଖରେ ଟାପ୍ କରନ୍ତୁ
+Tap beside a corner to add a new one	ନୂଆ କୋଣ ଯୋଡିବାକୁ କୋଣ ପାଖରେ ଟାପ୍ କରନ୍ତୁ
+Taps near a corner pick that corner. Fewer corners added by mistake	କୋଣ ନିକଟରେ ଟାପ୍ କଲେ ସେହି କୋଣ ବଛାଯାଏ। ଭୁଲରେ କମ୍ କୋଣ ଯୋଡାଯାଏ
+Suggest a feature	ସୁବିଧା ପରାମର୍ଶ ଦିଅନ୍ତୁ
+Tell us what would make FieldMate better. Opens your email app.	FieldMate କୁ ଆହୁରି ଭଲ କିପରି କରାଯିବ ଜଣାନ୍ତୁ। ଆପଣଙ୍କ ଇମେଲ ଆପ୍ ଖୋଲିବ।
+No email app found. The address is copied:	କୌଣସି ଇମେଲ ଆପ୍ ମିଳିଲା ନାହିଁ। ଠିକଣା କପି ହୋଇଛି:
+More apps by Himora Labs	Himora Labs ର ଅଧିକ ଆପ୍
+Skip for now	ଏବେ ଛାଡ଼ନ୍ତୁ
+You can open this guide again from the ? button on the map, or in Settings.	ମାନଚିତ୍ରର ? ବଟନରୁ କିମ୍ବା ସେଟିଂସରେ ଏହି ଗାଇଡ୍ ପୁଣି ଖୋଲିପାରିବେ।
+Heading	ଦିଗ
+Directions are in degrees clockwise from true north.	ଦିଗଗୁଡ଼ିକ ପ୍ରକୃତ ଉତ୍ତରରୁ ଘଣ୍ଟା କଣ୍ଟା ଦିଗରେ ଡିଗ୍ରୀରେ ଅଛି।
+Scan from a photo	ଫଟୋରୁ ସ୍କାନ୍ କରନ୍ତୁ
+Read printed latitude and longitude from a paper	କାଗଜରେ ଛପା ଅକ୍ଷାଂଶ ଓ ଦ୍ରାଘିମା ପଢ଼ନ୍ତୁ
+Take a photo of the paper, or pick one. Latitude and longitude must be printed, not handwritten. The photo is read on this phone and is not uploaded.	କାଗଜର ଫଟୋ ଉଠାନ୍ତୁ କିମ୍ବା ଗୋଟିଏ ଫଟୋ ବାଛନ୍ତୁ। ଅକ୍ଷାଂଶ ଓ ଦ୍ରାଘିମା ଛପା ହୋଇଥିବା ଦରକାର, ହାତଲେଖା ନୁହେଁ। ଫଟୋ ଏହି ଫୋନରେ ହିଁ ପଢ଼ାଯାଏ ଏବଂ ଅପଲୋଡ୍ ହୁଏ ନାହିଁ।
+Reading the photo…	ଫଟୋ ପଢ଼ାଯାଉଛି…
+No coordinates found in this photo. Try again from closer, in good light, with the paper flat.	ଏହି ଫଟୋରେ ସ୍ଥାନାଙ୍କ ମିଳିଲା ନାହିଁ। କାଗଜ ସମତଳ ରଖି, ଭଲ ଆଲୁଅରେ, ଆହୁରି ପାଖରୁ ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।
+Check every number against the paper before you add them.	ଯୋଡ଼ିବା ପୂର୍ବରୁ ପ୍ରତ୍ୟେକ ସଂଖ୍ୟା କାଗଜ ସହ ମିଳାନ୍ତୁ।
+Swap latitude and longitude	ଅକ୍ଷାଂଶ ଓ ଦ୍ରାଘିମା ଅଦଳବଦଳ କରନ୍ତୁ
+This point is far from the others. Check its numbers.	ଏହି ବିନ୍ଦୁ ଅନ୍ୟମାନଙ୍କଠାରୁ ଦୂରରେ ଅଛି। ଏହାର ସଂଖ୍ୟା ଯାଞ୍ଚ କରନ୍ତୁ।
+Try another photo	ଅନ୍ୟ ଫଟୋ ଚେଷ୍ଟା କରନ୍ତୁ
+Could not open this photo	ଏହି ଫଟୋ ଖୋଲିପାରିଲା ନାହିଁ
+A marker uses only the first row.	ମାର୍କର ପାଇଁ କେବଳ ପ୍ରଥମ ଧାଡ଼ି ବ୍ୟବହାର ହୁଏ।
+A number here has fewer digits than the others. Check it.	ଏଠାରେ ଗୋଟିଏ ସଂଖ୍ୟାରେ ଅନ୍ୟମାନଙ୍କଠାରୁ କମ୍ ଅଙ୍କ ଅଛି। ଯାଞ୍ଚ କରନ୍ତୁ।
+Ad	ବିଜ୍ଞାପନ
+Remove ads	ବିଜ୍ଞାପନ ହଟାନ୍ତୁ
+Ads are removed	ବିଜ୍ଞାପନ ହଟାଯାଇଛି
+Everything in FieldMate is free for everyone. This payment only removes the ads and supports the app's development.	FieldMate ରେ ସବୁକିଛି ସମସ୍ତଙ୍କ ପାଇଁ ମାଗଣା। ଏହି ପେମେଣ୍ଟ କେବଳ ବିଜ୍ଞାପନ ହଟାଏ ଏବଂ ଆପ୍‌ର ବିକାଶରେ ସାହାଯ୍ୟ କରେ।
+Every feature is free for everyone. Pay only if you want no ads.	ପ୍ରତ୍ୟେକ ସୁବିଧା ସମସ୍ତଙ୍କ ପାଇଁ ମାଗଣା। ବିଜ୍ଞାପନ ନ ଚାହିଁଲେ ହିଁ ପଇସା ଦିଅନ୍ତୁ।
+No ads anywhere in the app	ଆପ୍‌ରେ କେଉଁଠି ବି ବିଜ୍ଞାପନ ନାହିଁ
+Works offline once bought	କିଣିବା ପରେ ଇଣ୍ଟରନେଟ ବିନା ବି ଚାଲେ
+Comes back on a new phone with the same Google account	ସେହି Google ଖାତାରେ ନୂଆ ଫୋନରେ ବି ଫେରିପାଇବେ
+Loading prices from Google Play…	Google Play ରୁ ଦାମ୍ ଲୋଡ୍ ହେଉଛି…
+per month	ପ୍ରତି ମାସ
+per year	ପ୍ରତି ବର୍ଷ
+Subscriptions renew automatically. Cancel any time in Google Play › Subscriptions.	ସବସ୍କ୍ରିପସନ୍ ଆପେ ଆପେ ନବୀକରଣ ହୁଏ। Google Play › ସବସ୍କ୍ରିପସନ୍‌ରେ ଯେକୌଣସି ସମୟରେ ବାତିଲ୍ କରନ୍ତୁ।
+Restore purchase	କିଣା ଫେରାଇ ଆଣନ୍ତୁ
+Thank you! There are no ads in the app.	ଧନ୍ୟବାଦ! ଆପ୍‌ରେ କୌଣସି ବିଜ୍ଞାପନ ନାହିଁ।
+Google Play could not finish the purchase. Please try again.	Google Play କିଣାକିଣି ଶେଷ କରିପାରିଲା ନାହିଁ। ଦୟାକରି ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।
+Your payment is pending. The ads go away as soon as Google Play confirms it.	ଆପଣଙ୍କ ପେମେଣ୍ଟ ବାକି ଅଛି। Google Play ନିଶ୍ଚିତ କଲା ମାତ୍ରେ ବିଜ୍ଞାପନ ଚାଲିଯିବ।
+Save {percent}% compared with paying monthly ({total} a year).	ମାସିକ ଦେୟ (ବର୍ଷକୁ {total}) ତୁଳନାରେ {percent}% ସଞ୍ଚୟ।
+About {price} a month, paid once a year.	ମାସକୁ ପ୍ରାୟ {price}, ବର୍ଷରେ ଥରେ ଦେୟ।
+Choose yearly	ବାର୍ଷିକ ବାଛନ୍ତୁ
+Ad privacy choices	ବିଜ୍ଞାପନ ଗୋପନୀୟତା ବିକଳ୍ପ
+Width	ଚଉଡ଼ା
+Length	ଲମ୍ବ
+Side	ବାହୁ
+Radius	ବ୍ୟାସାର୍ଦ୍ଧ
+Road between rows	ଧାଡ଼ି ମଝିରେ ରାସ୍ତା
+Plots side by side	ପାଖାପାଖି ପ୍ଲଟ
+Rows	ଧାଡ଼ି
+Number of sides	ବାହୁ ସଂଖ୍ୟା
+Number of points	ମୁନ ସଂଖ୍ୟା
+Angle	କୋଣ
+Rectangle	ଆୟତ
+Square	ବର୍ଗ
+Circle	ବୃତ୍ତ
+Plots	ପ୍ଲଟ
+Ellipse	ଉପବୃତ୍ତ
+Sector	ବୃତ୍ତଖଣ୍ଡ
+Polygon	ବହୁଭୁଜ
+Star	ତାରା
+Arrow	ତୀର
+Text	ଲେଖା
+Shapes	ଆକୃତି
+Draw with a finger	ଆଙ୍ଗୁଠିରେ ଆଙ୍କନ୍ତୁ
+Stop drawing	ଆଙ୍କିବା ବନ୍ଦ କରନ୍ତୁ
+Choose a shape	ଆକୃତି ବାଛନ୍ତୁ
+Metres	ମିଟର
+Feet	ଫୁଟ
+Yards (gaj)	ଗଜ
+Each plot is saved as its own field. Up to 100 plots at a time.	ପ୍ରତ୍ୟେକ ପ୍ଲଟ ଅଲଗା ଜମି ଭାବେ ସେଭ ହୁଏ। ଥରକେ 100 ପ୍ଲଟ ପର୍ଯ୍ୟନ୍ତ।
+Place on the map	ମାନଚିତ୍ରରେ ରଖନ୍ତୁ
+Words to show on the map	ମାନଚିତ୍ରରେ ଦେଖାଇବାକୁ ଶବ୍ଦ
+Turn	ବୁଲାନ୍ତୁ
+Turn left	ବାମକୁ ବୁଲାନ୍ତୁ
+Turn right	ଡାହାଣକୁ ବୁଲାନ୍ତୁ
+Change size	ମାପ ବଦଳାନ୍ତୁ
+Edit corners	କୋଣ ବଦଳାନ୍ତୁ
+Save plots	ପ୍ଲଟ ସେଭ କରନ୍ତୁ
+Ready-made shape	ପ୍ରସ୍ତୁତ ଆକୃତି
+Circle, rectangle, plots and more	ବୃତ୍ତ, ଆୟତ, ପ୍ଲଟ ଏବଂ ଅଧିକ
+Trace the edge on the map in one go	ମାନଚିତ୍ରରେ ଧାର ଥରକରେ ଆଙ୍କନ୍ତୁ
+Drag the shape to move it, or tap the map where it should go.	ଆକୃତିକୁ ଘୁଞ୍ଚାଇବାକୁ ଟାଣନ୍ତୁ, କିମ୍ବା ଯେଉଁଠି ରଖିବେ ମାନଚିତ୍ରରେ ସେଠାରେ ଟାପ୍ କରନ୍ତୁ।
+Draw around the edge with one finger. Use two fingers to zoom.	ଗୋଟିଏ ଆଙ୍ଗୁଠିରେ ଧାର ଚାରିପଟେ ଆଙ୍କନ୍ତୁ। ଜୁମ୍ ପାଇଁ ଦୁଇ ଆଙ୍ଗୁଠି ବ୍ୟବହାର କରନ୍ତୁ।
+Tap the map where the text should go.	ଲେଖା ଯେଉଁଠି ରଖିବେ ମାନଚିତ୍ରରେ ସେଠାରେ ଟାପ୍ କରନ୍ତୁ।
+Total	ମୋଟ
+Show my other fields	ମୋର ଅନ୍ୟ ଜମି ଦେଖାନ୍ତୁ
+Hide my other fields	ମୋର ଅନ୍ୟ ଜମି ଲୁଚାନ୍ତୁ

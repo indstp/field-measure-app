@@ -3,6 +3,47 @@
 All notable changes to FieldMate are listed here. Newest first.
 Versions follow MAJOR.MINOR.PATCH. Every release bumps `appVersionCode` and `appVersionName` in `app/build.gradle.kts`.
 
+## 0.10.0 — 2027-01-01
+### Added
+- Ready-made shapes, free for everyone: rectangle, square, circle, ellipse, sector, polygon, star and arrow. Type the size in metres, feet or yards, place the shape on the map, turn it, and save it like any field. Find them under New measurement › Field › Ready-made shape, or with the Shapes button while measuring.
+- Plots: type the size of one plot, how many side by side, how many rows and the road between them, and save up to 100 plots at once in their own folder.
+- Text: put words on the map. They are saved as a marker with that name.
+- Draw with a finger: trace the edge of a field or a path in one go.
+- The eye button while measuring hides your other saved fields until you finish.
+
+## 0.9.0 — 2026-12-31
+### Added
+- Scan coordinates from a photo: take or pick a photo of a paper with printed latitude and longitude, check the numbers beside the photo, and add them as corners. Find it under New measurement › Scan from a photo. It works offline, and the photo never leaves the phone.
+- Lines show their direction in degrees from north, on the map and at the top while measuring. Coordinates on a saved field or line lists the length and direction of every side.
+- Suggest a feature, in Settings, opens an email to the developer.
+- The guided tour has a clear Skip for now button, and says where to open the tour again.
+### Changed
+- My files no longer has the big ad card in the list; only the small banner at the bottom stays.
+- The app is just FieldMate, with every feature free for everyone. The only thing to pay for, if you want, is no ads; that screen now shows how much paying yearly saves.
+
+## 0.8.4 — 2026-12-30
+### Fixed
+- Corners can be tapped close together without zooming in first. A tap beside a corner, or on the red handle, now adds a corner exactly where you tapped; before, it was ignored or put a hidden second corner on top of the last one.
+- Just missing the small dot in the middle of a side now uses that dot, ready to drag, instead of adding a corner at the end that folds the field over itself. A tap just outside a side goes into that side too.
+- Shorter sides show their middle dot too.
+- While measuring, tapping a saved field's name adds the corner where you tapped, not at the middle of the name.
+### Added
+- Touch sensitivity: the hand button at the top while measuring sets how close to a corner a tap may add a new one: High, Normal or Low. FieldMate remembers it, and it is also in Settings.
+- When a tap lands right on an existing corner, the top panel says to zoom in to add a new corner that close.
+
+## 0.8.3 — 2026-12-23
+### Changed
+- My files shows one small banner at the bottom, above the tabs (hidden while selecting files). It goes away if you pay to remove ads.
+
+## 0.8.2 — 2026-12-28
+### Fixed
+- The ad at the bottom of Settings now fits inside the screen's margins; its right edge was cut off.
+- My files: when the ad card does not load, the app asks for it again a few times instead of leaving it out until you come back to the screen.
+
+## 0.8.1 — 2026-12-27
+### Changed
+- Builds for Google Play testing tracks can now show only Google's test ads, so testers never see or tap real ads. The production release keeps FieldMate's own ads exactly as before.
+
 ## 0.8.0 — 2026-12-23
 ### Added
 - Open a village map PDF and get the area of any plot: type its number, or tap it on the map. Each plot shows its area in your unit plus square metres, cents (decimals), acres and square feet, and its perimeter. If the map holds two sets of plots, such as red and blue lines, both answers show and you can pick one set. Save puts the plot in My files at its real place on the map. Open the PDF with New measurement › Open map PDF, or the Open map PDF button in My files, or share it to FieldMate from WhatsApp or Files.
@@ -18,12 +59,12 @@ Versions follow MAJOR.MINOR.PATCH. Every release bumps `appVersionCode` and `app
 
 ## 0.7.1 — 2026-12-18
 ### Changed
-- FieldMate Pro is now monthly or yearly only; the one-time lifetime option is gone.
+- Paying to remove ads is now monthly or yearly only; the one-time lifetime option is gone.
 
 ## 0.7.0 — 2026-12-18
 ### Added
 - A few quiet ads (Google AdMob): one card in My files once you have 5 or more fields, one banner at the bottom of Settings, and a full-screen ad after saving a field at most once every 15 minutes and twice a day (never in your first 3 days or first 5 saves). No ads on the map while measuring or walking, in the GPS camera, import, sharing, the tour or when the app opens. Every tool stays free.
-- FieldMate Pro removes all ads: monthly, yearly or once for life, through Google Play. Settings › Remove ads, or the Remove ads link under an ad. Restore purchase brings it back on a new phone.
+- You can pay to remove all ads: monthly, yearly or once for life, through Google Play. Settings › Remove ads, or the Remove ads link under an ad. Restore purchase brings it back on a new phone.
 - Google's consent form where the law needs it, and Settings › Ad privacy choices to change it.
 
 ## 0.6.1 — 2026-12-18

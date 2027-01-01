@@ -447,3 +447,96 @@ FieldMate can't find plot lines in this map PDF. It may be a scanned picture.	O 
 This PDF is too large	Este PDF é grande demais
 Open map PDF	Abrir PDF de mapa
 Find a plot by its number and see its area	Encontre um lote pelo número e veja a área
+You tapped a corner. To add a new corner this close, zoom in first.	Você tocou em um canto. Para adicionar outro tão perto, aproxime o mapa primeiro.
+Touch sensitivity	Sensibilidade do toque
+High	Alta
+Normal	Normal
+Low	Baixa
+Tap very close to a corner to add a new one	Toque bem perto de um canto para adicionar outro
+Tap beside a corner to add a new one	Toque ao lado de um canto para adicionar outro
+Taps near a corner pick that corner. Fewer corners added by mistake	Tocar perto de um canto seleciona esse canto. Menos cantos adicionados por engano
+Suggest a feature	Sugerir um recurso
+Tell us what would make FieldMate better. Opens your email app.	Diga o que tornaria o FieldMate melhor. Abre seu app de e-mail.
+No email app found. The address is copied:	Nenhum app de e-mail encontrado. O endereço foi copiado:
+More apps by Himora Labs	Mais apps da Himora Labs
+Skip for now	Pular por agora
+You can open this guide again from the ? button on the map, or in Settings.	Você pode abrir este guia de novo pelo botão ? no mapa ou em Configurações.
+Heading	Rumo
+Directions are in degrees clockwise from true north.	Os rumos estão em graus, no sentido horário a partir do norte verdadeiro.
+Scan from a photo	Ler de uma foto
+Read printed latitude and longitude from a paper	Lê a latitude e a longitude impressas em um papel
+Take a photo of the paper, or pick one. Latitude and longitude must be printed, not handwritten. The photo is read on this phone and is not uploaded.	Tire uma foto do papel ou escolha uma. A latitude e a longitude devem estar impressas, não escritas à mão. A foto é lida neste telefone e não é enviada.
+Reading the photo…	Lendo a foto…
+No coordinates found in this photo. Try again from closer, in good light, with the paper flat.	Nenhuma coordenada encontrada nesta foto. Tente de novo mais perto, com boa luz e o papel plano.
+Check every number against the paper before you add them.	Confira cada número com o papel antes de adicionar.
+Swap latitude and longitude	Trocar latitude e longitude
+This point is far from the others. Check its numbers.	Este ponto está longe dos outros. Confira os números.
+Try another photo	Tentar outra foto
+Could not open this photo	Não foi possível abrir esta foto
+A marker uses only the first row.	Um marcador usa apenas a primeira linha.
+A number here has fewer digits than the others. Check it.	Um número aqui tem menos dígitos que os outros. Confira.
+Ad	Anúncio
+Remove ads	Remover anúncios
+Ads are removed	Anúncios removidos
+Everything in FieldMate is free for everyone. This payment only removes the ads and supports the app's development.	Tudo no FieldMate é grátis para todos. Este pagamento só remove os anúncios e apoia o desenvolvimento do app.
+Every feature is free for everyone. Pay only if you want no ads.	Todos os recursos são grátis para todos. Pague só se não quiser anúncios.
+No ads anywhere in the app	Sem anúncios em nenhuma parte do app
+Works offline once bought	Funciona sem internet depois da compra
+Comes back on a new phone with the same Google account	Volta em um telefone novo com a mesma conta do Google
+Loading prices from Google Play…	Carregando preços do Google Play…
+per month	por mês
+per year	por ano
+Subscriptions renew automatically. Cancel any time in Google Play › Subscriptions.	As assinaturas são renovadas automaticamente. Cancele quando quiser em Google Play › Assinaturas.
+Restore purchase	Restaurar compra
+Thank you! There are no ads in the app.	Obrigado! Não há anúncios no app.
+Google Play could not finish the purchase. Please try again.	O Google Play não conseguiu concluir a compra. Tente de novo.
+Your payment is pending. The ads go away as soon as Google Play confirms it.	Seu pagamento está pendente. Os anúncios somem assim que o Google Play confirmar.
+Save {percent}% compared with paying monthly ({total} a year).	Economize {percent}% em relação a pagar por mês ({total} por ano).
+About {price} a month, paid once a year.	Cerca de {price} por mês, com um pagamento por ano.
+Choose yearly	Escolher anual
+Ad privacy choices	Opções de privacidade de anúncios
+Width	Largura
+Length	Comprimento
+Side	Lado
+Radius	Raio
+Road between rows	Rua entre fileiras
+Plots side by side	Lotes lado a lado
+Rows	Fileiras
+Number of sides	Número de lados
+Number of points	Número de pontas
+Angle	Ângulo
+Rectangle	Retângulo
+Square	Quadrado
+Circle	Círculo
+Plots	Lotes
+Ellipse	Elipse
+Sector	Setor
+Polygon	Polígono
+Star	Estrela
+Arrow	Seta
+Text	Texto
+Shapes	Formas
+Draw with a finger	Desenhar com o dedo
+Stop drawing	Parar de desenhar
+Choose a shape	Escolha uma forma
+Metres	Metros
+Feet	Pés
+Yards (gaj)	Jardas
+Each plot is saved as its own field. Up to 100 plots at a time.	Cada lote é salvo como um campo separado. Até 100 lotes por vez.
+Place on the map	Colocar no mapa
+Words to show on the map	Palavras para mostrar no mapa
+Turn	Girar
+Turn left	Girar à esquerda
+Turn right	Girar à direita
+Change size	Mudar tamanho
+Edit corners	Editar cantos
+Save plots	Salvar lotes
+Ready-made shape	Forma pronta
+Circle, rectangle, plots and more	Círculo, retângulo, lotes e mais
+Trace the edge on the map in one go	Trace a borda no mapa de uma só vez
+Drag the shape to move it, or tap the map where it should go.	Arraste a forma para movê-la ou toque no mapa onde ela deve ficar.
+Draw around the edge with one finger. Use two fingers to zoom.	Desenhe a borda com um dedo. Use dois dedos para dar zoom.
+Tap the map where the text should go.	Toque no mapa onde o texto deve ficar.
+Total	Total
+Show my other fields	Mostrar meus outros campos
+Hide my other fields	Ocultar meus outros campos

@@ -35,6 +35,8 @@ import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material.icons.filled.Navigation
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
@@ -110,6 +112,9 @@ fun MapControls(
     onZoomOut: () -> Unit,
     modifier: Modifier = Modifier,
     onGpsCamera: (() -> Unit)? = null,
+    /** Shows or hides the other saved fields while measuring; null leaves the button out. */
+    onHideOthers: (() -> Unit)? = null,
+    othersHidden: Boolean = false,
 ) {
     val cam by camera
     val turned = cam.tilt > 1f || (cam.bearing % 360f).let { it > 1f && it < 359f }
@@ -144,6 +149,15 @@ fun MapControls(
             }
             if (onFitAll != null) {
                 IconButton(onClick = onFitAll) { Icon(Icons.Filled.CropFree, contentDescription = tr("Show all my fields")) }
+            }
+            if (onHideOthers != null) {
+                IconButton(onClick = onHideOthers) {
+                    Icon(
+                        if (othersHidden) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
+                        contentDescription = if (othersHidden) tr("Show my other fields") else tr("Hide my other fields"),
+                        tint = if (othersHidden) Color(0xFFC62828) else androidx.compose.material3.LocalContentColor.current,
+                    )
+                }
             }
         }
         if (onGpsCamera != null) {

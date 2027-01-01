@@ -10,6 +10,9 @@ Current version: see `appVersionName` in `app/build.gradle.kts` and [CHANGELOG.m
 - **Beautiful map**: opens on Google Hybrid at your location, 3D tilt and rotate, compass, scale bar, and search for places or coordinates.
 - **Guided tour and measuring lesson**: a step-by-step guide inside the app that lights up each button and explains it, plus a hands-on lesson for measuring a field. Open them any time from the **?** button on the map or Settings.
 - **Measure** area, perimeter and distance by tapping corners, walking the boundary with GPS, or typing coordinates. Drop single markers too.
+- **Ready-made shapes**: type the size of a rectangle, circle or a whole grid of plots, place it on the map and turn it. Or draw the edge with a finger.
+- **Scan coordinates from a photo**: reads printed latitude and longitude from a paper on the phone itself (free, offline), and lets you check every number before adding the corners.
+- **Line headings**: the direction of each part of a line, in degrees from true north.
 - **Edit** with instant corner dragging, midpoint dots to add corners, side lengths, a coordinates list, move, duplicate, merge, split and trim tools.
 - **Coordinates** of any corner or any spot on the map, in decimal, degrees-minutes-seconds and UTM.
 - **Placemarks**: number every corner or drop named placemarks anywhere, and export them with the field.
@@ -45,6 +48,7 @@ Both are also in **Settings › Help**, and you can open them as often as you li
    - **Drag** any corner dot to the exact spot (a zoomed view helps).
    - Drag a **small dot between two corners** to add a corner there.
    - **Undo** / **Redo** take back or repeat a change.
+   - Corners close together? The **hand** button at the top sets the touch sensitivity: High, Normal or Low.
    - Tap a corner and press the **minus** button to delete it; the **bin** clears all corners.
    - The **⋮** menu has the coordinates list, move whole shape, merge with another field and trim overlaps.
 5. Tap **Save** and give the field a name.

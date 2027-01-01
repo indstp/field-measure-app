@@ -50,12 +50,16 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material.icons.filled.CropFree
 import androidx.compose.material.icons.filled.DeleteSweep
+import androidx.compose.material.icons.filled.DocumentScanner
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.FileOpen
+import androidx.compose.material.icons.filled.Gesture
 import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.MyLocation
@@ -98,10 +102,12 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.filled.School
@@ -127,7 +133,10 @@ import com.fieldmate.app.FieldMateApp
 import com.fieldmate.app.data.FolderEntity
 import com.fieldmate.app.data.ShapeType
 import com.fieldmate.app.data.Tags
+import com.fieldmate.app.geo.CoordFormat
+import com.fieldmate.app.geo.Geo
 import com.fieldmate.app.geo.LatLng
+import com.fieldmate.app.geo.ReadyShape
 import com.fieldmate.app.geo.Units
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -137,7 +146,15 @@ private fun hasLocationPermission(context: Context) =
     ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
         ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
 
-private enum class StartMethod { TAP, GPS, COORDINATES }
+private enum class StartMethod { TAP, GPS, COORDINATES, SCAN, DRAW, SHAPE }
+
+/** "  ·  Heading 2→3: 45.3° NE" for the part of a line that ends at the picked point, or its last part. */
+private fun headingText(points: List<LatLng>, picked: Int): String {
+    if (points.size < 2) return ""
+    val to = if (picked in points.indices) picked.coerceAtLeast(1) else points.size - 1
+    val which = if (points.size > 2) " $to→${to + 1}:" else ""
+    return "   ·   " + tr("Heading") + which + " " + CoordFormat.heading(Geo.bearing(points[to - 1], points[to]))
+}
 
 @Composable
 fun MapScreen(shapeId: Long?) {
@@ -210,6 +227,12 @@ fun MapScreen(shapeId: Long?) {
     var showCreate by remember { mutableStateOf(false) }
     var methodFor by remember { mutableStateOf<ShapeType?>(null) }
     var showCoords by remember { mutableStateOf(false) }
+    // Saved, so the scan is still open if the phone turned while the camera app was in front.
+    var showScan by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    var showShapes by remember { mutableStateOf(false) }
+    // The shape whose size is being typed.
+    var sizing by remember { mutableStateOf<ReadyShape?>(null) }
+    var shapeUnit by remember { mutableStateOf(shapeUnitFor(settings.distanceUnit)) }
     var confirmDiscard by remember { mutableStateOf(false) }
     var shareId by remember { mutableStateOf<Long?>(null) }
     var showCoordsList by remember { mutableStateOf(false) }
@@ -280,9 +303,18 @@ fun MapScreen(shapeId: Long?) {
     val magSide = remember { mutableStateOf<Boolean?>(null) }
     remember(holder) { holder.onCamera = { camera.value = it }; holder.onMagnifier = { magSide.value = it }; true }
     var showSearch by remember { mutableStateOf(false) }
+    // Set when a tap picks a corner: a new corner that close needs a closer zoom. Cleared by any change.
+    var closeTap by remember(state.points, state.editing) { mutableStateOf<CloseTap?>(null) }
+    val showCloseTap by remember(state.points, state.editing) {
+        derivedStateOf { closeTap?.let { it.zoom < 20f && camera.value.zoom < it.zoom + 0.5f } == true }
+    }
+    val onCloseTap by rememberUpdatedState { again: Boolean -> closeTap = CloseTap(camera.value.zoom, again) }
     val editListener = remember(vm) {
         object : EditListener {
-            override fun onSelect(index: Int) = vm.selectVertex(index)
+            override fun onSelect(index: Int) {
+                onCloseTap(vm.state.value.selectedVertex == index)
+                vm.selectVertex(index)
+            }
             override fun onDragStart() = vm.beginDrag()
             override fun onDrag(index: Int, p: LatLng) = vm.dragVertex(index, p)
             override fun onInsert(index: Int, p: LatLng) = vm.insertVertex(index, p)
@@ -329,7 +361,12 @@ fun MapScreen(shapeId: Long?) {
         true
     }
     LaunchedEffect(settings.mapLayer) { holder.setLayer(settings.mapLayer) }
-    LaunchedEffect(state.fitRequest) { if (state.fitRequest > 0 && !holder.cameraLocked()) holder.fitTo(state.fitPoints) }
+    LaunchedEffect(state.fitRequest) {
+        if (state.fitRequest > 0 && !holder.cameraLocked()) {
+            // A shape being placed needs room below it for its panel.
+            if (state.draft != null) holder.fitAbove(state.fitPoints) else holder.fitTo(state.fitPoints)
+        }
+    }
     LaunchedEffect(state.message) {
         state.message?.let {
             Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
@@ -341,9 +378,14 @@ fun MapScreen(shapeId: Long?) {
         GpsRecorder(context) { p, acc -> vm.onGpsFix(p, acc) }
     }
 
-    BackHandler(enabled = state.editing) {
-        if (state.points.isEmpty()) vm.cancelEdit() else confirmDiscard = true
+    val leaveEditing = {
+        when {
+            state.draft != null -> vm.cancelDraft()
+            state.points.isEmpty() -> vm.cancelEdit()
+            else -> confirmDiscard = true
+        }
     }
+    BackHandler(enabled = state.editing) { if (state.drawing) vm.toggleDraw() else leaveEditing() }
     BackHandler(enabled = !state.editing && state.selectedShapeId != null) { vm.selectShape(null) }
     // Back leaves a tool (placemarks, split) before anything else.
     BackHandler(enabled = state.tool == MapTool.PLACEMARKS) { vm.finishPlacemarks() }
@@ -362,15 +404,21 @@ fun MapScreen(shapeId: Long?) {
                         state.tool == MapTool.SPLIT -> vm.addSplitPoint(p)
                         state.tool == MapTool.PLACEMARKS -> if (state.placemarkAddByTap) vm.addPlacemark(p)
                         state.tool == MapTool.MOVE -> Unit
+                        state.draft != null -> vm.moveDraft(p)
+                        state.drawing -> Unit
                         state.editing -> vm.addPoint(p)
                         else -> { vm.inspect(null); vm.selectShape(id) }
                     }
                 }
-                holder.onLongPress = { p -> vm.inspect(p) }
+                holder.onLongPress = { p -> if (state.draft == null) vm.inspect(p) }
+                holder.onDraftMoved = vm::moveDraft
+                holder.drawMode = state.drawing
+                holder.onDrawn = vm::finishDraw
                 holder.onPlacemarkTap = { id -> editingPm = placemarks.firstOrNull { it.id == id } }
                 holder.onGeoPhotoTap = { id -> viewingGeo = geoPhotos.firstOrNull { it.id == id } }
                 holder.renderGeoPhotos(if (pinsOnMap && !state.editing && state.tool == MapTool.NONE) geoPins else emptyList())
                 holder.onPlacemarkMoved = { id, p -> vm.movePlacemark(id, p) }
+                holder.tapSensitivity = settings.tapSensitivity
                 holder.moveMode = state.tool == MapTool.MOVE
                 val practicing = com.fieldmate.app.ui.tour.MeasureLesson.practice && com.fieldmate.app.ui.tour.MeasureLesson.active && state.editing
                 holder.renderPractice(
@@ -388,11 +436,22 @@ fun MapScreen(shapeId: Long?) {
                         placemarks = if (state.tool == MapTool.PLACEMARKS) placemarks else emptyList(),
                     )
                 )
+                holder.renderDraft(
+                    DraftRender(
+                        outlines = state.draft?.outlines.orEmpty(),
+                        frame = state.draft?.frame.orEmpty(),
+                        center = state.draft?.center,
+                        color = color,
+                        caption = if (state.editing) state.caption else "",
+                        captionAt = state.points.firstOrNull(),
+                    )
+                )
                 holder.editListener = editListener
                 holder.renderSaved(
                     SavedRender(
                         shapes = shapes,
                         hiddenId = if (state.editing) state.editingShape?.id else null,
+                        hideAll = state.editing && state.hideOthers,
                         selectedId = if (state.editing) null else state.selectedShapeId,
                         subtitle = { s ->
                             when (s.shapeType) {
@@ -406,7 +465,7 @@ fun MapScreen(shapeId: Long?) {
                 )
                 holder.renderEdit(
                     EditRender(
-                        active = state.editing,
+                        active = state.editing && state.draft == null,
                         points = state.points,
                         type = state.mode,
                         color = color,
@@ -422,31 +481,44 @@ fun MapScreen(shapeId: Long?) {
 
         if (state.editing) {
             EditTopBar(
-                title = state.editingShape?.name?.let { (tr("Edit") + ": $it") } ?: when (state.mode) {
+                title = state.draft?.let { tr(it.kind.label) } ?: state.editingShape?.name?.let { (tr("Edit") + ": $it") } ?: when (state.mode) {
                     ShapeType.AREA -> tr("New field")
                     ShapeType.DISTANCE -> tr("New distance")
-                    ShapeType.POINT -> tr("New marker")
+                    ShapeType.POINT -> if (state.caption.isEmpty()) tr("New marker") else tr("Text") + ": " + state.caption
                 },
-                readout = when (state.mode) {
+                readout = if (state.draft?.kind == ReadyShape.PLOTS) {
+                    val plots = state.draft!!.outlines
+                    "${plots.size} × ${areaText(Geo.area(plots.first()))}   ·   " + tr("Total") + " ${areaText(state.area)}"
+                } else when (state.mode) {
                     ShapeType.AREA -> (tr("Area") + " ${areaText(state.area)}   ·   Perimeter ${lengthText(state.length)}")
-                    ShapeType.DISTANCE -> (tr("Distance") + " ${lengthText(state.length)}")
+                    ShapeType.DISTANCE -> (tr("Distance") + " ${lengthText(state.length)}") + headingText(state.points, state.selectedVertex)
                     ShapeType.POINT -> state.points.firstOrNull()?.let { String.format(Locale.US, "%.6f, %.6f", it.lat, it.lng) } ?: ""
                 },
                 hint = when {
+                    state.draft != null -> tr("Drag the shape to move it, or tap the map where it should go.")
+                    state.drawing -> tr("Draw around the edge with one finger. Use two fingers to zoom.")
+                    state.caption.isNotEmpty() -> tr("Tap the map where the text should go.")
                     state.tool == MapTool.MOVE -> tr("Move mode: drag anywhere to move the whole shape. Choose Stop moving in the menu when done.")
+                    showCloseTap -> tr("You tapped a corner. To add a new corner this close, zoom in first.")
                     state.gpsOn -> null
                     state.points.isEmpty() && state.mode == ShapeType.POINT -> tr("Tap the map to place the marker.")
                     state.points.isEmpty() -> tr("Tap the map to add corners.")
                     state.selectedVertex >= 0 -> tr("Drag a corner, or the red handle for precise placing. Drag a small dot to add a corner.")
                     else -> null
                 },
-                hintIsAlert = state.tool == MapTool.MOVE,
+                // In red when the corner was already picked, since the tap then changed nothing.
+                hintIsAlert = state.tool == MapTool.MOVE || (showCloseTap && closeTap?.again == true),
                 cornerInfo = state.points.getOrNull(state.selectedVertex)?.let {
                     (tr("Corner") + " ${state.selectedVertex + 1}: ") + com.fieldmate.app.geo.CoordFormat.decimal(it)
                 },
                 menu = {
+                    // A marker has one spot, so there are no corners to tap apart.
+                    if (state.mode != ShapeType.POINT && state.draft == null) TapSensitivityButton(settings.tapSensitivity) { v ->
+                        closeTap = null
+                        app.settings.update { it.copy(tapSensitivity = v) }
+                    }
                     var open by remember { mutableStateOf(false) }
-                    Box {
+                    if (state.draft == null) Box {
                         IconButton(onClick = { open = true }) { Icon(Icons.Filled.MoreVert, tr("Tools")) }
                         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
                             DropdownMenuItem(text = { Text(tr("Coordinates list")) }, onClick = { open = false; showCoordsList = true })
@@ -464,7 +536,7 @@ fun MapScreen(shapeId: Long?) {
                     }
                 },
                 canSave = state.canSave,
-                onClose = { if (state.points.isEmpty()) vm.cancelEdit() else confirmDiscard = true },
+                onClose = leaveEditing,
                 onSave = { vm.setRecording(false); showSave = true },
                 modifier = Modifier.align(Alignment.TopCenter),
             )
@@ -509,6 +581,8 @@ fun MapScreen(shapeId: Long?) {
             onZoomIn = { holder.zoomIn() },
             onZoomOut = { holder.zoomOut() },
             onGpsCamera = if (!state.editing && state.tool == MapTool.NONE) ({ withLocation { showGpsCamera = true } }) else null,
+            onHideOthers = if (state.editing && shapes.any { it.id != state.editingShape?.id }) vm::toggleHideOthers else null,
+            othersHidden = state.hideOthers,
             // Tool panels sit at the bottom, so the buttons move to the top to stay clear of them.
             modifier = if (state.tool == MapTool.PLACEMARKS) Modifier.align(Alignment.TopEnd).statusBarsPadding()
             else Modifier.align(Alignment.CenterEnd),
@@ -528,7 +602,26 @@ fun MapScreen(shapeId: Long?) {
                 onStop = { vm.setRecording(false) },
                 modifier = Modifier.align(Alignment.BottomCenter),
             )
+        } else if (state.editing && state.draft != null) {
+            ShapePanel(
+                draft = state.draft!!,
+                unit = shapeUnit,
+                onTurn = vm::turnDraft,
+                onSize = { sizing = state.draft?.kind },
+                onCorners = vm::draftToCorners,
+                modifier = Modifier.align(Alignment.BottomCenter),
+            )
         } else if (state.editing) {
+            // Other ways to begin, until the first corner is there.
+            if (state.points.isEmpty() && state.mode != ShapeType.POINT && !com.fieldmate.app.ui.tour.MeasureLesson.active) {
+                StartChips(
+                    showShapes = state.mode == ShapeType.AREA && state.editingShape == null,
+                    drawing = state.drawing,
+                    onShapes = { showShapes = true },
+                    onDraw = vm::toggleDraw,
+                    modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 76.dp),
+                )
+            }
             EditToolbar(
                 canUndo = state.undo.isNotEmpty(),
                 canRedo = state.redo.isNotEmpty(),
@@ -641,7 +734,14 @@ fun MapScreen(shapeId: Long?) {
                                     )
                                 }
                             }
-                            ShapeType.DISTANCE -> Text((tr("Distance") + "  ${lengthText(selected.lengthM)}"), style = MaterialTheme.typography.bodyLarge)
+                            ShapeType.DISTANCE -> {
+                                Text((tr("Distance") + "  ${lengthText(selected.lengthM)}"), style = MaterialTheme.typography.bodyLarge)
+                                val line = remember(selected.points) { selected.latLngs }
+                                if (line.size == 2) Text(
+                                    tr("Heading") + "  " + CoordFormat.heading(Geo.bearing(line[0], line[1])),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                )
+                            }
                             ShapeType.POINT -> selected.latLngs.firstOrNull()?.let {
                                 Text(String.format(Locale.US, "%.6f, %.6f", it.lat, it.lng), style = MaterialTheme.typography.bodyLarge)
                             }
@@ -721,7 +821,8 @@ fun MapScreen(shapeId: Long?) {
             } else {
                 ExtendedFloatingActionButton(
                     onClick = { showCreate = true },
-                    icon = { Icon(Icons.Filled.Add, null) },
+                    // This kind of button hides its text from screen readers, so the icon carries the name.
+                    icon = { Icon(Icons.Filled.Add, tr("New measurement")) },
                     text = { Text(tr("New measurement")) },
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
@@ -835,6 +936,10 @@ fun MapScreen(shapeId: Long?) {
                 if (type == ShapeType.POINT) Triple(Icons.Filled.GpsFixed, tr("My current location"), tr("Use the phone's GPS position"))
                 else Triple(Icons.AutoMirrored.Filled.DirectionsWalk, tr("Walk with GPS"), tr("Record the boundary as you walk")),
                 Triple(Icons.Filled.Pin, tr("Enter coordinates"), tr("Type latitude and longitude")),
+                Triple(Icons.Filled.DocumentScanner, tr("Scan from a photo"), tr("Read printed latitude and longitude from a paper")),
+            ) + listOfNotNull(
+                Triple(Icons.Filled.Gesture, tr("Draw with a finger"), tr("Trace the edge on the map in one go")).takeIf { type != ShapeType.POINT },
+                Triple(Icons.Filled.Category, tr("Ready-made shape"), tr("Circle, rectangle, plots and more")).takeIf { type == ShapeType.AREA },
             ),
             onDismiss = { methodFor = null },
             onPick = { i ->
@@ -852,6 +957,9 @@ fun MapScreen(shapeId: Long?) {
                         else { holder.goToMyLocation(); vm.setRecording(true) }
                     }
                     StartMethod.COORDINATES -> showCoords = true
+                    StartMethod.SCAN -> showScan = true
+                    StartMethod.DRAW -> vm.toggleDraw()
+                    StartMethod.SHAPE -> showShapes = true
                 }
             },
         )
@@ -862,6 +970,31 @@ fun MapScreen(shapeId: Long?) {
             single = state.mode == ShapeType.POINT,
             onDismiss = { showCoords = false },
             onAdd = { pts -> vm.addPoints(pts); showCoords = false },
+            onScan = { showCoords = false; showScan = true },
+        )
+    }
+    if (showScan) {
+        ScanCoordinatesDialog(
+            single = state.mode == ShapeType.POINT,
+            onDismiss = { showScan = false },
+            onAdd = { pts -> vm.addPoints(pts); showScan = false },
+        )
+    }
+
+    if (showShapes) ShapePickerDialog(onDismiss = { showShapes = false }, onPick = { showShapes = false; sizing = it })
+    sizing?.let { kind ->
+        if (kind == ReadyShape.TEXT) MapTextDialog(
+            onDismiss = { sizing = null },
+            onDone = { words -> sizing = null; vm.startText(words, holder.mapCenter()) },
+        ) else ShapeSizeDialog(
+            kind = kind,
+            sizes = state.draft?.takeIf { it.kind == kind }?.sizes,
+            startUnit = shapeUnit,
+            onDismiss = { sizing = null },
+            onDone = { sizes, unit ->
+                sizing = null; shapeUnit = unit
+                if (state.draft != null) vm.resizeDraft(sizes) else vm.startDraft(kind, sizes, holder.mapCenter())
+            },
         )
     }
 
@@ -895,7 +1028,7 @@ fun MapScreen(shapeId: Long?) {
     }
     cornersOf?.let { shape ->
         CoordinatesListDialog(
-            points = shape.latLngs, editable = false, onDismiss = { cornersOf = null }, onApply = {},
+            points = shape.latLngs, editable = false, lengthText = lengthText, closed = shape.shapeType == ShapeType.AREA, onDismiss = { cornersOf = null }, onApply = {},
             onExport = if (shape.shapeType == ShapeType.POINT) null else {
                 { shareCorners = true; shareId = shape.id; cornersOf = null }
             },
@@ -939,11 +1072,27 @@ fun MapScreen(shapeId: Long?) {
         )
     }
 
+    // Saving ends any GPS walk, so the field work is done; an ad never interrupts measuring.
+    // The practice lesson never shows one.
+    val adAfterSave = {
+        if (!com.fieldmate.app.ui.tour.MeasureLesson.active && com.fieldmate.app.ui.tour.Tour.current == null) {
+            context.findActivity()?.let { activity ->
+                adScope.launch {
+                    kotlinx.coroutines.delay(1200) // let "Saved" show first
+                    com.fieldmate.app.ads.Ads.maybeShowAfterSave(activity, app.pro.isPro.value)
+                }
+            }
+        }
+    }
     if (showSave) {
         // Get a full-screen ad ready in the background in case this save may show one (rarely; see Ads).
         LaunchedEffect(Unit) { com.fieldmate.app.ads.Ads.preloadAfterSave(context, app.pro.isPro.value) }
-        SaveDialog(
-            editingName = state.editingShape?.name,
+        if (state.draft?.kind == ReadyShape.PLOTS) SavePlotsDialog(
+            count = state.draft!!.outlines.size,
+            onDismiss = { showSave = false },
+            onSave = { name, folder -> vm.savePlots(name, folder, color); showSave = false; adAfterSave() },
+        ) else SaveDialog(
+            editingName = state.editingShape?.name ?: state.caption.ifEmpty { null },
             initialFolderId = state.editingShape?.folderId,
             initialTags = state.editingShape?.tags ?: "",
             initialNotes = state.editingShape?.notes ?: "",
@@ -955,16 +1104,7 @@ fun MapScreen(shapeId: Long?) {
             onSave = { name, folderId, newFolder, tags, notes, asCopy ->
                 vm.save(name, folderId, newFolder, tags, notes, color, asCopy)
                 showSave = false
-                // Saving ends any GPS walk, so the field work is done; an ad never interrupts measuring.
-                // The practice lesson never shows one.
-                if (!com.fieldmate.app.ui.tour.MeasureLesson.active && com.fieldmate.app.ui.tour.Tour.current == null) {
-                    context.findActivity()?.let { activity ->
-                        adScope.launch {
-                            kotlinx.coroutines.delay(1200) // let "Saved" show first
-                            com.fieldmate.app.ads.Ads.maybeShowAfterSave(activity, app.pro.isPro.value)
-                        }
-                    }
-                }
+                adAfterSave()
             },
         )
     }
@@ -1017,6 +1157,41 @@ private fun EditTopBar(
         }
     }
 }
+
+/** Lets the user choose, while measuring, how close to a corner a tap may add a new one. */
+@Composable
+private fun TapSensitivityButton(current: TapSensitivity, onPick: (TapSensitivity) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { open = true }) { Icon(Icons.Filled.TouchApp, tr("Touch sensitivity")) }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            Text(
+                tr("Touch sensitivity"),
+                style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            )
+            TapSensitivity.entries.forEach { s ->
+                DropdownMenuItem(
+                    text = {
+                        Column(Modifier.padding(vertical = 4.dp)) {
+                            Text(tr(s.label))
+                            Text(
+                                tr(s.detail),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    },
+                    trailingIcon = { if (s == current) Icon(Icons.Filled.Check, tr("Selected")) },
+                    onClick = { open = false; onPick(s) },
+                )
+            }
+        }
+    }
+}
+
+/** A tap that picked a corner at map zoom [zoom]; [again] when that corner was already picked. */
+private data class CloseTap(val zoom: Float, val again: Boolean)
 
 @Composable
 private fun EditToolbar(
@@ -1160,7 +1335,7 @@ private fun PickDialog(
 }
 
 @Composable
-private fun CoordinatesDialog(single: Boolean, onDismiss: () -> Unit, onAdd: (List<LatLng>) -> Unit) {
+private fun CoordinatesDialog(single: Boolean, onDismiss: () -> Unit, onAdd: (List<LatLng>) -> Unit, onScan: () -> Unit) {
     var text by remember { mutableStateOf("") }
     val parsed = remember(text) { MapViewModel.parseCoordinates(text) }
     AlertDialog(
@@ -1180,6 +1355,9 @@ private fun CoordinatesDialog(single: Boolean, onDismiss: () -> Unit, onAdd: (Li
                     label = { Text(tr("Coordinates")) },
                 )
                 Text("${parsed.size} valid point(s)", style = MaterialTheme.typography.labelMedium)
+                TextButton(onClick = onScan) {
+                    Icon(Icons.Filled.DocumentScanner, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(tr("Scan from a photo"))
+                }
             }
         },
         confirmButton = { TextButton(onClick = { onAdd(parsed) }, enabled = parsed.isNotEmpty()) { Text(tr("Add")) } },

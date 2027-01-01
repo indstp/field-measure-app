@@ -11,6 +11,9 @@ import com.fieldmate.app.data.ShapeEntity
 import com.fieldmate.app.data.ShapeType
 import com.fieldmate.app.geo.Geo
 import com.fieldmate.app.geo.LatLng
+import com.fieldmate.app.geo.ReadyShape
+import com.fieldmate.app.geo.ShapeDraft
+import com.fieldmate.app.geo.SizeField
 import com.fieldmate.app.formats.ExportFormat
 import com.fieldmate.app.formats.FileTransfer
 import com.fieldmate.app.formats.PlacemarkOptions
@@ -64,21 +67,35 @@ data class MapState(
     val placemarkAddByTap: Boolean = true,
     /** A spot whose coordinates are being shown. */
     val inspect: LatLng? = null,
+    /** A ready-made shape being placed; it stays apart from [points] until it is saved or its corners are edited. */
+    val draft: ShapeDraft? = null,
+    /** Words being placed on the map: a marker whose name they become. */
+    val caption: String = "",
+    /** True while other saved fields are hidden, until this measurement ends. */
+    val hideOthers: Boolean = false,
 ) {
-    val area: Double get() = if (mode == ShapeType.AREA) Geo.area(points) else 0.0
-    val length: Double get() = when (mode) {
+    /** What saving would store as one shape. */
+    val outline: List<LatLng> get() = draft?.frame ?: points
+    /** True while the next finger stroke draws the outline. */
+    val drawing: Boolean get() = editing && tool == MapTool.DRAW && points.isEmpty() && draft == null && !gpsOn && mode != ShapeType.POINT
+    val area: Double get() = when {
+        draft != null -> draft.outlines.sumOf { Geo.area(it) }
+        mode == ShapeType.AREA -> Geo.area(points)
+        else -> 0.0
+    }
+    val length: Double get() = if (draft != null) Geo.perimeter(draft.frame) else when (mode) {
         ShapeType.AREA -> Geo.perimeter(points)
         ShapeType.DISTANCE -> Geo.pathLength(points)
         ShapeType.POINT -> 0.0
     }
-    val canSave: Boolean get() = when (mode) {
+    val canSave: Boolean get() = draft != null || when (mode) {
         ShapeType.AREA -> points.size >= 3
         ShapeType.DISTANCE -> points.size >= 2
         ShapeType.POINT -> points.size == 1
     }
 }
 
-enum class MapTool { NONE, MOVE, SPLIT, PLACEMARKS }
+enum class MapTool { NONE, MOVE, SPLIT, PLACEMARKS, DRAW }
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class MapViewModel(private val dao: FieldDao, private val transfer: FileTransfer) : ViewModel() {
@@ -167,6 +184,71 @@ class MapViewModel(private val dao: FieldDao, private val transfer: FileTransfer
         if (pms.isNotEmpty()) dao.insertPlacemarks(pms.map { it.copy(id = 0, shapeId = id) })
         _state.update { it.copy(selectedShapeId = id, message = "Duplicated as \"${s.name} (copy)\"") }
     }
+
+    // ---------------- Ready-made shapes, words and drawing ----------------
+
+    /** Puts a ready-made shape on the map, ready to be moved and turned. */
+    fun startDraft(kind: ReadyShape, sizes: Map<SizeField, Double>, at: LatLng) = _state.update {
+        if (!it.editing) return@update it
+        val d = ShapeDraft(kind, sizes, at)
+        it.copy(draft = d, tool = MapTool.NONE, selectedVertex = -1, inspect = null, fitRequest = it.fitRequest + 1, fitPoints = d.frame)
+    }
+
+    fun resizeDraft(sizes: Map<SizeField, Double>) = _state.update {
+        val d = it.draft?.copy(sizes = sizes) ?: return@update it
+        it.copy(draft = d, fitRequest = it.fitRequest + 1, fitPoints = d.frame)
+    }
+
+    fun turnDraft(degrees: Double) = _state.update { it.copy(draft = it.draft?.copy(turn = (degrees + 360) % 360)) }
+    fun moveDraft(to: LatLng) = _state.update { it.copy(draft = it.draft?.copy(center = to)) }
+    fun cancelDraft() = _state.update { it.copy(draft = null) }
+
+    /** Turns the placed shape into ordinary corners, which can be dragged one by one. */
+    fun draftToCorners() {
+        val d = _state.value.draft ?: return
+        if (d.kind == ReadyShape.PLOTS) return
+        change(d.frame, -1)
+        _state.update { it.copy(draft = null) }
+    }
+
+    /** Saves every plot as its own field, together in a new folder. */
+    fun savePlots(namePrefix: String, folderName: String, color: Int) {
+        val d = _state.value.draft ?: return
+        viewModelScope.launch {
+            val now = System.currentTimeMillis()
+            val prefix = namePrefix.trim().ifEmpty { tr("Plot") }
+            val plots = d.outlines.mapIndexed { i, o ->
+                ShapeEntity(
+                    name = "$prefix ${i + 1}", type = ShapeType.AREA.name, points = PointCodec.encode(o), color = color,
+                    areaSqM = Geo.area(o), lengthM = Geo.perimeter(o), createdAt = now, updatedAt = now,
+                )
+            }
+            val ids = dao.insertInNewFolder(FolderEntity(name = folderName.trim().ifEmpty { tr("Plots") }), plots)
+            if (transfer.settings.settings.value.autoCornerNumbers) plots.zip(ids).forEach { (p, id) -> addCornerPlacemarks(p.copy(id = id)) }
+            _state.update {
+                MapState(fitRequest = it.fitRequest + 1, fitPoints = d.frame, message = tr("Saved") + ": ${plots.size} × ${tr("Plots")}")
+            }
+        }
+    }
+
+    /** Puts [words] on the map as a marker with that name. */
+    fun startText(words: String, at: LatLng) = _state.update {
+        MapState(editing = true, mode = ShapeType.POINT, points = listOf(at), caption = words, hideOthers = it.hideOthers, fitRequest = it.fitRequest)
+    }
+
+    fun toggleDraw() = _state.update {
+        if (!it.editing) it else it.copy(tool = if (it.tool == MapTool.DRAW) MapTool.NONE else MapTool.DRAW)
+    }
+
+    /** Uses a line drawn with the finger as the corners. */
+    fun finishDraw(path: List<LatLng>) {
+        val s = _state.value
+        if (!s.drawing || path.size < (if (s.mode == ShapeType.AREA) 3 else 2)) return
+        change(path, -1)
+        _state.update { it.copy(tool = MapTool.NONE) }
+    }
+
+    fun toggleHideOthers() = _state.update { if (it.editing) it.copy(hideOthers = !it.hideOthers) else it }
 
     // ---------------- Split ----------------
 
@@ -477,7 +559,7 @@ class MapViewModel(private val dao: FieldDao, private val transfer: FileTransfer
                 name = name.trim().ifEmpty { tr("Untitled") },
                 notes = notes.trim(),
                 type = s.mode.name,
-                points = PointCodec.encode(s.points),
+                points = PointCodec.encode(s.outline),
                 color = color,
                 folderId = targetFolder,
                 tags = tags,
@@ -493,11 +575,12 @@ class MapViewModel(private val dao: FieldDao, private val transfer: FileTransfer
             if (base != null && !asCopy) {
                 // Keep corner placemarks on their corners after editing.
                 dao.getPlacemarks(listOf(id)).filter { it.cornerIndex != null }.forEach { pm ->
-                    val p = s.points.getOrNull(pm.cornerIndex!!)
+                    val p = s.outline.getOrNull(pm.cornerIndex!!)
                     if (p != null) dao.updatePlacemark(pm.copy(lat = p.lat, lng = p.lng))
                 }
             }
-            if (transfer.settings.settings.value.autoCornerNumbers) addCornerPlacemarks(entity.copy(id = id))
+            // The many short sides of a circle are not corners worth numbering.
+            if (transfer.settings.settings.value.autoCornerNumbers && s.draft?.kind?.curved != true) addCornerPlacemarks(entity.copy(id = id))
             _state.update {
                 MapState(selectedShapeId = id, fitRequest = it.fitRequest, message = "Saved \"${entity.name}\"")
             }

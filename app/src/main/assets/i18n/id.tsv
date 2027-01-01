@@ -447,3 +447,96 @@ FieldMate can't find plot lines in this map PDF. It may be a scanned picture.	Fi
 This PDF is too large	PDF ini terlalu besar
 Open map PDF	Buka PDF peta
 Find a plot by its number and see its area	Cari petak dengan nomornya dan lihat luasnya
+You tapped a corner. To add a new corner this close, zoom in first.	Anda mengetuk sebuah sudut. Untuk menambah sudut baru sedekat ini, perbesar peta dulu.
+Touch sensitivity	Sensitivitas sentuhan
+High	Tinggi
+Normal	Normal
+Low	Rendah
+Tap very close to a corner to add a new one	Ketuk sangat dekat dengan sudut untuk menambah sudut baru
+Tap beside a corner to add a new one	Ketuk di samping sudut untuk menambah sudut baru
+Taps near a corner pick that corner. Fewer corners added by mistake	Ketukan di dekat sudut memilih sudut itu. Lebih sedikit sudut yang tertambah tanpa sengaja
+Suggest a feature	Sarankan fitur
+Tell us what would make FieldMate better. Opens your email app.	Beri tahu kami cara membuat FieldMate lebih baik. Membuka aplikasi email Anda.
+No email app found. The address is copied:	Aplikasi email tidak ditemukan. Alamat sudah disalin:
+More apps by Himora Labs	Aplikasi lain dari Himora Labs
+Skip for now	Lewati dulu
+You can open this guide again from the ? button on the map, or in Settings.	Anda bisa membuka panduan ini lagi dari tombol ? di peta atau di Pengaturan.
+Heading	Arah
+Directions are in degrees clockwise from true north.	Arah dalam derajat searah jarum jam dari utara sejati.
+Scan from a photo	Pindai dari foto
+Read printed latitude and longitude from a paper	Baca lintang dan bujur yang tercetak di kertas
+Take a photo of the paper, or pick one. Latitude and longitude must be printed, not handwritten. The photo is read on this phone and is not uploaded.	Ambil foto kertasnya atau pilih foto. Lintang dan bujur harus tercetak, bukan tulisan tangan. Foto dibaca di ponsel ini dan tidak diunggah.
+Reading the photo…	Membaca foto…
+No coordinates found in this photo. Try again from closer, in good light, with the paper flat.	Tidak ada koordinat di foto ini. Coba lagi dari lebih dekat, dengan cahaya terang dan kertas rata.
+Check every number against the paper before you add them.	Cocokkan setiap angka dengan kertas sebelum menambahkannya.
+Swap latitude and longitude	Tukar lintang dan bujur
+This point is far from the others. Check its numbers.	Titik ini jauh dari yang lain. Periksa angkanya.
+Try another photo	Coba foto lain
+Could not open this photo	Foto ini tidak bisa dibuka
+A marker uses only the first row.	Penanda hanya memakai baris pertama.
+A number here has fewer digits than the others. Check it.	Satu angka di sini punya digit lebih sedikit dari yang lain. Periksa.
+Ad	Iklan
+Remove ads	Hapus iklan
+Ads are removed	Iklan sudah dihapus
+Everything in FieldMate is free for everyone. This payment only removes the ads and supports the app's development.	Semua di FieldMate gratis untuk semua orang. Pembayaran ini hanya menghapus iklan dan mendukung pengembangan aplikasi.
+Every feature is free for everyone. Pay only if you want no ads.	Semua fitur gratis untuk semua orang. Bayar hanya jika tidak ingin iklan.
+No ads anywhere in the app	Tanpa iklan di seluruh aplikasi
+Works offline once bought	Tetap berfungsi offline setelah dibeli
+Comes back on a new phone with the same Google account	Kembali di ponsel baru dengan akun Google yang sama
+Loading prices from Google Play…	Memuat harga dari Google Play…
+per month	per bulan
+per year	per tahun
+Subscriptions renew automatically. Cancel any time in Google Play › Subscriptions.	Langganan diperpanjang otomatis. Batalkan kapan saja di Google Play › Langganan.
+Restore purchase	Pulihkan pembelian
+Thank you! There are no ads in the app.	Terima kasih! Tidak ada iklan di aplikasi.
+Google Play could not finish the purchase. Please try again.	Google Play tidak dapat menyelesaikan pembelian. Silakan coba lagi.
+Your payment is pending. The ads go away as soon as Google Play confirms it.	Pembayaran Anda tertunda. Iklan hilang begitu Google Play mengonfirmasinya.
+Save {percent}% compared with paying monthly ({total} a year).	Hemat {percent}% dibanding membayar bulanan ({total} setahun).
+About {price} a month, paid once a year.	Sekitar {price} sebulan, dibayar sekali setahun.
+Choose yearly	Pilih tahunan
+Ad privacy choices	Pilihan privasi iklan
+Width	Lebar
+Length	Panjang
+Side	Sisi
+Radius	Jari-jari
+Road between rows	Jalan antar baris
+Plots side by side	Kavling berdampingan
+Rows	Baris
+Number of sides	Jumlah sisi
+Number of points	Jumlah ujung
+Angle	Sudut
+Rectangle	Persegi panjang
+Square	Persegi
+Circle	Lingkaran
+Plots	Kavling
+Ellipse	Elips
+Sector	Juring
+Polygon	Poligon
+Star	Bintang
+Arrow	Panah
+Text	Teks
+Shapes	Bentuk
+Draw with a finger	Gambar dengan jari
+Stop drawing	Berhenti menggambar
+Choose a shape	Pilih bentuk
+Metres	Meter
+Feet	Kaki
+Yards (gaj)	Yard
+Each plot is saved as its own field. Up to 100 plots at a time.	Setiap kavling disimpan sebagai lahan tersendiri. Hingga 100 kavling sekaligus.
+Place on the map	Letakkan di peta
+Words to show on the map	Kata yang ditampilkan di peta
+Turn	Putar
+Turn left	Putar ke kiri
+Turn right	Putar ke kanan
+Change size	Ubah ukuran
+Edit corners	Edit sudut
+Save plots	Simpan kavling
+Ready-made shape	Bentuk siap pakai
+Circle, rectangle, plots and more	Lingkaran, persegi panjang, kavling, dan lainnya
+Trace the edge on the map in one go	Gambar tepinya di peta sekaligus
+Drag the shape to move it, or tap the map where it should go.	Seret bentuk untuk memindahkannya, atau ketuk peta di tempat yang diinginkan.
+Draw around the edge with one finger. Use two fingers to zoom.	Gambar mengikuti tepi dengan satu jari. Gunakan dua jari untuk zoom.
+Tap the map where the text should go.	Ketuk peta di tempat teks seharusnya berada.
+Total	Total
+Show my other fields	Tampilkan lahan saya yang lain
+Hide my other fields	Sembunyikan lahan saya yang lain

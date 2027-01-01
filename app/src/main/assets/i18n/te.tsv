@@ -447,3 +447,96 @@ FieldMate can't find plot lines in this map PDF. It may be a scanned picture.	�
 This PDF is too large	ఈ PDF చాలా పెద్దది
 Open map PDF	మ్యాప్ PDF తెరవండి
 Find a plot by its number and see its area	నంబర్‌తో ప్లాట్‌ను వెతికి దాని వైశాల్యం చూడండి
+You tapped a corner. To add a new corner this close, zoom in first.	మీరు ఒక మూలపై ట్యాప్ చేశారు. ఇంత దగ్గరగా కొత్త మూల జోడించడానికి ముందుగా జూమ్ ఇన్ చేయండి.
+Touch sensitivity	టచ్ సున్నితత్వం
+High	ఎక్కువ
+Normal	సాధారణం
+Low	తక్కువ
+Tap very close to a corner to add a new one	కొత్త మూల జోడించడానికి మూలకు చాలా దగ్గరగా ట్యాప్ చేయండి
+Tap beside a corner to add a new one	కొత్త మూల జోడించడానికి మూల పక్కన ట్యాప్ చేయండి
+Taps near a corner pick that corner. Fewer corners added by mistake	మూల దగ్గర ట్యాప్ చేస్తే ఆ మూలే ఎంచుకోబడుతుంది. పొరపాటున తక్కువ మూలలు జోడించబడతాయి
+Suggest a feature	ఫీచర్ సూచించండి
+Tell us what would make FieldMate better. Opens your email app.	FieldMate ను ఇంకా మెరుగ్గా ఎలా చేయాలో చెప్పండి. మీ ఇమెయిల్ యాప్ తెరుచుకుంటుంది.
+No email app found. The address is copied:	ఇమెయిల్ యాప్ కనబడలేదు. చిరునామా కాపీ అయింది:
+More apps by Himora Labs	Himora Labs నుండి మరిన్ని యాప్‌లు
+Skip for now	ఇప్పుడు దాటవేయి
+You can open this guide again from the ? button on the map, or in Settings.	మ్యాప్‌లోని ? బటన్ నుండి లేదా సెట్టింగ్‌లలో ఈ గైడ్‌ను మళ్లీ తెరవవచ్చు.
+Heading	దిశ
+Directions are in degrees clockwise from true north.	దిశలు నిజమైన ఉత్తరం నుండి సవ్యదిశలో డిగ్రీలలో ఉంటాయి.
+Scan from a photo	ఫోటో నుండి స్కాన్ చేయండి
+Read printed latitude and longitude from a paper	కాగితంపై ముద్రించిన అక్షాంశం, రేఖాంశం చదవండి
+Take a photo of the paper, or pick one. Latitude and longitude must be printed, not handwritten. The photo is read on this phone and is not uploaded.	కాగితం ఫోటో తీయండి లేదా ఒక ఫోటో ఎంచుకోండి. అక్షాంశం, రేఖాంశం ముద్రించి ఉండాలి, చేతిరాత కాదు. ఫోటో ఈ ఫోన్‌లోనే చదవబడుతుంది, అప్‌లోడ్ కాదు.
+Reading the photo…	ఫోటో చదువుతోంది…
+No coordinates found in this photo. Try again from closer, in good light, with the paper flat.	ఈ ఫోటోలో కోఆర్డినేట్‌లు కనబడలేదు. కాగితాన్ని సమంగా ఉంచి, మంచి వెలుతురులో, దగ్గర నుండి మళ్లీ ప్రయత్నించండి.
+Check every number against the paper before you add them.	జోడించే ముందు ప్రతి సంఖ్యను కాగితంతో సరిచూసుకోండి.
+Swap latitude and longitude	అక్షాంశం, రేఖాంశం మార్చుకోండి
+This point is far from the others. Check its numbers.	ఈ బిందువు మిగతావాటికి దూరంగా ఉంది. దీని సంఖ్యలు తనిఖీ చేయండి.
+Try another photo	మరో ఫోటో ప్రయత్నించండి
+Could not open this photo	ఈ ఫోటో తెరవలేకపోయాం
+A marker uses only the first row.	మార్కర్‌కు మొదటి వరుస మాత్రమే వాడబడుతుంది.
+A number here has fewer digits than the others. Check it.	ఇక్కడ ఒక సంఖ్యలో మిగతావాటి కంటే తక్కువ అంకెలు ఉన్నాయి. తనిఖీ చేయండి.
+Ad	ప్రకటన
+Remove ads	ప్రకటనలు తీసివేయండి
+Ads are removed	ప్రకటనలు తీసివేయబడ్డాయి
+Everything in FieldMate is free for everyone. This payment only removes the ads and supports the app's development.	FieldMate లో అన్నీ అందరికీ ఉచితం. ఈ చెల్లింపు ప్రకటనలను మాత్రమే తీసివేస్తుంది, యాప్ అభివృద్ధికి సహాయపడుతుంది.
+Every feature is free for everyone. Pay only if you want no ads.	ప్రతి ఫీచర్ అందరికీ ఉచితం. ప్రకటనలు వద్దనుకుంటేనే చెల్లించండి.
+No ads anywhere in the app	యాప్‌లో ఎక్కడా ప్రకటనలు ఉండవు
+Works offline once bought	కొన్న తర్వాత ఇంటర్నెట్ లేకుండా కూడా పనిచేస్తుంది
+Comes back on a new phone with the same Google account	అదే Google ఖాతాతో కొత్త ఫోన్‌లోనూ తిరిగి వస్తుంది
+Loading prices from Google Play…	Google Play నుండి ధరలు లోడ్ అవుతున్నాయి…
+per month	నెలకు
+per year	సంవత్సరానికి
+Subscriptions renew automatically. Cancel any time in Google Play › Subscriptions.	సబ్‌స్క్రిప్షన్ ఆటోమేటిక్‌గా రెన్యూ అవుతుంది. Google Play › సబ్‌స్క్రిప్షన్‌లలో ఎప్పుడైనా రద్దు చేయండి.
+Restore purchase	కొనుగోలును పునరుద్ధరించండి
+Thank you! There are no ads in the app.	ధన్యవాదాలు! యాప్‌లో ప్రకటనలు లేవు.
+Google Play could not finish the purchase. Please try again.	Google Play కొనుగోలును పూర్తి చేయలేకపోయింది. మళ్లీ ప్రయత్నించండి.
+Your payment is pending. The ads go away as soon as Google Play confirms it.	మీ చెల్లింపు పెండింగ్‌లో ఉంది. Google Play నిర్ధారించగానే ప్రకటనలు పోతాయి.
+Save {percent}% compared with paying monthly ({total} a year).	నెలవారీ చెల్లింపుతో (సంవత్సరానికి {total}) పోలిస్తే {percent}% ఆదా.
+About {price} a month, paid once a year.	నెలకు సుమారు {price}, సంవత్సరానికి ఒకసారి చెల్లింపు.
+Choose yearly	వార్షికం ఎంచుకోండి
+Ad privacy choices	ప్రకటన గోప్యతా ఎంపికలు
+Width	వెడల్పు
+Length	పొడవు
+Side	భుజం
+Radius	వ్యాసార్థం
+Road between rows	వరుసల మధ్య రోడ్డు
+Plots side by side	పక్కపక్కన ప్లాట్లు
+Rows	వరుసలు
+Number of sides	భుజాల సంఖ్య
+Number of points	మొనల సంఖ్య
+Angle	కోణం
+Rectangle	దీర్ఘచతురస్రం
+Square	చతురస్రం
+Circle	వృత్తం
+Plots	ప్లాట్లు
+Ellipse	దీర్ఘవృత్తం
+Sector	వృత్తఖండం
+Polygon	బహుభుజి
+Star	నక్షత్రం
+Arrow	బాణం
+Text	టెక్స్ట్
+Shapes	ఆకారాలు
+Draw with a finger	వేలితో గీయండి
+Stop drawing	గీయడం ఆపండి
+Choose a shape	ఆకారాన్ని ఎంచుకోండి
+Metres	మీటర్లు
+Feet	అడుగులు
+Yards (gaj)	గజాలు
+Each plot is saved as its own field. Up to 100 plots at a time.	ప్రతి ప్లాట్ విడి పొలంగా సేవ్ అవుతుంది. ఒకేసారి 100 ప్లాట్ల వరకు.
+Place on the map	మ్యాప్‌పై ఉంచండి
+Words to show on the map	మ్యాప్‌పై చూపే పదాలు
+Turn	తిప్పండి
+Turn left	ఎడమకు తిప్పండి
+Turn right	కుడికి తిప్పండి
+Change size	కొలత మార్చండి
+Edit corners	మూలలను మార్చండి
+Save plots	ప్లాట్లను సేవ్ చేయండి
+Ready-made shape	సిద్ధంగా ఉన్న ఆకారం
+Circle, rectangle, plots and more	వృత్తం, దీర్ఘచతురస్రం, ప్లాట్లు, మరిన్ని
+Trace the edge on the map in one go	మ్యాప్‌పై అంచును ఒకేసారి గీయండి
+Drag the shape to move it, or tap the map where it should go.	ఆకారాన్ని జరపడానికి లాగండి, లేదా అది ఉండాల్సిన చోట మ్యాప్‌పై ట్యాప్ చేయండి.
+Draw around the edge with one finger. Use two fingers to zoom.	ఒక వేలితో అంచు చుట్టూ గీయండి. జూమ్ కోసం రెండు వేళ్లు వాడండి.
+Tap the map where the text should go.	టెక్స్ట్ ఉండాల్సిన చోట మ్యాప్‌పై ట్యాప్ చేయండి.
+Total	మొత్తం
+Show my other fields	నా ఇతర పొలాలను చూపించు
+Hide my other fields	నా ఇతర పొలాలను దాచు

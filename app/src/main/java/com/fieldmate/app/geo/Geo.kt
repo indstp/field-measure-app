@@ -10,7 +10,7 @@ data class LatLng(val lat: Double, val lng: Double)
 
 /** Measurements on the Earth's surface (spherical model, accurate enough for fields). */
 object Geo {
-    private const val EARTH_RADIUS_M = 6371008.8
+    const val EARTH_RADIUS_M = 6371008.8
 
     private fun rad(deg: Double) = Math.toRadians(deg)
 
@@ -21,6 +21,14 @@ object Geo {
         val h = sin(dLat / 2) * sin(dLat / 2) +
             cos(rad(a.lat)) * cos(rad(b.lat)) * sin(dLng / 2) * sin(dLng / 2)
         return 2 * EARTH_RADIUS_M * atan2(sqrt(h), sqrt(1 - h))
+    }
+
+    /** Direction from [a] to [b] in degrees clockwise from true north, 0 to 360. */
+    fun bearing(a: LatLng, b: LatLng): Double {
+        val dLng = rad(b.lng - a.lng)
+        val y = sin(dLng) * cos(rad(b.lat))
+        val x = cos(rad(a.lat)) * sin(rad(b.lat)) - sin(rad(a.lat)) * cos(rad(b.lat)) * cos(dLng)
+        return (Math.toDegrees(atan2(y, x)) + 360) % 360
     }
 
     /** Length of an open path, in metres. */

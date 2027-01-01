@@ -1,9 +1,16 @@
 name: UI screenshots
 
-# Runs the app on an Android emulator and saves screenshots of every practice-field lesson step.
+# Runs the app on an Android emulator and saves screenshots: of every practice-field lesson step, or of the
+# newer features (coordinate scan, line heading, tour, Settings), depending on the script picked.
 # It only runs when started by hand from the Actions tab, so it never sends failure emails on its own.
 on:
   workflow_dispatch:
+    inputs:
+      script:
+        description: "What to check"
+        type: choice
+        options: [ui-screens, ui-features, ui-shapes]
+        default: ui-screens
 
 jobs:
   screens:
@@ -22,7 +29,7 @@ jobs:
       - name: Build the APK
         env:
           MAPS_API_KEY: ${{ secrets.MAPS_API_KEY }}
-        run: ./gradlew --no-daemon assembleDebug
+        run: ./gradlew --no-daemon assembleDebug assembleDebugAndroidTest
 
       - name: Enable KVM
         run: |
@@ -39,7 +46,7 @@ jobs:
           profile: pixel_6
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: bash .github/scripts/ui-screens.sh
+          script: bash .github/scripts/${{ inputs.script }}.sh
 
       - name: Upload screenshots
         if: always()

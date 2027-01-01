@@ -447,3 +447,96 @@ FieldMate can't find plot lines in this map PDF. It may be a scanned picture.	Fi
 This PDF is too large	PDF này quá lớn
 Open map PDF	Mở bản đồ PDF
 Find a plot by its number and see its area	Tìm thửa theo số và xem diện tích
+You tapped a corner. To add a new corner this close, zoom in first.	Bạn đã chạm vào một góc. Để thêm góc mới gần như vậy, hãy phóng to trước.
+Touch sensitivity	Độ nhạy cảm ứng
+High	Cao
+Normal	Bình thường
+Low	Thấp
+Tap very close to a corner to add a new one	Chạm rất gần một góc để thêm góc mới
+Tap beside a corner to add a new one	Chạm bên cạnh một góc để thêm góc mới
+Taps near a corner pick that corner. Fewer corners added by mistake	Chạm gần một góc sẽ chọn góc đó. Ít góc bị thêm nhầm hơn
+Suggest a feature	Đề xuất tính năng
+Tell us what would make FieldMate better. Opens your email app.	Cho chúng tôi biết cách làm FieldMate tốt hơn. Mở ứng dụng email của bạn.
+No email app found. The address is copied:	Không tìm thấy ứng dụng email. Đã sao chép địa chỉ:
+More apps by Himora Labs	Ứng dụng khác của Himora Labs
+Skip for now	Bỏ qua lúc này
+You can open this guide again from the ? button on the map, or in Settings.	Bạn có thể mở lại hướng dẫn này từ nút ? trên bản đồ hoặc trong Cài đặt.
+Heading	Hướng
+Directions are in degrees clockwise from true north.	Hướng tính bằng độ theo chiều kim đồng hồ từ hướng bắc thực.
+Scan from a photo	Quét từ ảnh
+Read printed latitude and longitude from a paper	Đọc vĩ độ và kinh độ in trên giấy
+Take a photo of the paper, or pick one. Latitude and longitude must be printed, not handwritten. The photo is read on this phone and is not uploaded.	Chụp ảnh tờ giấy hoặc chọn một ảnh. Vĩ độ và kinh độ phải được in, không viết tay. Ảnh được đọc ngay trên điện thoại này và không được tải lên.
+Reading the photo…	Đang đọc ảnh…
+No coordinates found in this photo. Try again from closer, in good light, with the paper flat.	Không tìm thấy tọa độ trong ảnh này. Hãy thử lại gần hơn, đủ sáng và để giấy phẳng.
+Check every number against the paper before you add them.	Hãy đối chiếu từng số với tờ giấy trước khi thêm.
+Swap latitude and longitude	Đổi chỗ vĩ độ và kinh độ
+This point is far from the others. Check its numbers.	Điểm này ở xa các điểm khác. Hãy kiểm tra các số.
+Try another photo	Thử ảnh khác
+Could not open this photo	Không mở được ảnh này
+A marker uses only the first row.	Điểm đánh dấu chỉ dùng hàng đầu tiên.
+A number here has fewer digits than the others. Check it.	Một số ở đây có ít chữ số hơn các số khác. Hãy kiểm tra.
+Ad	Quảng cáo
+Remove ads	Xóa quảng cáo
+Ads are removed	Đã xóa quảng cáo
+Everything in FieldMate is free for everyone. This payment only removes the ads and supports the app's development.	Mọi thứ trong FieldMate đều miễn phí cho tất cả mọi người. Khoản thanh toán này chỉ xóa quảng cáo và hỗ trợ phát triển ứng dụng.
+Every feature is free for everyone. Pay only if you want no ads.	Mọi tính năng đều miễn phí cho tất cả. Chỉ trả tiền nếu bạn không muốn quảng cáo.
+No ads anywhere in the app	Không có quảng cáo ở bất kỳ đâu trong ứng dụng
+Works offline once bought	Vẫn dùng được khi không có mạng sau khi mua
+Comes back on a new phone with the same Google account	Có lại trên điện thoại mới với cùng tài khoản Google
+Loading prices from Google Play…	Đang tải giá từ Google Play…
+per month	mỗi tháng
+per year	mỗi năm
+Subscriptions renew automatically. Cancel any time in Google Play › Subscriptions.	Gói đăng ký tự động gia hạn. Hủy bất cứ lúc nào trong Google Play › Gói đăng ký.
+Restore purchase	Khôi phục giao dịch mua
+Thank you! There are no ads in the app.	Cảm ơn bạn! Ứng dụng không có quảng cáo.
+Google Play could not finish the purchase. Please try again.	Google Play không thể hoàn tất giao dịch mua. Vui lòng thử lại.
+Your payment is pending. The ads go away as soon as Google Play confirms it.	Khoản thanh toán đang chờ xử lý. Quảng cáo sẽ biến mất ngay khi Google Play xác nhận.
+Save {percent}% compared with paying monthly ({total} a year).	Tiết kiệm {percent}% so với trả hằng tháng ({total} mỗi năm).
+About {price} a month, paid once a year.	Khoảng {price} mỗi tháng, trả một lần mỗi năm.
+Choose yearly	Chọn gói năm
+Ad privacy choices	Lựa chọn quyền riêng tư quảng cáo
+Width	Chiều rộng
+Length	Chiều dài
+Side	Cạnh
+Radius	Bán kính
+Road between rows	Đường giữa các hàng
+Plots side by side	Số lô cạnh nhau
+Rows	Hàng
+Number of sides	Số cạnh
+Number of points	Số đỉnh nhọn
+Angle	Góc
+Rectangle	Hình chữ nhật
+Square	Hình vuông
+Circle	Hình tròn
+Plots	Các lô
+Ellipse	Hình elip
+Sector	Hình quạt
+Polygon	Đa giác
+Star	Ngôi sao
+Arrow	Mũi tên
+Text	Chữ
+Shapes	Hình dạng
+Draw with a finger	Vẽ bằng ngón tay
+Stop drawing	Dừng vẽ
+Choose a shape	Chọn hình
+Metres	Mét
+Feet	Feet
+Yards (gaj)	Yard
+Each plot is saved as its own field. Up to 100 plots at a time.	Mỗi lô được lưu thành một thửa riêng. Tối đa 100 lô mỗi lần.
+Place on the map	Đặt lên bản đồ
+Words to show on the map	Chữ hiển thị trên bản đồ
+Turn	Xoay
+Turn left	Xoay trái
+Turn right	Xoay phải
+Change size	Đổi kích thước
+Edit corners	Sửa các góc
+Save plots	Lưu các lô
+Ready-made shape	Hình có sẵn
+Circle, rectangle, plots and more	Hình tròn, hình chữ nhật, lô đất và nhiều hơn nữa
+Trace the edge on the map in one go	Vẽ đường biên trên bản đồ trong một lần
+Drag the shape to move it, or tap the map where it should go.	Kéo hình để di chuyển, hoặc chạm vào bản đồ ở nơi muốn đặt.
+Draw around the edge with one finger. Use two fingers to zoom.	Vẽ quanh đường biên bằng một ngón tay. Dùng hai ngón tay để thu phóng.
+Tap the map where the text should go.	Chạm vào bản đồ ở nơi muốn đặt chữ.
+Total	Tổng
+Show my other fields	Hiện các thửa khác của tôi
+Hide my other fields	Ẩn các thửa khác của tôi

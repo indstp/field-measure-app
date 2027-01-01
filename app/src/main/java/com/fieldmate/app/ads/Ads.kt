@@ -23,7 +23,7 @@ import java.util.concurrent.atomic.AtomicBoolean
  * Ads in FieldMate, kept few and out of the way. The rules:
  * - Never on the map while measuring or walking, in the GPS camera, import, sharing, or the tour.
  * - Never when the app opens, and no feature is ever locked behind an ad.
- * - Only three places: one card in My files (5+ fields), one banner at the bottom of Settings,
+ * - Only three places: one banner at the bottom of My files, one at the bottom of Settings,
  *   and now and then a full-screen ad after saving a field (see [maybeShowAfterSave]).
  * - FieldMate Pro removes all of them, and the ads SDK is then never started.
  * - Ads load only after Google's consent form allows it (shown in the EU, UK and other regions that need it).
@@ -42,12 +42,11 @@ object Ads {
     private var interstitial: InterstitialAd? = null
     private var loadingInterstitial = false
 
-    val nativeId: String get() = BuildConfig.ADMOB_NATIVE_ID
     val bannerId: String get() = BuildConfig.ADMOB_BANNER_ID
     private val interstitialId: String get() = BuildConfig.ADMOB_INTERSTITIAL_ID
 
     /** The Play build has no ads until real ad unit IDs are set at build time. */
-    private val configured: Boolean get() = nativeId.isNotBlank() || bannerId.isNotBlank() || interstitialId.isNotBlank()
+    private val configured: Boolean get() = bannerId.isNotBlank() || interstitialId.isNotBlank()
 
     /**
      * Asks for consent where needed, then starts the ads SDK. Call once the first-run screens are done.

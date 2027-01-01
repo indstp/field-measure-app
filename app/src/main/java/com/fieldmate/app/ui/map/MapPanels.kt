@@ -75,6 +75,7 @@ import com.fieldmate.app.data.PlacemarkEntity
 import com.fieldmate.app.data.ShapeEntity
 import com.fieldmate.app.data.ShapeType
 import com.fieldmate.app.geo.CoordFormat
+import com.fieldmate.app.geo.Geo
 import com.fieldmate.app.geo.LatLng
 import java.util.Locale
 
@@ -140,6 +141,10 @@ fun CoordinatesListDialog(
     onApply: (List<LatLng>) -> Unit,
     /** Read-only mode: opens export with a numbered placemark on each corner. */
     onExport: (() -> Unit)? = null,
+    /** Read-only mode: how to write the length of each side. */
+    lengthText: (Double) -> String = { "" },
+    /** True when the last corner joins the first one. */
+    closed: Boolean = false,
 ) {
     val context = LocalContext.current
     val rows = remember { mutableStateListOf<Pair<String, String>>().apply {
@@ -190,9 +195,23 @@ fun CoordinatesListDialog(
                         } else {
                             Text("${i + 1}.  $lat, $lng", fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall,
                                 modifier = Modifier.padding(vertical = 3.dp))
+                            // Length and direction from this corner to the next.
+                            val next = if (i + 1 < points.size) i + 1 else if (closed && points.size > 2) 0 else -1
+                            if (next >= 0) Text(
+                                "${i + 1}→${next + 1}   ${lengthText(Geo.distance(points[i], points[next]))} · ${CoordFormat.heading(Geo.bearing(points[i], points[next]))}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.padding(start = 24.dp, bottom = 3.dp),
+                            )
                         }
                     }
                 }
+                if (!editable && points.size > 1) Text(
+                    tr("Directions are in degrees clockwise from true north."),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 6.dp),
+                )
                 if (editable) {
                     Row {
                         TextButton(onClick = {

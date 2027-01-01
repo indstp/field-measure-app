@@ -1,5 +1,11 @@
 package com.fieldmate.app
 
+import android.content.ActivityNotFoundException
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.net.Uri
+import android.widget.Toast
+import com.fieldmate.app.i18n.tr
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
@@ -65,5 +71,35 @@ object RatePrompt {
                 if (task.isSuccessful && !activity.isFinishing) manager.launchReviewFlow(activity, task.result)
             }
         }
+    }
+}
+
+/** Where "Suggest a feature" emails go. Change the address here only. */
+const val SUPPORT_EMAIL = "himoralabs@proton.me"
+
+/** Opens the person's email app with a message to the developer, ready to write. Nothing is sent by FieldMate itself. */
+fun suggestFeature(context: Context) {
+    val about = "FieldMate ${BuildConfig.VERSION_NAME} · Android ${Build.VERSION.RELEASE} · ${Build.MANUFACTURER} ${Build.MODEL}"
+    val mail = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:"))
+        .putExtra(Intent.EXTRA_EMAIL, arrayOf(SUPPORT_EMAIL))
+        .putExtra(Intent.EXTRA_SUBJECT, "FieldMate suggestion")
+        .putExtra(Intent.EXTRA_TEXT, "\n\n\n$about")
+    try {
+        context.startActivity(mail)
+    } catch (e: ActivityNotFoundException) {
+        context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("email", SUPPORT_EMAIL))
+        Toast.makeText(context, tr("No email app found. The address is copied:") + " " + SUPPORT_EMAIL, Toast.LENGTH_LONG).show()
+    }
+}
+
+/** The developer's other apps, for the row in Settings. */
+object MoreApps {
+    /** Turn on once PaperPilot is public on Google Play. Until then its link opens an error page for users. */
+    const val PAPERPILOT_IS_PUBLIC = false
+    private const val PAPERPILOT = "com.indstp.pdfpocket"
+
+    fun open(context: Context) {
+        val page = Uri.parse("https://play.google.com/store/apps/details?id=$PAPERPILOT")
+        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, page)) }
     }
 }

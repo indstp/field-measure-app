@@ -30,6 +30,14 @@ object CoordFormat {
         return String.format(Locale.US, "%d%c %.0f E %.0f N", u.zone, band, u.easting, u.northing)
     }
 
+    private val COMPASS = listOf("N", "NE", "E", "SE", "S", "SW", "W", "NW")
+
+    /** A direction for reading, for example 45.3° */
+    fun degrees(bearing: Double): String = String.format(Locale.US, "%.1f°", bearing).let { if (it == "360.0°") "0.0°" else it }
+
+    /** A direction with its compass point, for example 45.3° NE */
+    fun heading(bearing: Double): String = degrees(bearing) + " " + COMPASS[Math.round(bearing / 45).toInt() % 8]
+
     fun mapsLink(p: LatLng): String = String.format(Locale.US, "https://maps.google.com/?q=%.7f,%.7f", p.lat, p.lng)
 
     fun all(p: LatLng): String = "${decimal(p)}\n${dms(p)}\nUTM ${utm(p)}\n${mapsLink(p)}"

@@ -447,3 +447,96 @@ FieldMate can't find plot lines in this map PDF. It may be a scanned picture.	Fi
 This PDF is too large	یہ PDF بہت بڑی ہے
 Open map PDF	نقشہ PDF کھولیں
 Find a plot by its number and see its area	نمبر سے پلاٹ تلاش کریں اور اس کا رقبہ دیکھیں
+You tapped a corner. To add a new corner this close, zoom in first.	آپ نے ایک کونے پر ٹیپ کیا۔ اتنے قریب نیا کونا شامل کرنے کے لیے پہلے زوم اِن کریں۔
+Touch sensitivity	ٹچ کی حساسیت
+High	زیادہ
+Normal	عام
+Low	کم
+Tap very close to a corner to add a new one	نیا کونا شامل کرنے کے لیے کسی کونے کے بالکل قریب ٹیپ کریں
+Tap beside a corner to add a new one	نیا کونا شامل کرنے کے لیے کسی کونے کے برابر میں ٹیپ کریں
+Taps near a corner pick that corner. Fewer corners added by mistake	کونے کے قریب ٹیپ کرنے سے وہی کونا منتخب ہوتا ہے۔ غلطی سے کم کونے شامل ہوتے ہیں
+Suggest a feature	فیچر تجویز کریں
+Tell us what would make FieldMate better. Opens your email app.	بتائیں کہ FieldMate کو بہتر کیسے بنایا جائے۔ آپ کی ای میل ایپ کھلے گی۔
+No email app found. The address is copied:	کوئی ای میل ایپ نہیں ملی۔ پتہ کاپی ہو گیا ہے:
+More apps by Himora Labs	Himora Labs کی مزید ایپس
+Skip for now	ابھی چھوڑیں
+You can open this guide again from the ? button on the map, or in Settings.	آپ یہ گائیڈ نقشے کے ? بٹن سے یا سیٹنگز میں دوبارہ کھول سکتے ہیں۔
+Heading	سمت
+Directions are in degrees clockwise from true north.	سمتیں حقیقی شمال سے گھڑی کی سمت میں ڈگری میں ہیں۔
+Scan from a photo	تصویر سے اسکین کریں
+Read printed latitude and longitude from a paper	کاغذ پر چھپے عرض بلد اور طول بلد پڑھیں
+Take a photo of the paper, or pick one. Latitude and longitude must be printed, not handwritten. The photo is read on this phone and is not uploaded.	کاغذ کی تصویر لیں یا کوئی تصویر منتخب کریں۔ عرض بلد اور طول بلد چھپے ہوئے ہونے چاہییں، ہاتھ سے لکھے نہیں۔ تصویر اسی فون پر پڑھی جاتی ہے اور اپ لوڈ نہیں ہوتی۔
+Reading the photo…	تصویر پڑھی جا رہی ہے…
+No coordinates found in this photo. Try again from closer, in good light, with the paper flat.	اس تصویر میں کوآرڈینیٹس نہیں ملے۔ کاغذ سیدھا رکھ کر، اچھی روشنی میں، قریب سے دوبارہ کوشش کریں۔
+Check every number against the paper before you add them.	شامل کرنے سے پہلے ہر نمبر کاغذ سے ملا لیں۔
+Swap latitude and longitude	عرض بلد اور طول بلد آپس میں بدلیں
+This point is far from the others. Check its numbers.	یہ نقطہ باقی سے دور ہے۔ اس کے نمبر چیک کریں۔
+Try another photo	دوسری تصویر آزمائیں
+Could not open this photo	یہ تصویر نہیں کھل سکی
+A marker uses only the first row.	مارکر کے لیے صرف پہلی قطار استعمال ہوتی ہے۔
+A number here has fewer digits than the others. Check it.	یہاں ایک نمبر میں باقی سے کم ہندسے ہیں۔ اسے چیک کریں۔
+Ad	اشتہار
+Remove ads	اشتہارات ہٹائیں
+Ads are removed	اشتہارات ہٹا دیے گئے ہیں
+Everything in FieldMate is free for everyone. This payment only removes the ads and supports the app's development.	FieldMate میں سب کچھ سب کے لیے مفت ہے۔ یہ ادائیگی صرف اشتہارات ہٹاتی ہے اور ایپ کی ترقی میں مدد کرتی ہے۔
+Every feature is free for everyone. Pay only if you want no ads.	ہر فیچر سب کے لیے مفت ہے۔ صرف اشتہارات نہ چاہیں تو ادائیگی کریں۔
+No ads anywhere in the app	ایپ میں کہیں بھی اشتہار نہیں
+Works offline once bought	خریدنے کے بعد انٹرنیٹ کے بغیر بھی چلتا ہے
+Comes back on a new phone with the same Google account	اسی Google اکاؤنٹ سے نئے فون پر بھی واپس مل جاتا ہے
+Loading prices from Google Play…	Google Play سے قیمتیں لوڈ ہو رہی ہیں…
+per month	فی مہینہ
+per year	فی سال
+Subscriptions renew automatically. Cancel any time in Google Play › Subscriptions.	سبسکرپشن خود بخود تجدید ہوتی ہے۔ Google Play › سبسکرپشنز میں کسی بھی وقت منسوخ کریں۔
+Restore purchase	خریداری بحال کریں
+Thank you! There are no ads in the app.	شکریہ! ایپ میں کوئی اشتہار نہیں ہے۔
+Google Play could not finish the purchase. Please try again.	Google Play خریداری مکمل نہیں کر سکا۔ براہ کرم دوبارہ کوشش کریں۔
+Your payment is pending. The ads go away as soon as Google Play confirms it.	آپ کی ادائیگی زیر التوا ہے۔ Google Play کی تصدیق ہوتے ہی اشتہارات ہٹ جائیں گے۔
+Save {percent}% compared with paying monthly ({total} a year).	ہر ماہ ادائیگی (سال کے {total}) کے مقابلے میں {percent}% بچت۔
+About {price} a month, paid once a year.	تقریباً {price} فی مہینہ، سال میں ایک بار ادائیگی۔
+Choose yearly	سالانہ منتخب کریں
+Ad privacy choices	اشتہار رازداری کے اختیارات
+Width	چوڑائی
+Length	لمبائی
+Side	ضلع
+Radius	نصف قطر
+Road between rows	قطاروں کے درمیان سڑک
+Plots side by side	ساتھ ساتھ پلاٹ
+Rows	قطاریں
+Number of sides	اضلاع کی تعداد
+Number of points	نوکوں کی تعداد
+Angle	زاویہ
+Rectangle	مستطیل
+Square	مربع
+Circle	دائرہ
+Plots	پلاٹ
+Ellipse	بیضوی
+Sector	قطاعِ دائرہ
+Polygon	کثیر الاضلاع
+Star	ستارہ
+Arrow	تیر
+Text	متن
+Shapes	شکلیں
+Draw with a finger	انگلی سے بنائیں
+Stop drawing	بنانا روکیں
+Choose a shape	شکل چنیں
+Metres	میٹر
+Feet	فٹ
+Yards (gaj)	گز
+Each plot is saved as its own field. Up to 100 plots at a time.	ہر پلاٹ الگ کھیت کے طور پر محفوظ ہوتا ہے۔ ایک بار میں 100 پلاٹ تک۔
+Place on the map	نقشے پر رکھیں
+Words to show on the map	نقشے پر دکھانے کے الفاظ
+Turn	گھمائیں
+Turn left	بائیں گھمائیں
+Turn right	دائیں گھمائیں
+Change size	سائز بدلیں
+Edit corners	کونے بدلیں
+Save plots	پلاٹ محفوظ کریں
+Ready-made shape	تیار شکل
+Circle, rectangle, plots and more	دائرہ، مستطیل، پلاٹ اور مزید
+Trace the edge on the map in one go	نقشے پر کنارہ ایک ہی بار میں بنائیں
+Drag the shape to move it, or tap the map where it should go.	شکل ہلانے کے لیے اسے کھینچیں، یا نقشے پر وہاں ٹیپ کریں جہاں اسے رکھنا ہے۔
+Draw around the edge with one finger. Use two fingers to zoom.	ایک انگلی سے کنارے کے گرد بنائیں۔ زوم کے لیے دو انگلیاں استعمال کریں۔
+Tap the map where the text should go.	نقشے پر وہاں ٹیپ کریں جہاں متن رکھنا ہے۔
+Total	کل
+Show my other fields	میرے دوسرے کھیت دکھائیں
+Hide my other fields	میرے دوسرے کھیت چھپائیں

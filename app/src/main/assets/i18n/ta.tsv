@@ -447,3 +447,96 @@ FieldMate can't find plot lines in this map PDF. It may be a scanned picture.	�
 This PDF is too large	இந்த PDF மிகப் பெரியது
 Open map PDF	வரைபட PDF-ஐத் திற
 Find a plot by its number and see its area	எண்ணால் மனையைத் தேடி அதன் பரப்பளவைப் பாருங்கள்
+You tapped a corner. To add a new corner this close, zoom in first.	நீங்கள் ஒரு மூலையைத் தட்டினீர்கள். இவ்வளவு அருகில் புதிய மூலை சேர்க்க முதலில் பெரிதாக்கவும்.
+Touch sensitivity	தொடு உணர்திறன்
+High	அதிகம்
+Normal	இயல்பு
+Low	குறைவு
+Tap very close to a corner to add a new one	புதிய மூலை சேர்க்க ஒரு மூலைக்கு மிக அருகில் தட்டவும்
+Tap beside a corner to add a new one	புதிய மூலை சேர்க்க ஒரு மூலையின் பக்கத்தில் தட்டவும்
+Taps near a corner pick that corner. Fewer corners added by mistake	மூலைக்கு அருகில் தட்டினால் அந்த மூலையே தேர்வாகும். தவறுதலாக குறைவான மூலைகள் சேரும்
+Suggest a feature	அம்சத்தைப் பரிந்துரைக்கவும்
+Tell us what would make FieldMate better. Opens your email app.	FieldMate-ஐ இன்னும் சிறப்பாக்குவது எப்படி என்று சொல்லுங்கள். உங்கள் மின்னஞ்சல் ஆப் திறக்கும்.
+No email app found. The address is copied:	மின்னஞ்சல் ஆப் இல்லை. முகவரி நகலெடுக்கப்பட்டது:
+More apps by Himora Labs	Himora Labs-இன் மேலும் ஆப்கள்
+Skip for now	இப்போது தவிர்
+You can open this guide again from the ? button on the map, or in Settings.	வரைபடத்தின் ? பொத்தானிலிருந்து அல்லது அமைப்புகளில் இந்த வழிகாட்டியை மீண்டும் திறக்கலாம்.
+Heading	திசை
+Directions are in degrees clockwise from true north.	திசைகள் உண்மை வடக்கிலிருந்து கடிகாரச் சுற்றில் டிகிரிகளில் உள்ளன.
+Scan from a photo	புகைப்படத்திலிருந்து ஸ்கேன் செய்
+Read printed latitude and longitude from a paper	காகிதத்தில் அச்சிட்ட அட்சரேகை, தீர்க்கரேகையைப் படிக்கும்
+Take a photo of the paper, or pick one. Latitude and longitude must be printed, not handwritten. The photo is read on this phone and is not uploaded.	காகிதத்தைப் புகைப்படம் எடுக்கவும் அல்லது ஒன்றைத் தேர்ந்தெடுக்கவும். அட்சரேகையும் தீர்க்கரேகையும் அச்சிடப்பட்டிருக்க வேண்டும், கையெழுத்தாக இருக்கக்கூடாது. புகைப்படம் இந்த ஃபோனிலேயே படிக்கப்படுகிறது, பதிவேற்றப்படாது.
+Reading the photo…	புகைப்படம் படிக்கப்படுகிறது…
+No coordinates found in this photo. Try again from closer, in good light, with the paper flat.	இந்தப் புகைப்படத்தில் ஆயத்தொலைவுகள் இல்லை. காகிதத்தைச் சமமாக வைத்து, நல்ல வெளிச்சத்தில், அருகிலிருந்து மீண்டும் முயலவும்.
+Check every number against the paper before you add them.	சேர்க்கும் முன் ஒவ்வொரு எண்ணையும் காகிதத்துடன் சரிபார்க்கவும்.
+Swap latitude and longitude	அட்சரேகை, தீர்க்கரேகையை மாற்றிக்கொள்
+This point is far from the others. Check its numbers.	இந்தப் புள்ளி மற்றவற்றிலிருந்து தொலைவில் உள்ளது. அதன் எண்களைச் சரிபார்க்கவும்.
+Try another photo	வேறு புகைப்படத்தை முயலவும்
+Could not open this photo	இந்தப் புகைப்படத்தைத் திறக்க முடியவில்லை
+A marker uses only the first row.	மார்க்கருக்கு முதல் வரிசை மட்டுமே பயன்படும்.
+A number here has fewer digits than the others. Check it.	இங்குள்ள ஒரு எண்ணில் மற்றவற்றைவிடக் குறைந்த இலக்கங்கள் உள்ளன. சரிபார்க்கவும்.
+Ad	விளம்பரம்
+Remove ads	விளம்பரங்களை நீக்கு
+Ads are removed	விளம்பரங்கள் நீக்கப்பட்டன
+Everything in FieldMate is free for everyone. This payment only removes the ads and supports the app's development.	FieldMate-இல் எல்லாம் அனைவருக்கும் இலவசம். இந்தக் கட்டணம் விளம்பரங்களை மட்டும் நீக்கி, ஆப்பின் வளர்ச்சிக்கு உதவுகிறது.
+Every feature is free for everyone. Pay only if you want no ads.	ஒவ்வொரு அம்சமும் அனைவருக்கும் இலவசம். விளம்பரம் வேண்டாம் என்றால் மட்டும் செலுத்துங்கள்.
+No ads anywhere in the app	ஆப்பில் எங்கும் விளம்பரம் இல்லை
+Works offline once bought	வாங்கிய பின் இணையம் இல்லாமலும் இயங்கும்
+Comes back on a new phone with the same Google account	அதே Google கணக்கில் புதிய ஃபோனிலும் திரும்பக் கிடைக்கும்
+Loading prices from Google Play…	Google Play-இலிருந்து விலைகள் ஏற்றப்படுகின்றன…
+per month	மாதத்திற்கு
+per year	ஆண்டுக்கு
+Subscriptions renew automatically. Cancel any time in Google Play › Subscriptions.	சந்தா தானாகப் புதுப்பிக்கப்படும். Google Play › சந்தாக்களில் எப்போது வேண்டுமானாலும் ரத்து செய்யலாம்.
+Restore purchase	வாங்கியதை மீட்டெடு
+Thank you! There are no ads in the app.	நன்றி! ஆப்பில் விளம்பரங்கள் இல்லை.
+Google Play could not finish the purchase. Please try again.	Google Play வாங்குதலை முடிக்க முடியவில்லை. மீண்டும் முயலவும்.
+Your payment is pending. The ads go away as soon as Google Play confirms it.	உங்கள் கட்டணம் நிலுவையில் உள்ளது. Google Play உறுதிசெய்ததும் விளம்பரங்கள் நீங்கும்.
+Save {percent}% compared with paying monthly ({total} a year).	மாதந்தோறும் செலுத்துவதை விட (ஆண்டுக்கு {total}) {percent}% சேமிப்பு.
+About {price} a month, paid once a year.	மாதத்திற்குச் சுமார் {price}, ஆண்டுக்கு ஒருமுறை கட்டணம்.
+Choose yearly	ஆண்டுத் திட்டத்தைத் தேர்ந்தெடு
+Ad privacy choices	விளம்பரத் தனியுரிமைத் தேர்வுகள்
+Width	அகலம்
+Length	நீளம்
+Side	பக்கம்
+Radius	ஆரம்
+Road between rows	வரிசைகளுக்கு இடையே சாலை
+Plots side by side	அருகருகே மனைகள்
+Rows	வரிசைகள்
+Number of sides	பக்கங்களின் எண்ணிக்கை
+Number of points	முனைகளின் எண்ணிக்கை
+Angle	கோணம்
+Rectangle	செவ்வகம்
+Square	சதுரம்
+Circle	வட்டம்
+Plots	மனைகள்
+Ellipse	நீள்வட்டம்
+Sector	வட்டக்கோணப்பகுதி
+Polygon	பலகோணம்
+Star	நட்சத்திரம்
+Arrow	அம்பு
+Text	உரை
+Shapes	வடிவங்கள்
+Draw with a finger	விரலால் வரையவும்
+Stop drawing	வரைவதை நிறுத்து
+Choose a shape	வடிவத்தைத் தேர்வுசெய்க
+Metres	மீட்டர்
+Feet	அடி
+Yards (gaj)	கஜம்
+Each plot is saved as its own field. Up to 100 plots at a time.	ஒவ்வொரு மனையும் தனி நிலமாகச் சேமிக்கப்படும். ஒரு முறைக்கு 100 மனைகள் வரை.
+Place on the map	வரைபடத்தில் வை
+Words to show on the map	வரைபடத்தில் காட்ட வேண்டிய சொற்கள்
+Turn	திருப்பு
+Turn left	இடப்பக்கம் திருப்பு
+Turn right	வலப்பக்கம் திருப்பு
+Change size	அளவை மாற்று
+Edit corners	மூலைகளை மாற்று
+Save plots	மனைகளைச் சேமி
+Ready-made shape	தயார் வடிவம்
+Circle, rectangle, plots and more	வட்டம், செவ்வகம், மனைகள் மற்றும் பல
+Trace the edge on the map in one go	வரைபடத்தில் எல்லையை ஒரே முறையில் வரையவும்
+Drag the shape to move it, or tap the map where it should go.	வடிவத்தை நகர்த்த இழுக்கவும், அல்லது அது இருக்க வேண்டிய இடத்தில் வரைபடத்தைத் தட்டவும்.
+Draw around the edge with one finger. Use two fingers to zoom.	ஒரு விரலால் எல்லையைச் சுற்றி வரையவும். பெரிதாக்க இரண்டு விரல்களைப் பயன்படுத்தவும்.
+Tap the map where the text should go.	உரை இருக்க வேண்டிய இடத்தில் வரைபடத்தைத் தட்டவும்.
+Total	மொத்தம்
+Show my other fields	எனது மற்ற நிலங்களைக் காட்டு
+Hide my other fields	எனது மற்ற நிலங்களை மறை

@@ -447,3 +447,96 @@ FieldMate can't find plot lines in this map PDF. It may be a scanned picture.	Fi
 This PDF is too large	PDF hii ni kubwa mno
 Open map PDF	Fungua ramani ya PDF
 Find a plot by its number and see its area	Tafuta kiwanja kwa namba na uone eneo lake
+You tapped a corner. To add a new corner this close, zoom in first.	Umegusa kona. Ili kuongeza kona mpya karibu hivi, kuza ramani kwanza.
+Touch sensitivity	Unyeti wa mguso
+High	Juu
+Normal	Kawaida
+Low	Chini
+Tap very close to a corner to add a new one	Gusa karibu sana na kona ili kuongeza kona mpya
+Tap beside a corner to add a new one	Gusa kando ya kona ili kuongeza kona mpya
+Taps near a corner pick that corner. Fewer corners added by mistake	Kugusa karibu na kona huchagua kona hiyo. Kona chache huongezwa kwa makosa
+Suggest a feature	Pendekeza kipengele
+Tell us what would make FieldMate better. Opens your email app.	Tuambie jinsi ya kuboresha FieldMate. Hufungua programu yako ya barua pepe.
+No email app found. The address is copied:	Hakuna programu ya barua pepe. Anwani imenakiliwa:
+More apps by Himora Labs	Programu zaidi za Himora Labs
+Skip for now	Ruka kwa sasa
+You can open this guide again from the ? button on the map, or in Settings.	Unaweza kufungua mwongozo huu tena kwa kitufe cha ? kwenye ramani au katika Mipangilio.
+Heading	Mwelekeo
+Directions are in degrees clockwise from true north.	Mielekeo iko kwa digrii kufuata saa kutoka kaskazini halisi.
+Scan from a photo	Changanua kutoka kwenye picha
+Read printed latitude and longitude from a paper	Soma latitudo na longitudo zilizochapishwa kwenye karatasi
+Take a photo of the paper, or pick one. Latitude and longitude must be printed, not handwritten. The photo is read on this phone and is not uploaded.	Piga picha ya karatasi au chagua moja. Latitudo na longitudo lazima ziwe zimechapishwa, si kwa mkono. Picha inasomwa kwenye simu hii na haipakiwi mtandaoni.
+Reading the photo…	Inasoma picha…
+No coordinates found in this photo. Try again from closer, in good light, with the paper flat.	Hakuna viwianishi kwenye picha hii. Jaribu tena kwa karibu zaidi, kwenye mwanga mzuri, karatasi ikiwa tambarare.
+Check every number against the paper before you add them.	Linganisha kila nambari na karatasi kabla ya kuziongeza.
+Swap latitude and longitude	Badilisha latitudo na longitudo
+This point is far from the others. Check its numbers.	Nukta hii iko mbali na nyingine. Kagua nambari zake.
+Try another photo	Jaribu picha nyingine
+Could not open this photo	Picha hii haikuweza kufunguliwa
+A marker uses only the first row.	Alama hutumia safu ya kwanza tu.
+A number here has fewer digits than the others. Check it.	Nambari moja hapa ina tarakimu chache kuliko nyingine. Ikague.
+Ad	Tangazo
+Remove ads	Ondoa matangazo
+Ads are removed	Matangazo yameondolewa
+Everything in FieldMate is free for everyone. This payment only removes the ads and supports the app's development.	Kila kitu ndani ya FieldMate ni bure kwa kila mtu. Malipo haya huondoa matangazo tu na kusaidia uboreshaji wa programu.
+Every feature is free for everyone. Pay only if you want no ads.	Kila kipengele ni bure kwa kila mtu. Lipa tu kama hutaki matangazo.
+No ads anywhere in the app	Hakuna matangazo popote kwenye programu
+Works offline once bought	Hufanya kazi bila intaneti baada ya kununua
+Comes back on a new phone with the same Google account	Hurudi kwenye simu mpya kwa akaunti ile ile ya Google
+Loading prices from Google Play…	Inapakia bei kutoka Google Play…
+per month	kwa mwezi
+per year	kwa mwaka
+Subscriptions renew automatically. Cancel any time in Google Play › Subscriptions.	Usajili hujisasisha wenyewe. Ghairi wakati wowote katika Google Play › Usajili.
+Restore purchase	Rejesha ununuzi
+Thank you! There are no ads in the app.	Asante! Hakuna matangazo kwenye programu.
+Google Play could not finish the purchase. Please try again.	Google Play haikuweza kukamilisha ununuzi. Tafadhali jaribu tena.
+Your payment is pending. The ads go away as soon as Google Play confirms it.	Malipo yako yanasubiri. Matangazo yataondoka mara Google Play itakapothibitisha.
+Save {percent}% compared with paying monthly ({total} a year).	Okoa {percent}% ukilinganisha na kulipa kila mwezi ({total} kwa mwaka).
+About {price} a month, paid once a year.	Takriban {price} kwa mwezi, hulipwa mara moja kwa mwaka.
+Choose yearly	Chagua ya mwaka
+Ad privacy choices	Chaguo za faragha za matangazo
+Width	Upana
+Length	Urefu
+Side	Upande
+Radius	Nusu kipenyo
+Road between rows	Barabara kati ya safu
+Plots side by side	Viwanja kando kwa kando
+Rows	Safu
+Number of sides	Idadi ya pande
+Number of points	Idadi ya ncha
+Angle	Pembe
+Rectangle	Mstatili
+Square	Mraba
+Circle	Duara
+Plots	Viwanja
+Ellipse	Duaradufu
+Sector	Sehemu ya duara
+Polygon	Pembenyingi
+Star	Nyota
+Arrow	Mshale
+Text	Maandishi
+Shapes	Maumbo
+Draw with a finger	Chora kwa kidole
+Stop drawing	Acha kuchora
+Choose a shape	Chagua umbo
+Metres	Mita
+Feet	Futi
+Yards (gaj)	Yadi
+Each plot is saved as its own field. Up to 100 plots at a time.	Kila kiwanja huhifadhiwa kama shamba lake. Hadi viwanja 100 kwa mara moja.
+Place on the map	Weka kwenye ramani
+Words to show on the map	Maneno ya kuonyesha kwenye ramani
+Turn	Zungusha
+Turn left	Zungusha kushoto
+Turn right	Zungusha kulia
+Change size	Badilisha ukubwa
+Edit corners	Hariri kona
+Save plots	Hifadhi viwanja
+Ready-made shape	Umbo tayari
+Circle, rectangle, plots and more	Duara, mstatili, viwanja na zaidi
+Trace the edge on the map in one go	Chora ukingo kwenye ramani kwa mara moja
+Drag the shape to move it, or tap the map where it should go.	Buruta umbo kulisogeza, au gusa ramani mahali linapotakiwa kuwa.
+Draw around the edge with one finger. Use two fingers to zoom.	Chora kuzunguka ukingo kwa kidole kimoja. Tumia vidole viwili kukuza.
+Tap the map where the text should go.	Gusa ramani mahali maandishi yanapotakiwa kuwa.
+Total	Jumla
+Show my other fields	Onyesha mashamba yangu mengine
+Hide my other fields	Ficha mashamba yangu mengine

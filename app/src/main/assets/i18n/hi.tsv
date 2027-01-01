@@ -427,10 +427,6 @@ Tap Save to keep this practice field, or the cross at the top left to throw it a
 Practice field	अभ्यास खेत
 Ad	विज्ञापन
 Remove ads	विज्ञापन हटाएँ
-FieldMate Pro	FieldMate Pro
-You have FieldMate Pro	आपके पास FieldMate Pro है
-Thank you for supporting FieldMate! There are no ads in the app.	FieldMate का साथ देने के लिए धन्यवाद! ऐप में कोई विज्ञापन नहीं है।
-Every tool in FieldMate stays free. Pro removes the ads and supports the app's development.	FieldMate के सभी टूल मुफ़्त रहेंगे। Pro विज्ञापन हटाता है और ऐप के विकास में मदद करता है।
 No ads anywhere in the app	ऐप में कहीं भी विज्ञापन नहीं
 Works offline once bought	खरीदने के बाद बिना इंटरनेट भी चलता है
 Comes back on a new phone with the same Google account	उसी Google खाते से नए फ़ोन पर भी मिल जाता है
@@ -440,10 +436,8 @@ per year	प्रति वर्ष
 Subscriptions renew automatically. Cancel any time in Google Play › Subscriptions.	सदस्यता अपने आप नवीनीकृत होती है। Google Play › सदस्यताएँ में कभी भी रद्द करें।
 Restore purchase	खरीदारी वापस पाएँ
 Thank you! There are no ads in the app.	धन्यवाद! ऐप में कोई विज्ञापन नहीं है।
-Get FieldMate Pro: no ads, and every tool stays free.	FieldMate Pro लें: कोई विज्ञापन नहीं, और सभी टूल मुफ़्त रहेंगे।
 Ad privacy choices	विज्ञापन गोपनीयता विकल्प
 Google Play could not finish the purchase. Please try again.	Google Play खरीदारी पूरी नहीं कर सका। कृपया फिर से कोशिश करें।
-Your payment is pending. Pro turns on as soon as Google Play confirms it.	आपका भुगतान लंबित है। Google Play की पुष्टि होते ही Pro चालू हो जाएगा।
 Map PDF	नक्शा PDF
 Plot number	प्लॉट नंबर
 Type a plot number, or tap a plot on the map.	प्लॉट नंबर लिखें, या नक्शे पर किसी प्लॉट को छुएँ।
@@ -466,3 +460,83 @@ FieldMate can't find plot lines in this map PDF. It may be a scanned picture.	Fi
 This PDF is too large	यह PDF बहुत बड़ी है
 Open map PDF	नक्शा PDF खोलें
 Find a plot by its number and see its area	नंबर से प्लॉट खोजें और उसका क्षेत्रफल देखें
+You tapped a corner. To add a new corner this close, zoom in first.	आपने एक कोने पर टैप किया। इतने पास नया कोना जोड़ने के लिए पहले ज़ूम इन करें।
+Touch sensitivity	टच संवेदनशीलता
+High	ज़्यादा
+Normal	सामान्य
+Low	कम
+Tap very close to a corner to add a new one	नया कोना जोड़ने के लिए किसी कोने के बहुत पास टैप करें
+Tap beside a corner to add a new one	नया कोना जोड़ने के लिए किसी कोने के बगल में टैप करें
+Taps near a corner pick that corner. Fewer corners added by mistake	कोने के पास टैप करने पर वही कोना चुना जाता है। गलती से कम कोने जुड़ते हैं
+Suggest a feature	सुविधा सुझाएँ
+Tell us what would make FieldMate better. Opens your email app.	बताएँ कि FieldMate को बेहतर कैसे बनाएँ। आपका ईमेल ऐप खुलेगा।
+No email app found. The address is copied:	कोई ईमेल ऐप नहीं मिला। पता कॉपी हो गया है:
+More apps by Himora Labs	Himora Labs के और ऐप
+Skip for now	अभी छोड़ें
+You can open this guide again from the ? button on the map, or in Settings.	यह गाइड आप नक्शे के ? बटन से या सेटिंग्स में फिर खोल सकते हैं।
+Heading	दिशा
+Directions are in degrees clockwise from true north.	दिशाएँ सही उत्तर से घड़ी की दिशा में डिग्री में हैं।
+Scan from a photo	फ़ोटो से स्कैन करें
+Read printed latitude and longitude from a paper	काग़ज़ पर छपे अक्षांश और देशांतर पढ़ें
+Take a photo of the paper, or pick one. Latitude and longitude must be printed, not handwritten. The photo is read on this phone and is not uploaded.	काग़ज़ की फ़ोटो लें या कोई फ़ोटो चुनें। अक्षांश और देशांतर छपे हुए होने चाहिए, हाथ से लिखे नहीं। फ़ोटो इसी फ़ोन पर पढ़ी जाती है और अपलोड नहीं होती।
+Reading the photo…	फ़ोटो पढ़ी जा रही है…
+No coordinates found in this photo. Try again from closer, in good light, with the paper flat.	इस फ़ोटो में निर्देशांक नहीं मिले। काग़ज़ सीधा रखकर, अच्छी रोशनी में, और पास से फिर कोशिश करें।
+Check every number against the paper before you add them.	जोड़ने से पहले हर संख्या को काग़ज़ से मिला लें।
+Swap latitude and longitude	अक्षांश और देशांतर की अदला-बदली करें
+This point is far from the others. Check its numbers.	यह बिंदु बाकी से दूर है। इसकी संख्याएँ जाँचें।
+Try another photo	दूसरी फ़ोटो आज़माएँ
+Could not open this photo	यह फ़ोटो नहीं खुल सकी
+A marker uses only the first row.	मार्कर के लिए केवल पहली पंक्ति ली जाती है।
+Save {percent}% compared with paying monthly ({total} a year).	हर महीने देने (साल के {total}) की तुलना में {percent}% की बचत।
+About {price} a month, paid once a year.	करीब {price} प्रति माह, साल में एक बार भुगतान।
+Choose yearly	वार्षिक चुनें
+A number here has fewer digits than the others. Check it.	यहाँ एक संख्या में बाकी से कम अंक हैं। इसे जाँचें।
+Ads are removed	विज्ञापन हटा दिए गए हैं
+Everything in FieldMate is free for everyone. This payment only removes the ads and supports the app's development.	FieldMate में सब कुछ सबके लिए मुफ़्त है। यह भुगतान केवल विज्ञापन हटाता है और ऐप के विकास में मदद करता है।
+Every feature is free for everyone. Pay only if you want no ads.	हर सुविधा सबके लिए मुफ़्त है। भुगतान तभी करें जब विज्ञापन न चाहिए हों।
+Your payment is pending. The ads go away as soon as Google Play confirms it.	आपका भुगतान लंबित है। Google Play की पुष्टि होते ही विज्ञापन हट जाएँगे।
+Width	चौड़ाई
+Length	लंबाई
+Side	भुजा
+Radius	त्रिज्या
+Road between rows	पंक्तियों के बीच सड़क
+Plots side by side	साथ-साथ प्लॉट
+Rows	पंक्तियाँ
+Number of sides	भुजाओं की संख्या
+Number of points	नोकों की संख्या
+Angle	कोण
+Rectangle	आयत
+Square	वर्ग
+Circle	वृत्त
+Plots	प्लॉट
+Ellipse	दीर्घवृत्त
+Sector	वृत्तखंड
+Polygon	बहुभुज
+Star	तारा
+Arrow	तीर
+Text	टेक्स्ट
+Shapes	आकृतियाँ
+Draw with a finger	उँगली से बनाएँ
+Stop drawing	बनाना रोकें
+Choose a shape	आकृति चुनें
+Metres	मीटर
+Feet	फ़ुट
+Yards (gaj)	गज
+Each plot is saved as its own field. Up to 100 plots at a time.	हर प्लॉट अलग खेत के रूप में सहेजा जाता है। एक बार में 100 प्लॉट तक।
+Place on the map	नक्शे पर रखें
+Words to show on the map	नक्शे पर दिखाने के शब्द
+Turn	घुमाएँ
+Turn left	बाएँ घुमाएँ
+Turn right	दाएँ घुमाएँ
+Change size	माप बदलें
+Edit corners	कोने बदलें
+Save plots	प्लॉट सहेजें
+Ready-made shape	तैयार आकृति
+Circle, rectangle, plots and more	वृत्त, आयत, प्लॉट और बहुत कुछ
+Trace the edge on the map in one go	नक्शे पर किनारा एक ही बार में बनाएँ
+Drag the shape to move it, or tap the map where it should go.	आकृति को खींचकर हिलाएँ, या नक्शे पर वहाँ टैप करें जहाँ उसे रखना है।
+Draw around the edge with one finger. Use two fingers to zoom.	एक उँगली से किनारे के चारों ओर बनाएँ। ज़ूम के लिए दो उँगलियाँ इस्तेमाल करें।
+Tap the map where the text should go.	नक्शे पर वहाँ टैप करें जहाँ टेक्स्ट रखना है।
+Total	कुल
+Show my other fields	मेरे बाकी खेत दिखाएँ
+Hide my other fields	मेरे बाकी खेत छिपाएँ

@@ -447,3 +447,96 @@ FieldMate can't find plot lines in this map PDF. It may be a scanned picture.	Fi
 This PDF is too large	આ PDF બહુ મોટી છે
 Open map PDF	નકશો PDF ખોલો
 Find a plot by its number and see its area	નંબરથી પ્લોટ શોધો અને તેનું ક્ષેત્રફળ જુઓ
+You tapped a corner. To add a new corner this close, zoom in first.	તમે એક ખૂણા પર ટેપ કર્યું. આટલી નજીક નવો ખૂણો ઉમેરવા પહેલાં ઝૂમ ઇન કરો.
+Touch sensitivity	ટચ સંવેદનશીલતા
+High	વધુ
+Normal	સામાન્ય
+Low	ઓછી
+Tap very close to a corner to add a new one	નવો ખૂણો ઉમેરવા ખૂણાની ખૂબ નજીક ટેપ કરો
+Tap beside a corner to add a new one	નવો ખૂણો ઉમેરવા ખૂણાની બાજુમાં ટેપ કરો
+Taps near a corner pick that corner. Fewer corners added by mistake	ખૂણા પાસે ટેપ કરવાથી તે જ ખૂણો પસંદ થાય છે. ભૂલથી ઓછા ખૂણા ઉમેરાય છે
+Suggest a feature	સુવિધા સૂચવો
+Tell us what would make FieldMate better. Opens your email app.	FieldMate ને વધુ સારું કેવી રીતે બનાવીએ તે જણાવો. તમારી ઇમેઇલ ઍપ ખૂલશે.
+No email app found. The address is copied:	કોઈ ઇમેઇલ ઍપ મળી નથી. સરનામું કૉપિ થયું છે:
+More apps by Himora Labs	Himora Labs ની વધુ ઍપ્સ
+Skip for now	હમણાં છોડો
+You can open this guide again from the ? button on the map, or in Settings.	આ માર્ગદર્શિકા તમે નકશા પરના ? બટનથી અથવા સેટિંગ્સમાં ફરી ખોલી શકો છો.
+Heading	દિશા
+Directions are in degrees clockwise from true north.	દિશાઓ સાચા ઉત્તરથી ઘડિયાળની દિશામાં ડિગ્રીમાં છે.
+Scan from a photo	ફોટામાંથી સ્કેન કરો
+Read printed latitude and longitude from a paper	કાગળ પર છાપેલા અક્ષાંશ અને રેખાંશ વાંચો
+Take a photo of the paper, or pick one. Latitude and longitude must be printed, not handwritten. The photo is read on this phone and is not uploaded.	કાગળનો ફોટો લો અથવા કોઈ ફોટો પસંદ કરો. અક્ષાંશ અને રેખાંશ છાપેલા હોવા જોઈએ, હાથે લખેલા નહીં. ફોટો આ ફોન પર જ વંચાય છે અને અપલોડ થતો નથી.
+Reading the photo…	ફોટો વંચાઈ રહ્યો છે…
+No coordinates found in this photo. Try again from closer, in good light, with the paper flat.	આ ફોટામાં કોઓર્ડિનેટ મળ્યા નથી. કાગળ સપાટ રાખીને, સારા પ્રકાશમાં, નજીકથી ફરી પ્રયાસ કરો.
+Check every number against the paper before you add them.	ઉમેરતા પહેલાં દરેક સંખ્યા કાગળ સાથે સરખાવો.
+Swap latitude and longitude	અક્ષાંશ અને રેખાંશની અદલાબદલી કરો
+This point is far from the others. Check its numbers.	આ બિંદુ બીજાથી દૂર છે. તેની સંખ્યાઓ તપાસો.
+Try another photo	બીજો ફોટો અજમાવો
+Could not open this photo	આ ફોટો ખોલી શકાયો નહીં
+A marker uses only the first row.	માર્કર માટે ફક્ત પહેલી હરોળ વપરાય છે.
+A number here has fewer digits than the others. Check it.	અહીં એક સંખ્યામાં બીજા કરતાં ઓછા અંક છે. તે તપાસો.
+Ad	જાહેરાત
+Remove ads	જાહેરાતો દૂર કરો
+Ads are removed	જાહેરાતો દૂર થઈ છે
+Everything in FieldMate is free for everyone. This payment only removes the ads and supports the app's development.	FieldMate માં બધું જ બધા માટે મફત છે. આ ચુકવણી ફક્ત જાહેરાતો દૂર કરે છે અને ઍપના વિકાસમાં મદદ કરે છે.
+Every feature is free for everyone. Pay only if you want no ads.	દરેક સુવિધા બધા માટે મફત છે. જાહેરાતો ન જોઈતી હોય તો જ ચૂકવો.
+No ads anywhere in the app	ઍપમાં ક્યાંય જાહેરાત નહીં
+Works offline once bought	ખરીદ્યા પછી ઇન્ટરનેટ વિના પણ ચાલે છે
+Comes back on a new phone with the same Google account	એ જ Google ખાતાથી નવા ફોન પર પણ પાછું મળે છે
+Loading prices from Google Play…	Google Play માંથી કિંમતો લોડ થઈ રહી છે…
+per month	પ્રતિ માસ
+per year	પ્રતિ વર્ષ
+Subscriptions renew automatically. Cancel any time in Google Play › Subscriptions.	સબ્સ્ક્રિપ્શન આપમેળે રિન્યૂ થાય છે. Google Play › સબ્સ્ક્રિપ્શનમાં ગમે ત્યારે રદ કરો.
+Restore purchase	ખરીદી પાછી મેળવો
+Thank you! There are no ads in the app.	આભાર! ઍપમાં કોઈ જાહેરાત નથી.
+Google Play could not finish the purchase. Please try again.	Google Play ખરીદી પૂરી કરી શક્યું નહીં. કૃપા કરી ફરી પ્રયાસ કરો.
+Your payment is pending. The ads go away as soon as Google Play confirms it.	તમારી ચુકવણી બાકી છે. Google Play પુષ્ટિ કરે કે તરત જાહેરાતો દૂર થશે.
+Save {percent}% compared with paying monthly ({total} a year).	દર મહિને ચૂકવવાની (વર્ષે {total}) સરખામણીમાં {percent}% બચત.
+About {price} a month, paid once a year.	લગભગ {price} પ્રતિ માસ, વર્ષમાં એકવાર ચુકવણી.
+Choose yearly	વાર્ષિક પસંદ કરો
+Ad privacy choices	જાહેરાત ગોપનીયતા વિકલ્પો
+Width	પહોળાઈ
+Length	લંબાઈ
+Side	બાજુ
+Radius	ત્રિજ્યા
+Road between rows	હરોળ વચ્ચેનો રસ્તો
+Plots side by side	બાજુ-બાજુમાં પ્લોટ
+Rows	હરોળ
+Number of sides	બાજુઓની સંખ્યા
+Number of points	અણીઓની સંખ્યા
+Angle	ખૂણો
+Rectangle	લંબચોરસ
+Square	ચોરસ
+Circle	વર્તુળ
+Plots	પ્લોટ
+Ellipse	લંબગોળ
+Sector	વૃત્તાંશ
+Polygon	બહુકોણ
+Star	તારો
+Arrow	તીર
+Text	લખાણ
+Shapes	આકારો
+Draw with a finger	આંગળીથી દોરો
+Stop drawing	દોરવાનું બંધ કરો
+Choose a shape	આકાર પસંદ કરો
+Metres	મીટર
+Feet	ફૂટ
+Yards (gaj)	વાર (ગજ)
+Each plot is saved as its own field. Up to 100 plots at a time.	દરેક પ્લોટ અલગ ખેતર તરીકે સચવાય છે. એક વખતે 100 પ્લોટ સુધી.
+Place on the map	નકશા પર મૂકો
+Words to show on the map	નકશા પર બતાવવાના શબ્દો
+Turn	ફેરવો
+Turn left	ડાબે ફેરવો
+Turn right	જમણે ફેરવો
+Change size	માપ બદલો
+Edit corners	ખૂણા બદલો
+Save plots	પ્લોટ સાચવો
+Ready-made shape	તૈયાર આકાર
+Circle, rectangle, plots and more	વર્તુળ, લંબચોરસ, પ્લોટ અને બીજું ઘણું
+Trace the edge on the map in one go	નકશા પર કિનારી એક જ વારમાં દોરો
+Drag the shape to move it, or tap the map where it should go.	આકાર ખસેડવા તેને ખેંચો, અથવા જ્યાં મૂકવો હોય ત્યાં નકશા પર ટેપ કરો.
+Draw around the edge with one finger. Use two fingers to zoom.	એક આંગળીથી કિનારીની આસપાસ દોરો. ઝૂમ માટે બે આંગળી વાપરો.
+Tap the map where the text should go.	લખાણ જ્યાં મૂકવું હોય ત્યાં નકશા પર ટેપ કરો.
+Total	કુલ
+Show my other fields	મારાં બીજાં ખેતર બતાવો
+Hide my other fields	મારાં બીજાં ખેતર છુપાવો

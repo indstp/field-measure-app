@@ -447,3 +447,96 @@ FieldMate can't find plot lines in this map PDF. It may be a scanned picture.	�
 This PDF is too large	ಈ PDF ತುಂಬಾ ದೊಡ್ಡದು
 Open map PDF	ನಕ್ಷೆ PDF ತೆರೆಯಿರಿ
 Find a plot by its number and see its area	ಸಂಖ್ಯೆಯಿಂದ ಪ್ಲಾಟ್ ಹುಡುಕಿ ಅದರ ವಿಸ್ತೀರ್ಣ ನೋಡಿ
+You tapped a corner. To add a new corner this close, zoom in first.	ನೀವು ಒಂದು ಮೂಲೆಯನ್ನು ಟ್ಯಾಪ್ ಮಾಡಿದ್ದೀರಿ. ಇಷ್ಟು ಹತ್ತಿರ ಹೊಸ ಮೂಲೆ ಸೇರಿಸಲು ಮೊದಲು ಜೂಮ್ ಇನ್ ಮಾಡಿ.
+Touch sensitivity	ಸ್ಪರ್ಶ ಸಂವೇದನೆ
+High	ಹೆಚ್ಚು
+Normal	ಸಾಮಾನ್ಯ
+Low	ಕಡಿಮೆ
+Tap very close to a corner to add a new one	ಹೊಸ ಮೂಲೆ ಸೇರಿಸಲು ಮೂಲೆಗೆ ತುಂಬಾ ಹತ್ತಿರ ಟ್ಯಾಪ್ ಮಾಡಿ
+Tap beside a corner to add a new one	ಹೊಸ ಮೂಲೆ ಸೇರಿಸಲು ಮೂಲೆಯ ಪಕ್ಕದಲ್ಲಿ ಟ್ಯಾಪ್ ಮಾಡಿ
+Taps near a corner pick that corner. Fewer corners added by mistake	ಮೂಲೆಯ ಹತ್ತಿರ ಟ್ಯಾಪ್ ಮಾಡಿದರೆ ಅದೇ ಮೂಲೆ ಆಯ್ಕೆಯಾಗುತ್ತದೆ. ತಪ್ಪಾಗಿ ಕಡಿಮೆ ಮೂಲೆಗಳು ಸೇರುತ್ತವೆ
+Suggest a feature	ವೈಶಿಷ್ಟ್ಯ ಸೂಚಿಸಿ
+Tell us what would make FieldMate better. Opens your email app.	FieldMate ಅನ್ನು ಇನ್ನಷ್ಟು ಉತ್ತಮಗೊಳಿಸುವುದು ಹೇಗೆ ಎಂದು ತಿಳಿಸಿ. ನಿಮ್ಮ ಇಮೇಲ್ ಆ್ಯಪ್ ತೆರೆಯುತ್ತದೆ.
+No email app found. The address is copied:	ಇಮೇಲ್ ಆ್ಯಪ್ ಸಿಗಲಿಲ್ಲ. ವಿಳಾಸ ನಕಲಾಗಿದೆ:
+More apps by Himora Labs	Himora Labs ನ ಇನ್ನಷ್ಟು ಆ್ಯಪ್‌ಗಳು
+Skip for now	ಈಗ ಬಿಟ್ಟುಬಿಡಿ
+You can open this guide again from the ? button on the map, or in Settings.	ನಕ್ಷೆಯ ? ಬಟನ್‌ನಿಂದ ಅಥವಾ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಈ ಮಾರ್ಗದರ್ಶಿಯನ್ನು ಮತ್ತೆ ತೆರೆಯಬಹುದು.
+Heading	ದಿಕ್ಕು
+Directions are in degrees clockwise from true north.	ದಿಕ್ಕುಗಳು ನಿಜ ಉತ್ತರದಿಂದ ಪ್ರದಕ್ಷಿಣವಾಗಿ ಡಿಗ್ರಿಗಳಲ್ಲಿವೆ.
+Scan from a photo	ಫೋಟೋದಿಂದ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ
+Read printed latitude and longitude from a paper	ಕಾಗದದಲ್ಲಿ ಮುದ್ರಿಸಿದ ಅಕ್ಷಾಂಶ ಮತ್ತು ರೇಖಾಂಶ ಓದಿ
+Take a photo of the paper, or pick one. Latitude and longitude must be printed, not handwritten. The photo is read on this phone and is not uploaded.	ಕಾಗದದ ಫೋಟೋ ತೆಗೆಯಿರಿ ಅಥವಾ ಒಂದನ್ನು ಆರಿಸಿ. ಅಕ್ಷಾಂಶ ಮತ್ತು ರೇಖಾಂಶ ಮುದ್ರಿತವಾಗಿರಬೇಕು, ಕೈಬರಹವಲ್ಲ. ಫೋಟೋವನ್ನು ಈ ಫೋನ್‌ನಲ್ಲೇ ಓದಲಾಗುತ್ತದೆ, ಅಪ್‌ಲೋಡ್ ಆಗುವುದಿಲ್ಲ.
+Reading the photo…	ಫೋಟೋ ಓದಲಾಗುತ್ತಿದೆ…
+No coordinates found in this photo. Try again from closer, in good light, with the paper flat.	ಈ ಫೋಟೋದಲ್ಲಿ ನಿರ್ದೇಶಾಂಕಗಳು ಸಿಗಲಿಲ್ಲ. ಕಾಗದವನ್ನು ಸಮತಟ್ಟಾಗಿಟ್ಟು, ಒಳ್ಳೆಯ ಬೆಳಕಿನಲ್ಲಿ, ಹತ್ತಿರದಿಂದ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.
+Check every number against the paper before you add them.	ಸೇರಿಸುವ ಮೊದಲು ಪ್ರತಿ ಸಂಖ್ಯೆಯನ್ನು ಕಾಗದದೊಂದಿಗೆ ಹೋಲಿಸಿ ನೋಡಿ.
+Swap latitude and longitude	ಅಕ್ಷಾಂಶ ಮತ್ತು ರೇಖಾಂಶ ಅದಲುಬದಲು ಮಾಡಿ
+This point is far from the others. Check its numbers.	ಈ ಬಿಂದು ಉಳಿದವುಗಳಿಂದ ದೂರವಿದೆ. ಇದರ ಸಂಖ್ಯೆಗಳನ್ನು ಪರಿಶೀಲಿಸಿ.
+Try another photo	ಬೇರೆ ಫೋಟೋ ಪ್ರಯತ್ನಿಸಿ
+Could not open this photo	ಈ ಫೋಟೋ ತೆರೆಯಲಾಗಲಿಲ್ಲ
+A marker uses only the first row.	ಮಾರ್ಕರ್‌ಗೆ ಮೊದಲ ಸಾಲು ಮಾತ್ರ ಬಳಕೆಯಾಗುತ್ತದೆ.
+A number here has fewer digits than the others. Check it.	ಇಲ್ಲಿನ ಒಂದು ಸಂಖ್ಯೆಯಲ್ಲಿ ಉಳಿದವುಗಳಿಗಿಂತ ಕಡಿಮೆ ಅಂಕಿಗಳಿವೆ. ಪರಿಶೀಲಿಸಿ.
+Ad	ಜಾಹೀರಾತು
+Remove ads	ಜಾಹೀರಾತು ತೆಗೆದುಹಾಕಿ
+Ads are removed	ಜಾಹೀರಾತುಗಳನ್ನು ತೆಗೆದುಹಾಕಲಾಗಿದೆ
+Everything in FieldMate is free for everyone. This payment only removes the ads and supports the app's development.	FieldMate ನಲ್ಲಿ ಎಲ್ಲವೂ ಎಲ್ಲರಿಗೂ ಉಚಿತ. ಈ ಪಾವತಿ ಜಾಹೀರಾತುಗಳನ್ನು ಮಾತ್ರ ತೆಗೆದುಹಾಕುತ್ತದೆ ಮತ್ತು ಆ್ಯಪ್ ಅಭಿವೃದ್ಧಿಗೆ ಸಹಾಯ ಮಾಡುತ್ತದೆ.
+Every feature is free for everyone. Pay only if you want no ads.	ಪ್ರತಿ ವೈಶಿಷ್ಟ್ಯವೂ ಎಲ್ಲರಿಗೂ ಉಚಿತ. ಜಾಹೀರಾತು ಬೇಡವಾದರೆ ಮಾತ್ರ ಪಾವತಿಸಿ.
+No ads anywhere in the app	ಆ್ಯಪ್‌ನಲ್ಲಿ ಎಲ್ಲಿಯೂ ಜಾಹೀರಾತು ಇಲ್ಲ
+Works offline once bought	ಖರೀದಿಸಿದ ನಂತರ ಇಂಟರ್ನೆಟ್ ಇಲ್ಲದೆಯೂ ಕೆಲಸ ಮಾಡುತ್ತದೆ
+Comes back on a new phone with the same Google account	ಅದೇ Google ಖಾತೆಯಿಂದ ಹೊಸ ಫೋನ್‌ನಲ್ಲೂ ಮರಳಿ ಸಿಗುತ್ತದೆ
+Loading prices from Google Play…	Google Play ನಿಂದ ಬೆಲೆಗಳು ಲೋಡ್ ಆಗುತ್ತಿವೆ…
+per month	ಪ್ರತಿ ತಿಂಗಳು
+per year	ಪ್ರತಿ ವರ್ಷ
+Subscriptions renew automatically. Cancel any time in Google Play › Subscriptions.	ಚಂದಾದಾರಿಕೆ ತಾನಾಗಿಯೇ ನವೀಕರಣಗೊಳ್ಳುತ್ತದೆ. Google Play › ಚಂದಾದಾರಿಕೆಗಳಲ್ಲಿ ಯಾವಾಗ ಬೇಕಾದರೂ ರದ್ದುಮಾಡಿ.
+Restore purchase	ಖರೀದಿ ಮರಳಿ ಪಡೆಯಿರಿ
+Thank you! There are no ads in the app.	ಧನ್ಯವಾದಗಳು! ಆ್ಯಪ್‌ನಲ್ಲಿ ಜಾಹೀರಾತುಗಳಿಲ್ಲ.
+Google Play could not finish the purchase. Please try again.	Google Play ಖರೀದಿಯನ್ನು ಪೂರ್ಣಗೊಳಿಸಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.
+Your payment is pending. The ads go away as soon as Google Play confirms it.	ನಿಮ್ಮ ಪಾವತಿ ಬಾಕಿ ಇದೆ. Google Play ದೃಢಪಡಿಸಿದ ಕೂಡಲೇ ಜಾಹೀರಾತುಗಳು ಹೋಗುತ್ತವೆ.
+Save {percent}% compared with paying monthly ({total} a year).	ಪ್ರತಿ ತಿಂಗಳು ಪಾವತಿಸುವುದಕ್ಕೆ (ವರ್ಷಕ್ಕೆ {total}) ಹೋಲಿಸಿದರೆ {percent}% ಉಳಿತಾಯ.
+About {price} a month, paid once a year.	ತಿಂಗಳಿಗೆ ಸುಮಾರು {price}, ವರ್ಷಕ್ಕೊಮ್ಮೆ ಪಾವತಿ.
+Choose yearly	ವಾರ್ಷಿಕ ಆರಿಸಿ
+Ad privacy choices	ಜಾಹೀರಾತು ಗೌಪ್ಯತೆ ಆಯ್ಕೆಗಳು
+Width	ಅಗಲ
+Length	ಉದ್ದ
+Side	ಬದಿ
+Radius	ತ್ರಿಜ್ಯ
+Road between rows	ಸಾಲುಗಳ ನಡುವಿನ ರಸ್ತೆ
+Plots side by side	ಅಕ್ಕಪಕ್ಕದ ನಿವೇಶನಗಳು
+Rows	ಸಾಲುಗಳು
+Number of sides	ಬದಿಗಳ ಸಂಖ್ಯೆ
+Number of points	ತುದಿಗಳ ಸಂಖ್ಯೆ
+Angle	ಕೋನ
+Rectangle	ಆಯತ
+Square	ಚೌಕ
+Circle	ವೃತ್ತ
+Plots	ನಿವೇಶನಗಳು
+Ellipse	ದೀರ್ಘವೃತ್ತ
+Sector	ವೃತ್ತಖಂಡ
+Polygon	ಬಹುಭುಜ
+Star	ನಕ್ಷತ್ರ
+Arrow	ಬಾಣ
+Text	ಪಠ್ಯ
+Shapes	ಆಕಾರಗಳು
+Draw with a finger	ಬೆರಳಿನಿಂದ ಬಿಡಿಸಿ
+Stop drawing	ಬಿಡಿಸುವುದನ್ನು ನಿಲ್ಲಿಸಿ
+Choose a shape	ಆಕಾರ ಆರಿಸಿ
+Metres	ಮೀಟರ್
+Feet	ಅಡಿ
+Yards (gaj)	ಗಜ
+Each plot is saved as its own field. Up to 100 plots at a time.	ಪ್ರತಿ ನಿವೇಶನವೂ ಪ್ರತ್ಯೇಕ ಹೊಲವಾಗಿ ಉಳಿಯುತ್ತದೆ. ಒಮ್ಮೆಗೆ 100 ನಿವೇಶನಗಳವರೆಗೆ.
+Place on the map	ನಕ್ಷೆಯಲ್ಲಿ ಇರಿಸಿ
+Words to show on the map	ನಕ್ಷೆಯಲ್ಲಿ ತೋರಿಸಬೇಕಾದ ಪದಗಳು
+Turn	ತಿರುಗಿಸಿ
+Turn left	ಎಡಕ್ಕೆ ತಿರುಗಿಸಿ
+Turn right	ಬಲಕ್ಕೆ ತಿರುಗಿಸಿ
+Change size	ಅಳತೆ ಬದಲಿಸಿ
+Edit corners	ಮೂಲೆಗಳನ್ನು ಬದಲಿಸಿ
+Save plots	ನಿವೇಶನಗಳನ್ನು ಉಳಿಸಿ
+Ready-made shape	ಸಿದ್ಧ ಆಕಾರ
+Circle, rectangle, plots and more	ವೃತ್ತ, ಆಯತ, ನಿವೇಶನಗಳು ಮತ್ತು ಇನ್ನಷ್ಟು
+Trace the edge on the map in one go	ನಕ್ಷೆಯಲ್ಲಿ ಅಂಚನ್ನು ಒಂದೇ ಬಾರಿಗೆ ಬಿಡಿಸಿ
+Drag the shape to move it, or tap the map where it should go.	ಆಕಾರವನ್ನು ಸರಿಸಲು ಎಳೆಯಿರಿ, ಅಥವಾ ಅದು ಇರಬೇಕಾದ ಕಡೆ ನಕ್ಷೆಯಲ್ಲಿ ಟ್ಯಾಪ್ ಮಾಡಿ.
+Draw around the edge with one finger. Use two fingers to zoom.	ಒಂದು ಬೆರಳಿನಿಂದ ಅಂಚಿನ ಸುತ್ತ ಬಿಡಿಸಿ. ಜೂಮ್ ಮಾಡಲು ಎರಡು ಬೆರಳು ಬಳಸಿ.
+Tap the map where the text should go.	ಪಠ್ಯ ಇರಬೇಕಾದ ಕಡೆ ನಕ್ಷೆಯಲ್ಲಿ ಟ್ಯಾಪ್ ಮಾಡಿ.
+Total	ಒಟ್ಟು
+Show my other fields	ನನ್ನ ಇತರ ಹೊಲಗಳನ್ನು ತೋರಿಸಿ
+Hide my other fields	ನನ್ನ ಇತರ ಹೊಲಗಳನ್ನು ಮರೆಮಾಡಿ

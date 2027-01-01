@@ -447,3 +447,96 @@ FieldMate can't find plot lines in this map PDF. It may be a scanned picture.	Fi
 This PDF is too large	Ce PDF est trop volumineux
 Open map PDF	Ouvrir une carte PDF
 Find a plot by its number and see its area	Trouvez une parcelle par son numéro et voyez sa surface
+You tapped a corner. To add a new corner this close, zoom in first.	Vous avez touché un coin. Pour en ajouter un autre aussi près, zoomez d'abord.
+Touch sensitivity	Sensibilité tactile
+High	Élevée
+Normal	Normale
+Low	Faible
+Tap very close to a corner to add a new one	Touchez tout près d'un coin pour en ajouter un autre
+Tap beside a corner to add a new one	Touchez à côté d'un coin pour en ajouter un autre
+Taps near a corner pick that corner. Fewer corners added by mistake	Toucher près d'un coin le sélectionne. Moins de coins ajoutés par erreur
+Suggest a feature	Suggérer une fonction
+Tell us what would make FieldMate better. Opens your email app.	Dites-nous comment améliorer FieldMate. Ouvre votre appli e-mail.
+No email app found. The address is copied:	Aucune appli e-mail trouvée. L'adresse est copiée :
+More apps by Himora Labs	Autres applis de Himora Labs
+Skip for now	Passer pour l'instant
+You can open this guide again from the ? button on the map, or in Settings.	Vous pouvez rouvrir ce guide avec le bouton ? sur la carte ou dans les Paramètres.
+Heading	Cap
+Directions are in degrees clockwise from true north.	Les caps sont en degrés, dans le sens horaire depuis le nord vrai.
+Scan from a photo	Scanner depuis une photo
+Read printed latitude and longitude from a paper	Lit la latitude et la longitude imprimées sur un papier
+Take a photo of the paper, or pick one. Latitude and longitude must be printed, not handwritten. The photo is read on this phone and is not uploaded.	Prenez le papier en photo ou choisissez une photo. La latitude et la longitude doivent être imprimées, pas écrites à la main. La photo est lue sur ce téléphone et n'est pas envoyée.
+Reading the photo…	Lecture de la photo…
+No coordinates found in this photo. Try again from closer, in good light, with the paper flat.	Aucune coordonnée trouvée sur cette photo. Réessayez de plus près, avec une bonne lumière et le papier à plat.
+Check every number against the paper before you add them.	Vérifiez chaque nombre avec le papier avant de les ajouter.
+Swap latitude and longitude	Échanger latitude et longitude
+This point is far from the others. Check its numbers.	Ce point est loin des autres. Vérifiez ses nombres.
+Try another photo	Essayer une autre photo
+Could not open this photo	Impossible d'ouvrir cette photo
+A marker uses only the first row.	Un repère utilise seulement la première ligne.
+A number here has fewer digits than the others. Check it.	Un nombre ici a moins de chiffres que les autres. Vérifiez-le.
+Ad	Pub
+Remove ads	Supprimer les pubs
+Ads are removed	Les pubs sont supprimées
+Everything in FieldMate is free for everyone. This payment only removes the ads and supports the app's development.	Tout dans FieldMate est gratuit pour tous. Ce paiement supprime seulement les pubs et soutient le développement de l'appli.
+Every feature is free for everyone. Pay only if you want no ads.	Toutes les fonctions sont gratuites pour tous. Payez seulement si vous ne voulez pas de pubs.
+No ads anywhere in the app	Aucune pub dans l'appli
+Works offline once bought	Fonctionne hors ligne après l'achat
+Comes back on a new phone with the same Google account	Se retrouve sur un nouveau téléphone avec le même compte Google
+Loading prices from Google Play…	Chargement des prix depuis Google Play…
+per month	par mois
+per year	par an
+Subscriptions renew automatically. Cancel any time in Google Play › Subscriptions.	Les abonnements se renouvellent automatiquement. Annulez à tout moment dans Google Play › Abonnements.
+Restore purchase	Restaurer l'achat
+Thank you! There are no ads in the app.	Merci ! Il n'y a pas de pubs dans l'appli.
+Google Play could not finish the purchase. Please try again.	Google Play n'a pas pu terminer l'achat. Veuillez réessayer.
+Your payment is pending. The ads go away as soon as Google Play confirms it.	Votre paiement est en attente. Les pubs disparaîtront dès que Google Play l'aura confirmé.
+Save {percent}% compared with paying monthly ({total} a year).	Économisez {percent} % par rapport au paiement mensuel ({total} par an).
+About {price} a month, paid once a year.	Environ {price} par mois, payé une fois par an.
+Choose yearly	Choisir l'annuel
+Ad privacy choices	Choix de confidentialité des pubs
+Width	Largeur
+Length	Longueur
+Side	Côté
+Radius	Rayon
+Road between rows	Chemin entre les rangées
+Plots side by side	Lots côte à côte
+Rows	Rangées
+Number of sides	Nombre de côtés
+Number of points	Nombre de pointes
+Angle	Angle
+Rectangle	Rectangle
+Square	Carré
+Circle	Cercle
+Plots	Lots
+Ellipse	Ellipse
+Sector	Secteur
+Polygon	Polygone
+Star	Étoile
+Arrow	Flèche
+Text	Texte
+Shapes	Formes
+Draw with a finger	Dessiner au doigt
+Stop drawing	Arrêter de dessiner
+Choose a shape	Choisir une forme
+Metres	Mètres
+Feet	Pieds
+Yards (gaj)	Yards
+Each plot is saved as its own field. Up to 100 plots at a time.	Chaque lot est enregistré comme un champ séparé. Jusqu'à 100 lots à la fois.
+Place on the map	Placer sur la carte
+Words to show on the map	Mots à afficher sur la carte
+Turn	Tourner
+Turn left	Tourner à gauche
+Turn right	Tourner à droite
+Change size	Changer la taille
+Edit corners	Modifier les coins
+Save plots	Enregistrer les lots
+Ready-made shape	Forme prête à l'emploi
+Circle, rectangle, plots and more	Cercle, rectangle, lots et plus
+Trace the edge on the map in one go	Tracez le bord sur la carte en une fois
+Drag the shape to move it, or tap the map where it should go.	Faites glisser la forme pour la déplacer, ou touchez la carte à l'endroit voulu.
+Draw around the edge with one finger. Use two fingers to zoom.	Dessinez le contour avec un doigt. Utilisez deux doigts pour zoomer.
+Tap the map where the text should go.	Touchez la carte à l'endroit voulu pour le texte.
+Total	Total
+Show my other fields	Afficher mes autres champs
+Hide my other fields	Masquer mes autres champs

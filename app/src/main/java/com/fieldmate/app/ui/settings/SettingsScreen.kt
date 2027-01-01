@@ -48,6 +48,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
 import com.fieldmate.app.ui.tour.tourTarget
+import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.WorkspacePremium
 import com.fieldmate.app.ui.pro.findActivity
@@ -86,12 +87,12 @@ fun SettingsScreen() {
                 .verticalScroll(scroll)
                 .padding(16.dp)
         ) {
-            // FieldMate Pro: remove ads.
+            // The one thing to buy: no ads.
             val isPro by app.pro.isPro.collectAsStateWithLifecycle()
             ListItem(
-                headlineContent = { Text(if (isPro) tr("FieldMate Pro") else tr("Remove ads")) },
+                headlineContent = { Text(if (isPro) tr("Ads are removed") else tr("Remove ads")) },
                 supportingContent = {
-                    Text(if (isPro) tr("Thank you! There are no ads in the app.") else tr("Get FieldMate Pro: no ads, and every tool stays free."))
+                    Text(if (isPro) tr("Thank you! There are no ads in the app.") else tr("Every feature is free for everyone. Pay only if you want no ads."))
                 },
                 leadingContent = { Icon(Icons.Filled.WorkspacePremium, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
                 modifier = Modifier.clickable { com.fieldmate.app.ui.pro.ProUi.open() },
@@ -144,6 +145,13 @@ fun SettingsScreen() {
                 supportingContent = { Text(tr("A hands-on lesson: tap corners, drag to fix them, undo and save.")) },
                 leadingContent = { Icon(Icons.Filled.School, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
                 modifier = Modifier.clickable { com.fieldmate.app.ui.tour.MeasureLesson.request() },
+            )
+            val helpContext = LocalContext.current
+            ListItem(
+                headlineContent = { Text(tr("Suggest a feature")) },
+                supportingContent = { Text(tr("Tell us what would make FieldMate better. Opens your email app.")) },
+                leadingContent = { Icon(Icons.Filled.Lightbulb, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
+                modifier = Modifier.clickable { com.fieldmate.app.suggestFeature(helpContext) },
             )
             HorizontalDivider(Modifier.padding(vertical = 12.dp))
 
@@ -288,6 +296,12 @@ fun SettingsScreen() {
             if (showConverter) UnitConverterDialog(settings.areaUnit, settings.bighaSqFt, onDismiss = { showConverter = false })
             HorizontalDivider(Modifier.padding(vertical = 12.dp))
 
+            Section(tr("Touch sensitivity"))
+            com.fieldmate.app.ui.map.TapSensitivity.entries.forEach { s ->
+                Choice(tr(s.label) + ": " + tr(s.detail), settings.tapSensitivity == s) { app.settings.update { it.copy(tapSensitivity = s) } }
+            }
+            HorizontalDivider(Modifier.padding(vertical = 12.dp))
+
             Section(tr("Placemarks"))
             Row(
                 Modifier.fillMaxWidth().clickable {
@@ -329,6 +343,13 @@ fun SettingsScreen() {
                         android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(PRIVACY_URL))
                     )
                 }) { Text(tr("Privacy policy")) }
+            }
+            if (com.fieldmate.app.MoreApps.PAPERPILOT_IS_PUBLIC) {
+                ListItem(
+                    headlineContent = { Text(tr("More apps by Himora Labs")) },
+                    supportingContent = { Text("PaperPilot") },
+                    modifier = Modifier.clickable { com.fieldmate.app.MoreApps.open(context) },
+                )
             }
             // Google's consent form asks apps to let people change their ad choices later.
             val privacyChoices by com.fieldmate.app.ads.Ads.privacyOptionsRequired.collectAsStateWithLifecycle()
